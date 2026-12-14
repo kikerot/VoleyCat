@@ -45,26 +45,35 @@ export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
-export function validateRegistration(input: {
-  username?: string;
-  email?: string;
-  password?: string;
-}) {
-  const username = (input.username ?? "").trim();
-  const email = normalizeEmail(input.email ?? "");
-  const password = input.password ?? "";
-
+export function validateUsername(value: string): string {
+  const username = value.trim();
   if (username.length < 3 || username.length > 24) {
     throw new AuthError("El usuario debe tener entre 3 y 24 caracteres.");
   }
   if (!/^[a-zA-Z0-9._-]+$/.test(username)) {
     throw new AuthError("El usuario solo admite letras, números, punto, guion y guion bajo.");
   }
+  return username;
+}
+
+export function validatePassword(value: string): string {
+  if (value.length < 8) {
+    throw new AuthError("La contraseña debe tener al menos 8 caracteres.");
+  }
+  return value;
+}
+
+export function validateRegistration(input: {
+  username?: string;
+  email?: string;
+  password?: string;
+}) {
+  const username = validateUsername(input.username ?? "");
+  const email = normalizeEmail(input.email ?? "");
+  const password = validatePassword(input.password ?? "");
+
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
     throw new AuthError("El correo no tiene un formato válido.");
-  }
-  if (password.length < 8) {
-    throw new AuthError("La contraseña debe tener al menos 8 caracteres.");
   }
   return { username, email, password };
 }
@@ -153,6 +162,57 @@ export async function findPublicUser(id: string): Promise<PublicUser | null> {
     .where(eq(users.id, id))
     .limit(1);
   return found ?? null;
+}
+
+/**
+ * Cambia el nombre de usuario y/o la contraseña de la propia cuenta.
+ * Para cambiar la contraseña se exige la actual.
+ */
+export async function updateUserProfile(
+  id: string,
+  input: { username?: string; currentPassword?: string; newPassword?: string },
+): Promise<PublicUser> {
+  const database = db();
+  const [found] = await database
+    .select({ ...publicColumns, passwordHash: users.passwordHash })
+    .from(users)
+    .where(eq(users.id, id))
+    .limit(1);
+
+  if (!found) {
+    throw new AuthError("La cuenta ya no existe.", 404);
+  }
+
+  const username =
+    input.username !== undefined ? validateUsername(input.username) : found.username;
+  const newPassword = input.newPassword ?? "";
+  let passwordHash = found.passwordHash;
+
+  if (username !== found.username) {
+    const [duplicate] = await database
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.username, username))
+      .limit(1);
+    if (duplicate && duplicate.id !== id) {
+      throw new AuthError("Ese nombre de usuario ya está en uso.", 409);
+    }
+  }
+
+  if (newPassword.length > 0) {
+    if (!input.currentPassword || !verifyPassword(input.currentPassword, found.passwordHash)) {
+      throw new AuthError("La contraseña actual no es correcta.", 403);
+    }
+    passwordHash = hashPassword(validatePassword(newPassword));
+  }
+
+  const [updated] = await database
+    .update(users)
+    .set({ username, passwordHash, updatedAt: new Date() })
+    .where(eq(users.id, id))
+    .returning(publicColumns);
+
+  return updated;
 }
 
 /** ¿El usuario existe y sigue siendo superadministrador activo? */

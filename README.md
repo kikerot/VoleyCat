@@ -76,7 +76,10 @@ Todo el panel cuelga de una cuenta:
 - La contraseña se guarda con **scrypt** (sal aleatoria) y la sesión viaja en un
   **JWT HS256** dentro de una cookie **HttpOnly** (7 días si marcas «recordar»).
 - Rutas del API: `/api/auth/register`, `/api/auth/login`, `/api/auth/logout`,
-  `/api/auth/me`, `/api/admin/users` y `/api/admin/users/[id]`.
+  `/api/auth/me` (GET y PATCH), `/api/admin/users` y `/api/admin/users/[id]`.
+- **Mi cuenta**: al pulsar el nombre en la cabecera se abre la gestión del
+  usuario, donde se puede cambiar el nombre y la contraseña. El cambio de
+  contraseña exige la contraseña actual.
 - El guard `RequireAuth` redirige a `/login?next=…`, bloquea cuentas sin aprobar
   y, al entrar, vuelve a la pantalla solicitada.
 - Cada cuenta tiene **su propio almacén local** (`voley.db.v1.<userId>`) y su

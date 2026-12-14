@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/auth-provider";
 import { RequireAuth } from "@/components/auth/require-auth";
+import { UserSettings } from "@/components/auth/user-settings";
 import { useDb, getActiveTeam } from "@/lib/local/store";
 import { SyncBadge } from "@/components/sync-badge";
 import { cn } from "@/lib/utils";
@@ -23,6 +25,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const db = useDb();
   const team = getActiveTeam(db);
   const { user, logout } = useAuth();
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   // El panel de altas solo existe para el superadministrador.
   const links =
@@ -99,13 +102,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-2">
             <SyncBadge />
             {user && (
-              <div className="flex items-center gap-1.5 rounded-full border border-line bg-surface-3 py-1 pl-1 pr-1.5">
-                <span className="grid h-7 w-7 place-items-center rounded-full bg-plum font-mono text-[11px] font-bold uppercase text-white">
-                  {user.username.slice(0, 2)}
-                </span>
-                <span className="hidden max-w-28 truncate text-[12px] font-semibold text-ink sm:block">
-                  {user.username}
-                </span>
+              <div className="flex items-center gap-1 rounded-full border border-line bg-surface-3 p-1">
+                <button
+                  type="button"
+                  onClick={() => setSettingsOpen(true)}
+                  className="flex items-center gap-1.5 rounded-full py-0.5 pl-0.5 pr-1.5 transition-colors hover:bg-surface-4"
+                  aria-label={`Mi cuenta: ${user.username}`}
+                  title="Mi cuenta"
+                >
+                  <span className="grid h-7 w-7 place-items-center rounded-full bg-plum font-mono text-[11px] font-bold uppercase text-white">
+                    {user.username.slice(0, 2)}
+                  </span>
+                  <span className="hidden max-w-28 truncate text-[12px] font-semibold text-ink sm:block">
+                    {user.username}
+                  </span>
+                </button>
                 <button
                   type="button"
                   onClick={handleLogout}
@@ -159,6 +170,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           })}
         </ul>
       </nav>
+
+      {settingsOpen && user && (
+        <UserSettings user={user} onClose={() => setSettingsOpen(false)} />
+      )}
       </div>
     </RequireAuth>
   );
