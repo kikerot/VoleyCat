@@ -347,6 +347,10 @@ function closeSet(
     status: finished ? "finished" : "set-break",
     setEndedAt: at,
     matchEndedAt: finished ? at : state.matchEndedAt,
+    // El siguiente set empieza de cero y con el sexteto vacío para volver a
+    // colocar a las jugadoras. El resultado del set queda guardado en `history`.
+    score: { us: 0, them: 0 },
+    lineups: { ...state.lineups, us: emptyLineup() },
   };
 }
 

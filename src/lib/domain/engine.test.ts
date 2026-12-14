@@ -77,6 +77,16 @@ describe("marcador", () => {
     expect(checkSetWon(rule, { us: 27, them: 25 }, "us")).toBe(true);
   });
 
+  it("al cerrar el set deja el marcador a cero y vacía el sexteto", () => {
+    const { state } = startedMatch();
+    const next = applyEvent(state, ev({ type: "set.end" }), rules);
+    expect(next.status).toBe("set-break");
+    expect(next.score).toEqual({ us: 0, them: 0 });
+    expect(Object.values(next.lineups.us).every((id) => id === null)).toBe(true);
+    // El sexteto del set cerrado queda guardado en el historial.
+    expect(next.history[0].lineupUs[1]).toBe("a");
+  });
+
   it("no cierra el set solo al llegar a 25 con 2 de ventaja", () => {
     const { state: base, events } = startedMatch();
     let state = base;
