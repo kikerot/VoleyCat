@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Hourglass } from "lucide-react";
 import { useMatch } from "@/hooks/use-match";
 import type { NewMatchEvent } from "@/hooks/use-match";
 import { useNow } from "@/hooks/use-now";
@@ -10,7 +11,7 @@ import type { MatchEvent, MatchState, RallyPayload, Side, Zone } from "@/lib/dom
 import { countLineups, computeStats } from "@/lib/domain/stats";
 import { validateSubstitution } from "@/lib/domain/engine";
 import { landingFromTap, opposite, serveQuality, winnerFromTap } from "@/lib/domain/serve";
-import { saveMatchEvents } from "@/lib/local/store";
+import { saveMatchEvents, resetMatch } from "@/lib/local/store";
 import { pushToServer } from "@/lib/local/sync";
 import type { RosterPlayer } from "@/lib/domain/roster";
 import { Court, type CourtTapEvent } from "./court";
@@ -65,7 +66,7 @@ export function MatchScreen({
   reserveBrandSpace,
 }: MatchScreenProps) {
   const rules = useMemo(() => getRules(rulesId), [rulesId]);
-  const { events, state, append, appendMany, undo, lastAction, hydrated } = useMatch({
+  const { events, state, append, appendMany, undo, reset, lastAction, hydrated } = useMatch({
     storageKey,
     rules,
     initialEvents,
@@ -77,6 +78,7 @@ export function MatchScreen({
   const [serving, setServing] = useState<Side>("us");
   const [toast, setToast] = useState<string | null>(null);
   const [confirmEnd, setConfirmEnd] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
   const [draftScore, setDraftScore] = useState<{ us: number; them: number } | null>(null);
   const [alertOpen, setAlertOpen] = useState(false);
   const [dismissedSetScore, setDismissedSetScore] = useState<string | null>(null);
@@ -287,6 +289,23 @@ export function MatchScreen({
     setDismissedSetScore(null);
   }
 
+  /** Resetear la pista: marcador a cero, sexteto vacío e historial borrado. */
+  function resetCourt() {
+    reset();
+    setSelectedId(null);
+    setDraftScore(null);
+    setAlertOpen(false);
+    setDismissedSetScore(null);
+    setConfirmEnd(false);
+    setConfirmReset(false);
+    setHistoryOpen(false);
+    setServing("us");
+    if (matchId) {
+      resetMatch(matchId);
+      void pushToServer();
+    }
+  }
+
   const ballActive = state.status === "live";
   const serverPlayerId = state.serving === "us" ? state.lineups.us[1] : null;
 
@@ -392,9 +411,16 @@ export function MatchScreen({
               <button
                 type="button"
                 onClick={() => setHistoryOpen(true)}
-                className="btn btn-ghost min-h-9 px-2.5 text-[12px]"
+                className="btn btn-history min-h-9 px-2.5 text-[12px]"
               >
-                Historial
+                <Hourglass size={14} aria-hidden /> Historial
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmReset(true)}
+                className="btn btn-reset min-h-9 px-2.5 text-[12px]"
+              >
+                <ResetIcon /> Resetear pista
               </button>
             </div>
             <p className="text-[11px] text-muted">
@@ -478,6 +504,14 @@ export function MatchScreen({
         />
       )}
 
+      {confirmReset && (
+        <ConfirmReset
+          persisted={Boolean(matchId)}
+          onCancel={() => setConfirmReset(false)}
+          onConfirm={resetCourt}
+        />
+      )}
+
       {toast && (
         <div className="pointer-events-none fixed left-1/2 top-20 z-40 -translate-x-1/2 animate-rise">
           <div className="rounded-full border border-line bg-surface px-4 py-2 text-[13px] text-ink shadow-lg">
@@ -508,6 +542,50 @@ function ConfirmEnd({ onCancel, onConfirm }: { onCancel: () => void; onConfirm: 
         </div>
       </div>
     </div>
+  );
+}
+
+function ConfirmReset({
+  persisted,
+  onCancel,
+  onConfirm,
+}: {
+  persisted: boolean;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  return (
+    <div className="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4 backdrop-blur-sm">
+      <div className="card animate-pop w-full max-w-sm p-5">
+        <h3 className="font-display text-lg font-semibold text-ink">¿Resetear la pista?</h3>
+        <p className="mt-1 text-[13px] text-muted">
+          Se pondrán a cero el marcador, los sets, los cambios y el historial de este partido. Las
+          jugadoras convocadas se mantienen para volver a colocarlas en el sexteto.
+        </p>
+        {persisted && (
+          <p className="mt-2 text-[11px] text-brick">
+            También se borrará el historial guardado en el servidor.
+          </p>
+        )}
+        <div className="mt-4 flex gap-2">
+          <button className="btn btn-outline flex-1" onClick={onCancel}>
+            Cancelar
+          </button>
+          <button className="btn btn-danger flex-1" onClick={onConfirm}>
+            Resetear pista
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ResetIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M3 12a9 9 0 1 0 3-6.7" />
+      <path d="M3 4v5h5" />
+    </svg>
   );
 }
 

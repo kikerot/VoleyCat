@@ -56,7 +56,9 @@ export async function pushToServer(): Promise<SyncResult> {
     const ids = new Set(pending.map((m) => m.id));
     mutate((current) => ({
       ...current,
-      matches: current.matches.map((m) => (ids.has(m.id) ? { ...m, syncedAt: now } : m)),
+      matches: current.matches.map((m) =>
+        ids.has(m.id) ? { ...m, syncedAt: now, clearedAt: null } : m,
+      ),
     }));
 
     return { ok: true, synced: pending.length };

@@ -197,6 +197,24 @@ button {
   background: var(--color-surface-3);
 }
 
+.btn-history {
+  background: var(--color-surface);
+  border-color: var(--color-plum);
+  color: var(--color-plum);
+}
+.btn-history:hover:not(:disabled) {
+  background: var(--color-plum-soft);
+}
+
+.btn-reset {
+  background: var(--color-surface);
+  border-color: var(--color-zone);
+  color: var(--color-zone-deep);
+}
+.btn-reset:hover:not(:disabled) {
+  background: #fdf0e6;
+}
+
 .btn-ghost {
   background: transparent;
   color: var(--color-muted);
@@ -399,6 +417,56 @@ body.dragging-lineup [data-lineup-zone] {
   outline: 3px solid var(--color-plum) !important;
   outline-offset: 2px;
   box-shadow: 0 0 0 5px rgb(90 8 82 / 0.18);
+}
+
+/* Entrada del hero tras el vídeo de presentación */
+.hero-stage-content .hero-from-top,
+.hero-stage-content .hero-from-left,
+.hero-stage-content .hero-from-right {
+  opacity: 0;
+}
+
+.hero-revealed .hero-from-top {
+  animation: heroFromTop 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.hero-revealed .hero-from-left {
+  animation: heroFromLeft 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) 0.12s both;
+}
+.hero-revealed .hero-from-right {
+  animation: heroFromRight 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) 0.24s both;
+}
+
+@keyframes heroFromTop {
+  from {
+    opacity: 0;
+    transform: translateY(-32px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-42px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes heroFromRight {
+  from {
+    opacity: 0;
+    transform: translateX(42px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 /* Páginas legales */

@@ -75,6 +75,8 @@ export interface MatchRecord {
   events: MatchEvent[];
   startedAt: string | null;
   finishedAt: string | null;
+  /** Última vez que se reseteó la pista; permite limpiar el servidor. */
+  clearedAt?: string | null;
   notes?: string;
   updatedAt: string;
   syncedAt: string | null;
@@ -315,6 +317,7 @@ export function createMatch(input: {
     events: [],
     startedAt: null,
     finishedAt: null,
+    clearedAt: null,
     updatedAt: new Date().toISOString(),
     syncedAt: null,
   };
@@ -343,6 +346,29 @@ export function saveMatchEvents(matchId: string, events: MatchEvent[], status: M
 
 export function deleteMatch(id: string) {
   mutate((db) => ({ ...db, matches: db.matches.filter((m) => m.id !== id) }));
+}
+
+/** Borra el historial de un partido y lo deja listo para volver a empezar. */
+export function resetMatch(id: string) {
+  const now = new Date().toISOString();
+  mutate((db) => ({
+    ...db,
+    matches: db.matches.map((m) =>
+      m.id === id
+        ? {
+            ...m,
+            status: "setup",
+            events: [],
+            lineup: { 1: null, 2: null, 3: null, 4: null, 5: null, 6: null },
+            startedAt: null,
+            finishedAt: null,
+            clearedAt: now,
+            updatedAt: now,
+            syncedAt: null,
+          }
+        : m,
+    ),
+  }));
 }
 
 /* -------------------------------------------------------------------------- */
@@ -521,6 +547,7 @@ export function importGuestMatch(input: GuestImportInput): GuestImportResult {
     events,
     startedAt,
     finishedAt,
+    clearedAt: null,
     notes: "Importado desde Pista rápida",
     updatedAt: now,
     syncedAt: null,

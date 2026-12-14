@@ -7,6 +7,7 @@ import { ScreenshotPreview } from "@/components/home/screenshot-preview";
 import { SpikeFilm } from "@/components/home/spike-film";
 import { LandingNav } from "@/components/home/landing-nav";
 import { InstallPwaButton } from "@/components/home/install-pwa-button";
+import { HeroStage } from "@/components/home/hero-stage";
 
 export const metadata: Metadata = {
   title: "VoleyCat · Gestión táctica de voleibol",
@@ -66,38 +67,29 @@ export default function LandingPage() {
       </header>
 
       <main>
-        <section id="inicio" className="relative isolate scroll-mt-16 overflow-hidden border-b border-white/10">
-          <div className="relative mx-auto flex min-h-[clamp(25rem,50vw,41.25rem)] max-w-[1280px] flex-col justify-between px-5 pb-8 pt-5">
-            <Image
-              src="/img/hero-camiseta-clara.jpg"
-              alt="VoleyCat con la camiseta del Club Voleibol Ontinyent y dorsal 17"
-              fill
-              preload
-              sizes="(min-width: 1280px) 1280px, 100vw"
-              className="-z-20 object-cover object-[center_42%]"
-            />
-            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-night via-night/20 to-night/30" />
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <span className="inline-flex items-center gap-2 rounded-full border border-night-line bg-night-2/90 px-3 py-1 font-mono text-[10px] uppercase tracking-wide text-cream/85">
-                <Volleyball size={13} className="text-mint" aria-hidden />
-                VAO Ontinyent
-              </span>
-              <div className="ml-auto"><LiveHud /></div>
-            </div>
-            <div className="flex flex-col gap-6 pt-12 lg:flex-row lg:items-end lg:justify-between">
-              <div className="min-w-0">
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-wide">
-                  <p className="text-cream/90">Est. 2026 · Gestión táctica de banquillo en tablet</p>
-                  <a href="#remate" className="inline-flex min-h-8 items-center gap-1 text-mint hover:underline">
-                    Desliza para ver la app <ArrowDown size={12} aria-hidden />
-                  </a>
-                </div>
-                <h1 className="font-display text-[clamp(2.85rem,11vw,8.5rem)] font-extrabold uppercase leading-[0.82] tracking-[-0.035em] text-mint">VoleyCat</h1>
+        <HeroStage>
+          <div className="hero-from-top flex flex-wrap items-start justify-between gap-3">
+            <span className="inline-flex items-center gap-2 rounded-full border border-night-line bg-night-2/90 px-3 py-1 font-mono text-[10px] uppercase tracking-wide text-cream/85">
+              <Volleyball size={13} className="text-mint" aria-hidden />
+              VAO Ontinyent
+            </span>
+            <div className="ml-auto"><LiveHud /></div>
+          </div>
+          <div className="flex flex-col gap-6 pt-12 lg:flex-row lg:items-end lg:justify-between">
+            <div className="hero-from-left min-w-0">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-wide">
+                <p className="text-cream/90">Est. 2026 · Gestión táctica de banquillo en tablet</p>
+                <a href="#remate" className="inline-flex min-h-8 items-center gap-1 text-mint hover:underline">
+                  Desliza para ver la app <ArrowDown size={12} aria-hidden />
+                </a>
               </div>
+              <h1 className="font-display text-[clamp(2.85rem,11vw,8.5rem)] font-extrabold uppercase leading-[0.82] tracking-[-0.035em] text-mint">VoleyCat</h1>
+            </div>
+            <div className="hero-from-right">
               <InstallPwaButton />
             </div>
           </div>
-        </section>
+        </HeroStage>
 
         <section id="remate" className="scroll-mt-16 border-b border-white/10 bg-night-2 px-5 py-8 lg:py-10">
           <div className="mx-auto grid max-w-[1280px] items-center gap-6 md:grid-cols-[5fr_7fr] lg:gap-10">

@@ -124,17 +124,22 @@ export function Scoreboard({
         <div className="flex items-center justify-center gap-2">
           <SquareButton
             label="Finalizar set"
-            short="Set"
+            short="FIN SET"
             onClick={onEndSet}
             disabled={state.status !== "live"}
             tone="green"
           >
             <StopIcon />
           </SquareButton>
-          <SquareButton label="Cambiar campo" short="Campo" onClick={onSwitchCourt} tone="neutral">
+          <SquareButton
+            label="Cambiar campo"
+            short={"CAMBIO\nCAMPO"}
+            onClick={onSwitchCourt}
+            tone="neutral"
+          >
             <SwapIcon />
           </SquareButton>
-          <SquareButton label="Fin partido" short="Fin" onClick={onEndMatch} tone="brick">
+          <SquareButton label="Fin partido" short="FIN" onClick={onEndMatch} tone="brick">
             <FlagIcon />
           </SquareButton>
         </div>
@@ -206,14 +211,16 @@ function SquareButton({
       title={label}
       aria-label={label}
       className={cn(
-        "flex h-10 w-10 flex-col items-center justify-center gap-0.5 rounded-md border transition-colors disabled:cursor-not-allowed disabled:opacity-45",
+        "flex h-11 w-11 flex-col items-center justify-center gap-0.5 rounded-md border transition-colors disabled:cursor-not-allowed disabled:opacity-45",
         tone === "green" && "border-green bg-green-soft text-green-ink hover:bg-green-soft/80",
         tone === "neutral" && "border-line bg-surface text-ink hover:bg-surface-3",
         tone === "brick" && "border-brick bg-brick-soft text-brick-ink hover:bg-brick-soft/80",
       )}
     >
       {children}
-      <span className="text-[7px] font-bold uppercase leading-none tracking-wide">{short}</span>
+      <span className="whitespace-pre-line text-center text-[8px] font-bold uppercase leading-[0.95] tracking-wide">
+        {short}
+      </span>
     </button>
   );
 }

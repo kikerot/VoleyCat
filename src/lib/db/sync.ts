@@ -65,6 +65,7 @@ export interface SyncMatch {
   events: MatchEvent[];
   startedAt: string | null;
   finishedAt: string | null;
+  clearedAt?: string | null;
   notes?: string;
   updatedAt: string;
 }
@@ -224,6 +225,13 @@ export async function syncAll(db: Database, payload: SyncPayload, userId: string
         },
       });
     result.matches += 1;
+
+    // Pista reseteada: se borran los eventos y estadísticas anteriores antes de
+    // volver a insertar el estado actual. El marcador queda a cero.
+    if (match.clearedAt) {
+      await db.delete(matchEvents).where(eq(matchEvents.matchId, match.id));
+      await db.delete(playerMatchStats).where(eq(playerMatchStats.matchId, match.id));
+    }
 
     for (const playerId of match.rosterIds) {
       const player = playerById.get(playerId);

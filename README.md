@@ -238,10 +238,15 @@ sketchup/                   Maquetas de referencia del diseño (HTML)
 
 Las fotos y el escudo están en `public/img/` y se sirven con `next/image`:
 
-- `public/img/hero-camiseta-clara.jpg` — VoleyCat con la camiseta clara (hero).
+- `public/img/hero-camiseta-clara.jpg` — VoleyCat con la camiseta clara (imagen de respaldo).
 - `public/img/accion-remate.jpg` — VoleyCat rematando (segunda sección).
 - `public/img/crest.png` — escudo VAO Ontinyent (cabecera y pie).
-- `public/img/ball.webp` — balón real de la pantalla de login.
+- `public/img/ball.webp` — balón real (precarga del hero y pantalla de login).
+
+El hero usa un vídeo de presentación en `public/video/hero.mp4` (H.264, 1280 px,
+sin audio, ~910 KB) con póster `hero-poster.jpg`. Mientras carga gira el balón;
+los textos, el marcador simulado y el botón de instalar aparecen al terminar el
+vídeo, cada uno desde una dirección distinta. El vídeo se reproduce una sola vez.
 
 Para cambiar una foto basta sustituir el archivo manteniendo el nombre, o
 actualizar las rutas en las constantes `IMG` de `src/app/page.tsx`.
