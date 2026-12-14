@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: voley-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: voley
+      POSTGRES_PASSWORD: voley
+      POSTGRES_DB: voley
+    ports:
+      - "54322:5432"
+    volumes:
+      - voley_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U voley -d voley"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  voley_pgdata:

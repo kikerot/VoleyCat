@@ -1,0 +1,455 @@
+<!DOCTYPE html><html lang="es" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VoleyCat — Login Interactivo</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'vao-plum': '#5A0852',
+        'vao-green': '#1B8A2F',
+        'vao-red': '#B5230E',
+        'court-wood': '#E8C38E',
+        'court-zone': '#D98245',
+        'court-out': '#F4ECEF',
+        'light-primary': '#5A0852',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFD7F1',
+        'light-on-primary-container': '#390034',
+        'light-secondary': '#006E1E',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C8FFC1',
+        'light-on-secondary-container': '#00390B',
+        'light-tertiary': '#B5230E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDAD4',
+        'light-on-tertiary-container': '#3F0300',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#410002',
+        'light-background': '#FFF7F9',
+        'light-on-background': '#21191E',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E4D6DD',
+        'light-surface-bright': '#FFF7F9',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FEF0F7',
+        'light-surface-container': '#F9EAF1',
+        'light-surface-container-high': '#F3E4EB',
+        'light-surface-container-highest': '#EDDFE5',
+        'light-on-surface': '#21191E',
+        'light-surface-variant': '#F2DDE9',
+        'light-on-surface-variant': '#51434C',
+        'light-outline': '#83727D',
+        'light-outline-variant': '#D5C1CD',
+        'light-inverse-surface': '#362E33',
+        'light-inverse-on-surface': '#FBEDF4',
+        'light-inverse-primary': '#FFACEB',
+        'dark-primary': '#FFACEB',
+        'dark-on-primary': '#5A0852',
+        'dark-primary-container': '#5A0852',
+        'dark-on-primary-container': '#FFD7F1',
+        'dark-secondary': '#74DD76',
+        'dark-on-secondary': '#00390B',
+        'dark-secondary-container': '#005315',
+        'dark-on-secondary-container': '#C8FFC1',
+        'dark-tertiary': '#FFB4A6',
+        'dark-on-tertiary': '#660700',
+        'dark-tertiary-container': '#660700',
+        'dark-on-tertiary-container': '#FFDAD4',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#181116',
+        'dark-on-background': '#EDDFE5',
+        'dark-surface': '#21191E',
+        'dark-surface-dim': '#181116',
+        'dark-surface-bright': '#3F373C',
+        'dark-surface-container-lowest': '#130C11',
+        'dark-surface-container-low': '#21191E',
+        'dark-surface-container': '#251D22',
+        'dark-surface-container-high': '#30282D',
+        'dark-surface-container-highest': '#3B3238',
+        'dark-on-surface': '#EDDFE5',
+        'dark-surface-variant': '#51434C',
+        'dark-on-surface-variant': '#D5C1CD',
+        'dark-outline': '#9E8C97',
+        'dark-outline-variant': '#51434C',
+        'dark-inverse-surface': '#EDDFE5',
+        'dark-inverse-on-surface': '#362E33',
+        'dark-inverse-primary': '#923E84',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Lexend"', 'sans-serif'],
+        'headline': ['"Lexend"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-lg': ['24px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Lexend:wght@500;600;700;800&amp;family=Red+Hat+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-dark-background text-dark-on-background font-body min-h-[1024px] relative overflow-hidden flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Full-screen Interactive Physics Volleyball Canvas -->
+  <canvas id="volley-canvas" class="fixed inset-0 w-full h-full z-10 cursor-pointer"></canvas>
+
+  <!-- Top Bar: Brand Back Link + Toques Counter HUD -->
+  <header class="relative z-20 px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md pointer-events-none">
+    <a href="../landing-voleycat/LandingVoleyCat.html" class="pointer-events-auto inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container/90 border border-dark-outline-variant text-dark-on-surface hover:bg-dark-surface-container-high transition-colors duration-state-change">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrDJyiIdig_KWu5AUxTR0PSjVDayrbS22IhsGhoy_egquaU7ckdF30TcoIHeHC8qvN1YpQNZ8BnyKfY_jcQ8lVrZtHCaSxHFP9ThVJWMnC6xZZxqYNrniK1wTQfFHtRhF17NWD0anx61dETzFh2YSgEeuC-bcsd4O6DIGeZ0TzCuuhqBM2F6kSvTyQV_BpFEoFDxcOOTHXqpR4oegDdcJr2ozCeBWf3QD95IKvtsLHJIYmAl7uGLPEPwRZ8r" alt="Escudo VAO Ontinyent" class="w-7 h-7 object-contain">
+      <span data-design-text-token="label-lg" class="font-headline text-label-lg uppercase">VoleyCat</span>
+    </a>
+
+    <!-- Contador de Toques HUD -->
+    <aside aria-label="Contador de toques" class="pointer-events-auto bg-dark-surface-container-high/95 border border-dark-outline-variant rounded-lg px-gutter-lg py-gutter-sm flex items-center gap-gutter-lg shadow-lg">
+      <div class="flex flex-col">
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">TOQUES SEGUIDOS</span>
+        <span id="touch-counter" data-design-text-token="display-lg" class="font-mono text-display-lg tabular-nums text-dark-secondary leading-none">0</span>
+      </div>
+      <div class="h-10 w-px bg-dark-outline-variant"></div>
+      <div class="flex flex-col">
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">RÉCORD</span>
+        <span id="best-counter" data-design-text-token="mono-lg" class="font-mono text-mono-lg tabular-nums text-dark-primary">0</span>
+      </div>
+      <div class="hidden sm:flex items-center gap-gutter-xs pl-gutter-sm border-l border-dark-outline-variant text-dark-on-surface-variant">
+        <span class="material-symbols-outlined text-dark-secondary text-[20px]" aria-hidden="true">touch_app</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm max-w-36 text-balance">Haz clic en el balón para dar toques antes de entrar</span>
+      </div>
+    </aside>
+  </header>
+
+  <!-- Centered Auth Card -->
+  <main class="relative z-20 flex-1 flex items-center justify-center px-page-margin py-gutter-md pointer-events-none">
+    <section aria-label="Acceso al banquillo" class="pointer-events-auto w-full max-w-md bg-dark-surface-container/95 border border-dark-outline-variant rounded-xl p-gutter-xl shadow-2xl flex flex-col gap-gutter-lg">
+      <header class="flex items-center gap-gutter-md">
+        <div class="w-14 h-14 rounded-lg bg-dark-primary-container border border-dark-outline-variant flex items-center justify-center shrink-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDJyiIdig_KWu5AUxTR0PSjVDayrbS22IhsGhoy_egquaU7ckdF30TcoIHeHC8qvN1YpQNZ8BnyKfY_jcQ8lVrZtHCaSxHFP9ThVJWMnC6xZZxqYNrniK1wTQfFHtRhF17NWD0anx61dETzFh2YSgEeuC-bcsd4O6DIGeZ0TzCuuhqBM2F6kSvTyQV_BpFEoFDxcOOTHXqpR4oegDdcJr2ozCeBWf3QD95IKvtsLHJIYmAl7uGLPEPwRZ8r" alt="Escudo Club VAO Ontinyent" class="w-10 h-10 object-contain">
+        </div>
+        <div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-secondary">VAO ONTINYENT · ALEVÍN FEMENINO</span>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface">Acceso al banquillo</h1>
+        </div>
+      </header>
+
+      <form onsubmit="event.preventDefault(); window.location.href=&#39;../partido-en-vivo-bandas-cuatro/PartidoEnVivoBandasCuatro.html&#39;;" class="flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="login-email" data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">Correo o usuario del club</label>
+          <input id="login-email" type="email" value="entrenadora@vaoontinyent.es" required class="min-h-11 rounded-md border-dark-outline-variant bg-dark-surface text-dark-on-surface font-body text-body-md focus:border-dark-secondary focus:ring-dark-secondary">
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="login-password" data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">Contraseña</label>
+          <div class="relative flex items-center">
+            <input id="login-password" type="password" value="voleycat17" required class="w-full min-h-11 pr-11 rounded-md border-dark-outline-variant bg-dark-surface text-dark-on-surface font-body text-body-md focus:border-dark-secondary focus:ring-dark-secondary">
+            <button type="button" onclick="togglePassword()" aria-label="Mostrar u ocultar contraseña" class="absolute right-2 w-9 h-9 rounded-sm text-dark-on-surface-variant hover:text-dark-on-surface flex items-center justify-center">
+              <span id="pwd-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+          <label class="inline-flex items-center gap-gutter-xs cursor-pointer">
+            <input type="checkbox" checked class="rounded-sm border-dark-outline-variant bg-dark-surface text-dark-secondary focus:ring-dark-secondary">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Recordar tablet de partido</span>
+          </label>
+          <a href="../alta-partido/AltaPartido.html" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-primary hover:underline">¿Nuevo partido?</a>
+        </div>
+
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full min-h-12 mt-gutter-xs px-gutter-lg rounded-full bg-dark-secondary text-dark-on-secondary font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm hover:opacity-90 transition-opacity duration-state-change">
+          <span data-design-text-token="label-lg">ENTRAR A PISTA</span>
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">sports_volleyball</span>
+        </button>
+      </form>
+
+      <footer class="pt-gutter-sm border-t border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Administración abierta activa</span>
+        <span id="ball-status" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-secondary">Balón en juego</span>
+      </footer>
+    </section>
+  </main>
+
+  <!-- Subtle Bottom Court Floor Hint -->
+  <footer class="relative z-20 px-page-margin py-gutter-sm flex items-center justify-center pointer-events-none">
+    <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant bg-dark-surface-container/80 px-gutter-md py-gutter-xs rounded-full border border-dark-outline-variant">
+      SI SALE POR ARRIBA REAPARECE EN OTRA ZONA · SI TOCA EL SUELO SE REINICIA EL CONTADOR
+    </p>
+  </footer>
+
+  <script>
+    function togglePassword() {
+      const input = document.getElementById('login-password');
+      const icon = document.getElementById('pwd-icon');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.textContent = 'visibility_off';
+      } else {
+        input.type = 'password';
+        icon.textContent = 'visibility';
+      }
+    }
+
+    // Volleyball Physics Mini-Game
+    const canvas = document.getElementById('volley-canvas');
+    const ctx = canvas.getContext('2d');
+    const touchEl = document.getElementById('touch-counter');
+    const bestEl = document.getElementById('best-counter');
+    const statusEl = document.getElementById('ball-status');
+
+    let touches = 0;
+    let bestTouches = 0;
+    const pops = [];
+
+    const ball = {
+      x: 240,
+      y: 200,
+      vx: 2.2,
+      vy: 0,
+      radius: 44,
+      angle: 0,
+      vAngle: 0.03,
+      gravity: 0.38
+    };
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      if (ball.x > canvas.width - ball.radius) ball.x = canvas.width * 0.25;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function spawnRandomBall() {
+      const margin = ball.radius + 30;
+      ball.x = margin + Math.random() * Math.max(100, canvas.width - margin * 2);
+      ball.y = 100 + Math.random() * Math.max(80, canvas.height * 0.4);
+      ball.vx = (Math.random() - 0.5) * 6;
+      ball.vy = -2 - Math.random() * 3;
+      ball.vAngle = (Math.random() - 0.5) * 0.12;
+      statusEl.textContent = '¡Nuevo balón!';
+    }
+
+    function drawMoltenBall(x, y, r, angle) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+
+      // Clip circle
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.clip();
+
+      // Base white leather
+      ctx.fillStyle = '#F7F7F7';
+      ctx.fillRect(-r, -r, r * 2, r * 2);
+
+      // Molten 5000 Green & Red curved panels
+      ctx.fillStyle = '#008C45';
+      ctx.beginPath();
+      ctx.arc(-r * 0.55, -r * 0.2, r * 0.95, -0.7, 1.35);
+      ctx.lineTo(0, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#C8232C';
+      ctx.beginPath();
+      ctx.arc(r * 0.55, r * 0.2, r * 0.95, Math.PI - 0.7, Math.PI + 1.35);
+      ctx.lineTo(0, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#008C45';
+      ctx.beginPath();
+      ctx.arc(r * 0.25, -r * 0.75, r * 0.75, 0.2, 2.2);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#C8232C';
+      ctx.beginPath();
+      ctx.arc(-r * 0.25, r * 0.75, r * 0.75, Math.PI + 0.2, Math.PI + 2.2);
+      ctx.closePath();
+      ctx.fill();
+
+      // Panel seam lines
+      ctx.strokeStyle = 'rgba(24, 17, 22, 0.28)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(-r * 0.45, 0, r * 0.85, -1.1, 1.1);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(r * 0.45, 0, r * 0.85, Math.PI - 1.1, Math.PI + 1.1);
+      ctx.stroke();
+
+      // 3D spherical shading
+      const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r);
+      grad.addColorStop(0, 'rgba(255, 255, 255, 0.35)');
+      grad.addColorStop(0.65, 'rgba(0, 0, 0, 0)');
+      grad.addColorStop(1, 'rgba(0, 0, 0, 0.45)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(-r, -r, r * 2, r * 2);
+
+      ctx.restore();
+    }
+
+    function update() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Physics step
+      ball.vy += ball.gravity;
+      ball.x += ball.vx;
+      ball.y += ball.vy;
+      ball.angle += ball.vAngle;
+
+      // Left / Right walls bounce
+      if (ball.x - ball.radius < 0) {
+        ball.x = ball.radius;
+        ball.vx = Math.abs(ball.vx) * 0.85;
+      } else if (ball.x + ball.radius > canvas.width) {
+        ball.x = canvas.width - ball.radius;
+        ball.vx = -Math.abs(ball.vx) * 0.85;
+      }
+
+      // Top exit: let the ball fly out the top and respawn in a random position!
+      if (ball.y + ball.radius < -20) {
+        spawnRandomBall();
+      }
+
+      // Floor bounce: resets current streak
+      if (ball.y + ball.radius > canvas.height) {
+        ball.y = canvas.height - ball.radius;
+        ball.vy = -Math.abs(ball.vy) * 0.72;
+        if (Math.abs(ball.vy) < 4) ball.vy = -9;
+        if (touches > 0) {
+          touches = 0;
+          touchEl.textContent = '0';
+          statusEl.textContent = 'Tocó el suelo · ¡Otra vez!';
+        }
+      }
+
+      // Floor shadow
+      const floorDist = Math.max(0, canvas.height - (ball.y + ball.radius));
+      const shadowScale = Math.max(0.2, 1 - floorDist / 500);
+      ctx.fillStyle = `rgba(0, 0, 0, ${0.35 * shadowScale})`;
+      ctx.beginPath();
+      ctx.ellipse(ball.x, canvas.height - 10, ball.radius * shadowScale, 8 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Draw ball
+      drawMoltenBall(ball.x, ball.y, ball.radius, ball.angle);
+
+      // Draw "+1" floating pops
+      for (let i = pops.length - 1; i >= 0; i--) {
+        const p = pops[i];
+        p.y -= 1.8;
+        p.alpha -= 0.025;
+        if (p.alpha <= 0) {
+          pops.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.font = '700 22px "Red Hat Mono", monospace';
+        ctx.fillStyle = '#74DD76';
+        ctx.fillText(p.text, p.x, p.y);
+        ctx.restore();
+      }
+
+      requestAnimationFrame(update);
+    }
+
+    canvas.addEventListener('pointerdown', e => {
+      const rect = canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      const dx = px - ball.x;
+      const dy = py - ball.y;
+      const dist = Math.hypot(dx, dy);
+
+      // Generous hit radius for fun bench tapping
+      if (dist <= ball.radius + 26) {
+        touches += 1;
+        if (touches > bestTouches) {
+          bestTouches = touches;
+          bestEl.textContent = String(bestTouches);
+        }
+        touchEl.textContent = String(touches);
+        statusEl.textContent = touches >= 5 ? '¡En racha!' : '¡Buen toque!';
+
+        // Lift upward in a random horizontal direction
+        ball.vy = -(13 + Math.random() * 5);
+        ball.vx = (Math.random() - 0.5) * 14;
+        ball.vAngle = (Math.random() - 0.5) * 0.25;
+
+        pops.push({ x: px - 12, y: py - 16, text: '+1', alpha: 1 });
+      }
+    });
+
+    update();
+  </script>
+
+
+</body></html>

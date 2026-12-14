@@ -1,0 +1,384 @@
+@import "tailwindcss";
+
+/* --------------------------------------------------------------------------
+   Sistema de diseño — VAO Ontinyent Voley
+   Portado de las maquetas: Material 3 en claro, ciruela como primario,
+   verde para el saque propio y ladrillo para el rival.
+   -------------------------------------------------------------------------- */
+@theme {
+  /* Marca */
+  --color-plum: #5a0852;
+  --color-plum-soft: #ffd7f1;
+  --color-plum-ink: #390034;
+  --color-plum-deep: #923e84;
+
+  --color-green: #006e1e;
+  --color-green-soft: #c8ffc1;
+  --color-green-ink: #00390b;
+
+  --color-brick: #b5230e;
+  --color-brick-soft: #ffdad4;
+  --color-brick-ink: #3f0300;
+
+  /* Superficies */
+  --color-canvas: #fff7f9;
+  --color-surface: #ffffff;
+  --color-surface-2: #fef0f7;
+  --color-surface-3: #f9eaf1;
+  --color-surface-4: #f3e4eb;
+
+  --color-ink: #21191e;
+  --color-muted: #51434c;
+  --color-line: #d5c1cd;
+  --color-outline: #83727d;
+
+  /* Pista */
+  --color-wood: #e8c38e;
+  --color-wood-deep: #d9b078;
+  --color-zone: #d98245;
+  --color-zone-deep: #c4692f;
+  --color-out: #f4ecef;
+  --color-net: #362e33;
+
+  /* Landing nocturna (VoleyCat) */
+  --color-night: #181116;
+  --color-night-2: #21191e;
+  --color-night-3: #251d22;
+  --color-night-4: #30282d;
+  --color-night-line: #51434c;
+  --color-mint: #74dd76;
+  --color-rose: #ffaceb;
+  --color-cream: #eddfe5;
+  --color-dust: #d5c1cd;
+
+  /* Tipografía */
+  --font-display: var(--font-lexend);
+  --font-sans: var(--font-instrument);
+  --font-mono: var(--font-redhat);
+
+  /* Radios */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  --shadow-card: 0 1px 2px rgb(33 25 30 / 0.04), 0 8px 24px -18px rgb(33 25 30 / 0.35);
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Base                                                                      */
+/* -------------------------------------------------------------------------- */
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display), system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+button {
+  touch-action: manipulation;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Componentes                                                               */
+/* -------------------------------------------------------------------------- */
+
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.card-flat {
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.2;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.08s ease;
+  cursor: pointer;
+}
+
+.btn:active {
+  transform: scale(0.985);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-primary {
+  background: var(--color-plum);
+  color: #fff;
+}
+.btn-primary:hover:not(:disabled) {
+  background: #6d0b63;
+}
+
+.btn-secondary {
+  background: var(--color-green);
+  color: #fff;
+}
+.btn-secondary:hover:not(:disabled) {
+  background: #00831f;
+}
+
+.btn-danger {
+  background: var(--color-brick);
+  color: #fff;
+}
+
+.btn-outline {
+  background: var(--color-surface);
+  border-color: var(--color-line);
+  color: var(--color-ink);
+}
+.btn-outline:hover:not(:disabled) {
+  background: var(--color-surface-3);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--color-muted);
+}
+.btn-ghost:hover:not(:disabled) {
+  background: var(--color-surface-3);
+}
+
+.btn-soft {
+  background: var(--color-plum-soft);
+  color: var(--color-plum-ink);
+}
+.btn-soft:hover:not(:disabled) {
+  background: #ffc9ea;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-plum {
+  background: var(--color-plum-soft);
+  color: var(--color-plum-ink);
+}
+.badge-green {
+  background: var(--color-green-soft);
+  color: var(--color-green-ink);
+}
+.badge-brick {
+  background: var(--color-brick-soft);
+  color: var(--color-brick-ink);
+}
+.badge-neutral {
+  background: var(--color-surface-3);
+  color: var(--color-muted);
+}
+
+/* Campos de formulario */
+.field {
+  width: 100%;
+  min-height: 44px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  padding: 0 0.75rem;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.field::placeholder {
+  color: #9a8a94;
+}
+.field:focus {
+  border-color: var(--color-plum);
+  box-shadow: 0 0 0 3px rgb(90 8 82 / 0.12);
+}
+
+.label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-ink);
+  margin-bottom: 0.35rem;
+}
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-outline);
+}
+
+/* Tabla */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.table thead {
+  background: var(--color-surface-2);
+}
+.table th {
+  padding: 0.6rem 0.9rem;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-muted);
+  border-bottom: 1px solid var(--color-line);
+  white-space: nowrap;
+}
+.table td {
+  padding: 0.65rem 0.9rem;
+  font-size: 14px;
+  border-bottom: 1px solid rgb(213 193 205 / 0.55);
+}
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.table tbody tr:hover {
+  background: var(--color-surface-2);
+}
+
+/* Pista */
+.court-band {
+  border: 1px dashed var(--color-line);
+  background: var(--color-surface-2);
+  color: var(--color-muted);
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  font-weight: 600;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+.court-band:hover {
+  background: var(--color-green-soft);
+  border-color: var(--color-green);
+  color: var(--color-green-ink);
+}
+.court-band[data-side="them"]:hover {
+  background: var(--color-brick-soft);
+  border-color: var(--color-brick);
+  color: var(--color-brick-ink);
+}
+
+.court-token {
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.court-token:active {
+  cursor: grabbing;
+}
+
+/* Animaciones discretas */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-rise {
+  animation: rise 0.16s ease-out;
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.92);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.animate-pop {
+  animation: pop 0.18s ease-out;
+}
+
+@keyframes servePulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(0 110 30 / 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgb(0 110 30 / 0);
+  }
+}
+.animate-serve {
+  animation: servePulse 1.8s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

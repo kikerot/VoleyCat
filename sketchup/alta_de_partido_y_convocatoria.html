@@ -1,0 +1,392 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alta de Partido y Convocatoria — VAO Ontinyent Voley</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'vao-plum': '#5A0852',
+        'vao-green': '#1B8A2F',
+        'vao-red': '#B5230E',
+        'court-wood': '#E8C38E',
+        'court-zone': '#D98245',
+        'court-out': '#F4ECEF',
+        'light-primary': '#5A0852',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFD7F1',
+        'light-on-primary-container': '#390034',
+        'light-secondary': '#006E1E',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C8FFC1',
+        'light-on-secondary-container': '#00390B',
+        'light-tertiary': '#B5230E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDAD4',
+        'light-on-tertiary-container': '#3F0300',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#410002',
+        'light-background': '#FFF7F9',
+        'light-on-background': '#21191E',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E4D6DD',
+        'light-surface-bright': '#FFF7F9',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FEF0F7',
+        'light-surface-container': '#F9EAF1',
+        'light-surface-container-high': '#F3E4EB',
+        'light-surface-container-highest': '#EDDFE5',
+        'light-on-surface': '#21191E',
+        'light-surface-variant': '#F2DDE9',
+        'light-on-surface-variant': '#51434C',
+        'light-outline': '#83727D',
+        'light-outline-variant': '#D5C1CD',
+        'light-inverse-surface': '#362E33',
+        'light-inverse-on-surface': '#FBEDF4',
+        'light-inverse-primary': '#FFACEB',
+        'dark-primary': '#FFACEB',
+        'dark-on-primary': '#5A0852',
+        'dark-primary-container': '#5A0852',
+        'dark-on-primary-container': '#FFD7F1',
+        'dark-secondary': '#74DD76',
+        'dark-on-secondary': '#00390B',
+        'dark-secondary-container': '#005315',
+        'dark-on-secondary-container': '#C8FFC1',
+        'dark-tertiary': '#FFB4A6',
+        'dark-on-tertiary': '#660700',
+        'dark-tertiary-container': '#660700',
+        'dark-on-tertiary-container': '#FFDAD4',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#181116',
+        'dark-on-background': '#EDDFE5',
+        'dark-surface': '#21191E',
+        'dark-surface-dim': '#181116',
+        'dark-surface-bright': '#3F373C',
+        'dark-surface-container-lowest': '#130C11',
+        'dark-surface-container-low': '#21191E',
+        'dark-surface-container': '#251D22',
+        'dark-surface-container-high': '#30282D',
+        'dark-surface-container-highest': '#3B3238',
+        'dark-on-surface': '#EDDFE5',
+        'dark-surface-variant': '#51434C',
+        'dark-on-surface-variant': '#D5C1CD',
+        'dark-outline': '#9E8C97',
+        'dark-outline-variant': '#51434C',
+        'dark-inverse-surface': '#EDDFE5',
+        'dark-inverse-on-surface': '#362E33',
+        'dark-inverse-primary': '#923E84',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Lexend"', 'sans-serif'],
+        'headline': ['"Lexend"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-lg': ['24px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Lexend:wght@500;600;700&amp;family=Red+Hat+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Shared App Shell Header -->
+  <header class="bg-light-surface border-b border-light-outline-variant px-page-margin py-gutter-sm sticky top-0 z-30">
+    <div class="max-w-[1280px] mx-auto flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrALPsQwNH-WkL-70qMjuy6LoJ8mfhFJGMg1UP9hdLhBrDd_bNipodU1vYui0uUvcKrpWEdCr-qMKQ6T39gghNV0OXZyWM0GyPuHMF3tbgdmosmUpN00FPaPcKVkB80B49CK6bQlFmOweEAda-QcaRekuc5NziESGpPru_xavVbzQltiWQZ-UbLP0ZOlSlyk0xugnTb7fF_yQZWix6NSORJY17QBbF-GPpqqHfpzdJtGqJcx8cfVhAhW2FxB" alt="Escudo Club VAO Ontinyent" class="w-10 h-10 object-contain">
+        <div>
+          <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface leading-tight">VAO Ontinyent Voley</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Alevín Femenino · Control de banquillo</p>
+        </div>
+      </div>
+
+      <nav aria-label="Navegación principal" class="flex items-center gap-gutter-xs bg-light-surface-container p-gutter-xs rounded-md border border-light-outline-variant">
+        <a href="../partido-en-vivo/PartidoEnVivo.html" class="inline-flex items-center gap-gutter-xs min-h-10 px-gutter-md rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">sports_volleyball</span>
+          <span data-design-text-token="label-lg">Partido en vivo</span>
+        </a>
+        <a href="../alta-partido/AltaPartido.html" aria-current="page" class="inline-flex items-center gap-gutter-xs min-h-10 px-gutter-md rounded-sm bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">event_note</span>
+          <span data-design-text-token="label-lg">Alta de partido</span>
+        </a>
+        <a href="../gestion-equipos/GestionEquipos.html" class="inline-flex items-center gap-gutter-xs min-h-10 px-gutter-md rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">groups</span>
+          <span data-design-text-token="label-lg">Equipos</span>
+        </a>
+        <a href="../estadisticas/Estadisticas.html" class="inline-flex items-center gap-gutter-xs min-h-10 px-gutter-md rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">analytics</span>
+          <span data-design-text-token="label-lg">Estadísticas</span>
+        </a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-sm">
+        <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-md">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">calendar_month</span>
+          <span data-design-text-token="label-md">Temporada 2025/26</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-[1280px] w-full mx-auto px-page-margin py-gutter-lg grid grid-cols-12 gap-gutter-lg items-start">
+
+    <!-- Left 8 cols: New Match Form + Player Call-up -->
+    <section aria-label="Formulario de alta de partido" class="col-span-8 bg-light-surface border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-lg">
+      <header class="flex items-center justify-between gap-gutter-md border-b border-light-outline-variant pb-gutter-md">
+        <div>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Alta de partido</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Configura el rival, la hora de inicio, la condición de local o visitante y las jugadoras convocadas.</p>
+        </div>
+        <span data-design-text-token="label-md" class="font-label text-label-md px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container shrink-0 whitespace-nowrap">Alevín Femenino</span>
+      </header>
+
+      <!-- Match Metadata Grid -->
+      <div class="grid grid-cols-12 gap-gutter-md">
+        <div class="col-span-6 flex flex-col gap-gutter-xs">
+          <label for="rival-select" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Equipo rival</label>
+          <select id="rival-select" class="min-h-[44px] rounded-md border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+            <option>CV Xàtiva Alevín</option>
+            <option>CV Gandia Alevín</option>
+            <option>CV Alzira</option>
+            <option>SD Santo Domingo</option>
+            <option>CV Elche Promesas</option>
+          </select>
+        </div>
+
+        <div class="col-span-3 flex flex-col gap-gutter-xs">
+          <label for="match-date" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Fecha</label>
+          <input id="match-date" type="date" value="2026-12-12" class="min-h-[44px] rounded-md border-light-outline-variant bg-light-surface text-light-on-surface font-mono text-mono-md focus:border-light-primary focus:ring-light-primary">
+        </div>
+
+        <div class="col-span-3 flex flex-col gap-gutter-xs">
+          <label for="match-time" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Hora inicio</label>
+          <input id="match-time" type="time" value="10:30" class="min-h-[44px] rounded-md border-light-outline-variant bg-light-surface text-light-on-surface font-mono text-mono-md focus:border-light-primary focus:ring-light-primary">
+        </div>
+
+        <div class="col-span-6 flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Condición del partido</span>
+          <div class="grid grid-cols-2 gap-gutter-xs p-gutter-xs bg-light-surface-container rounded-md border border-light-outline-variant">
+            <button type="button" id="btn-local" onclick="setHomeAway(&#39;local&#39;)" class="min-h-10 rounded-sm bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Local</span>
+            </button>
+            <button type="button" id="btn-visitante" onclick="setHomeAway(&#39;visitante&#39;)" class="min-h-10 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Visitante</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="col-span-6 flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Hora de finalización</span>
+          <div class="min-h-[44px] px-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Se marcará automáticamente al finalizar el partido</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">--:--</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Convocatoria de Jugadoras -->
+      <div class="flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <div>
+            <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Convocatoria de jugadoras</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Selecciona las jugadoras disponibles para este partido (máximo 14 en acta).</p>
+          </div>
+          <span id="callup-count" data-design-text-token="label-md" class="font-label text-label-md px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container text-light-on-primary-container">10 / 12 convocadas</span>
+        </div>
+
+        <div id="roster-grid" class="grid grid-cols-3 gap-gutter-sm">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <footer class="flex items-center justify-end gap-gutter-md border-t border-light-outline-variant pt-gutter-md">
+        <a href="../partido-en-vivo/PartidoEnVivo.html" class="inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded-md bg-light-surface border border-light-outline-variant text-light-on-surface font-label text-label-lg hover:bg-light-surface-container transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Ir a pista en vivo</span>
+        </a>
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-lg rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-on-primary-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+          <span data-design-text-token="label-lg">Guardar partido y convocatoria</span>
+        </button>
+      </footer>
+    </section>
+
+    <!-- Right 4 cols: Scheduled & Recent Matches -->
+    <aside aria-label="Partidos registrados" class="col-span-4 flex flex-col gap-gutter-md">
+      <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Partidos registrados</h2>
+
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+        <header class="flex items-start justify-between gap-gutter-sm">
+          <div>
+            <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">vs CV Xàtiva Alevín</h3>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">12/12/2026 · 10:30 · Local</p>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container">En juego</span>
+        </header>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">10 jugadoras convocadas · Set 3 (2-0)</p>
+        <footer class="flex items-center justify-end pt-gutter-xs border-t border-light-outline-variant">
+          <a href="../partido-en-vivo/PartidoEnVivo.html" class="min-h-10 px-gutter-md rounded-md bg-light-primary text-light-on-primary font-label text-label-lg inline-flex items-center">
+            <span data-design-text-token="label-lg">Abrir en pista</span>
+          </a>
+        </footer>
+      </article>
+
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+        <header class="flex items-start justify-between gap-gutter-sm">
+          <div>
+            <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">vs CV Gandia Alevín</h3>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">05/12/2026 · 11:00–12:14 · Visitante</p>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant">Finalizado</span>
+        </header>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Victoria 3-1 · 11 jugadoras convocadas</p>
+        <footer class="flex items-center justify-end pt-gutter-xs border-t border-light-outline-variant">
+          <a href="../estadisticas/Estadisticas.html" class="min-h-10 px-gutter-md rounded-md bg-light-surface border border-light-outline-variant text-light-on-surface font-label text-label-lg inline-flex items-center hover:bg-light-surface-container">
+            <span data-design-text-token="label-lg">Ver estadísticas</span>
+          </a>
+        </footer>
+      </article>
+
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+        <header class="flex items-start justify-between gap-gutter-sm">
+          <div>
+            <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">vs CV Alzira</h3>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">28/11/2026 · 09:45–10:52 · Local</p>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant">Finalizado</span>
+        </header>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Victoria 3-0 · 10 jugadoras convocadas</p>
+        <footer class="flex items-center justify-end pt-gutter-xs border-t border-light-outline-variant">
+          <a href="../estadisticas/Estadisticas.html" class="min-h-10 px-gutter-md rounded-md bg-light-surface border border-light-outline-variant text-light-on-surface font-label text-label-lg inline-flex items-center hover:bg-light-surface-container">
+            <span data-design-text-token="label-lg">Ver estadísticas</span>
+          </a>
+        </footer>
+      </article>
+    </aside>
+  </main>
+
+  <script>
+    const players = [
+      { num: 4, name: 'Paula Revert', called: true },
+      { num: 7, name: 'Lucía Ferrero', called: true },
+      { num: 9, name: 'Martina Sanchis', called: true },
+      { num: 11, name: 'Vega Torró', called: true },
+      { num: 14, name: 'Valeria Calabuig', called: true },
+      { num: 18, name: 'Clara Soler', called: true },
+      { num: 3, name: 'Sara Bordería', called: true },
+      { num: 10, name: 'Alba Micó', called: true },
+      { num: 12, name: 'Sofía Cambra', called: true },
+      { num: 15, name: 'Carla Gramage', called: true },
+      { num: 6, name: 'Elena Pla', called: false },
+      { num: 21, name: 'Noa Nadal', called: false }
+    ];
+
+    function setHomeAway(mode) {
+      const localBtn = document.getElementById('btn-local');
+      const visBtn = document.getElementById('btn-visitante');
+      if (mode === 'local') {
+        localBtn.className = 'min-h-[38px] rounded-sm bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change';
+        visBtn.className = 'min-h-[38px] rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-high font-label text-label-lg transition-colors duration-state-change';
+      } else {
+        visBtn.className = 'min-h-[38px] rounded-sm bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change';
+        localBtn.className = 'min-h-[38px] rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-high font-label text-label-lg transition-colors duration-state-change';
+      }
+    }
+
+    function renderRoster() {
+      const grid = document.getElementById('roster-grid');
+      grid.innerHTML = '';
+      players.forEach((p, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `min-h-12 p-gutter-sm rounded-md border flex items-center justify-between gap-gutter-sm transition-colors duration-state-change ${
+          p.called
+            ? 'bg-light-primary-container border-light-primary text-light-on-primary-container'
+            : 'bg-light-surface-container-low border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container'
+        }`;
+        btn.innerHTML = `
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span class="w-8 h-8 rounded-full ${p.called ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface border border-light-outline-variant text-light-on-surface'} flex items-center justify-center font-mono text-mono-md tabular-nums shrink-0">${p.num}</span>
+            <span class="font-label text-label-md truncate">${p.name}</span>
+          </div>
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">${p.called ? 'check_box' : 'check_box_outline_blank'}</span>
+        `;
+        btn.onclick = () => {
+          players[idx].called = !players[idx].called;
+          renderRoster();
+        };
+        grid.appendChild(btn);
+      });
+      const count = players.filter(p => p.called).length;
+      document.getElementById('callup-count').textContent = `${count} / ${players.length} convocadas`;
+    }
+
+    renderRoster();
+  </script>
+
+
+</body></html>

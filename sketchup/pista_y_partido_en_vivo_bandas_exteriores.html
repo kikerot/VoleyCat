@@ -1,0 +1,815 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pista y Partido en Vivo — VAO Ontinyent Voley</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'vao-plum': '#5A0852',
+        'vao-green': '#1B8A2F',
+        'vao-red': '#B5230E',
+        'court-wood': '#E8C38E',
+        'court-zone': '#D98245',
+        'court-out': '#F4ECEF',
+        'light-primary': '#5A0852',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFD7F1',
+        'light-on-primary-container': '#390034',
+        'light-secondary': '#006E1E',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C8FFC1',
+        'light-on-secondary-container': '#00390B',
+        'light-tertiary': '#B5230E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDAD4',
+        'light-on-tertiary-container': '#3F0300',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#410002',
+        'light-background': '#FFF7F9',
+        'light-on-background': '#21191E',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E4D6DD',
+        'light-surface-bright': '#FFF7F9',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FEF0F7',
+        'light-surface-container': '#F9EAF1',
+        'light-surface-container-high': '#F3E4EB',
+        'light-surface-container-highest': '#EDDFE5',
+        'light-on-surface': '#21191E',
+        'light-surface-variant': '#F2DDE9',
+        'light-on-surface-variant': '#51434C',
+        'light-outline': '#83727D',
+        'light-outline-variant': '#D5C1CD',
+        'light-inverse-surface': '#362E33',
+        'light-inverse-on-surface': '#FBEDF4',
+        'light-inverse-primary': '#FFACEB',
+        'dark-primary': '#FFACEB',
+        'dark-on-primary': '#5A0852',
+        'dark-primary-container': '#5A0852',
+        'dark-on-primary-container': '#FFD7F1',
+        'dark-secondary': '#74DD76',
+        'dark-on-secondary': '#00390B',
+        'dark-secondary-container': '#005315',
+        'dark-on-secondary-container': '#C8FFC1',
+        'dark-tertiary': '#FFB4A6',
+        'dark-on-tertiary': '#660700',
+        'dark-tertiary-container': '#660700',
+        'dark-on-tertiary-container': '#FFDAD4',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#181116',
+        'dark-on-background': '#EDDFE5',
+        'dark-surface': '#21191E',
+        'dark-surface-dim': '#181116',
+        'dark-surface-bright': '#3F373C',
+        'dark-surface-container-lowest': '#130C11',
+        'dark-surface-container-low': '#21191E',
+        'dark-surface-container': '#251D22',
+        'dark-surface-container-high': '#30282D',
+        'dark-surface-container-highest': '#3B3238',
+        'dark-on-surface': '#EDDFE5',
+        'dark-surface-variant': '#51434C',
+        'dark-on-surface-variant': '#D5C1CD',
+        'dark-outline': '#9E8C97',
+        'dark-outline-variant': '#51434C',
+        'dark-inverse-surface': '#EDDFE5',
+        'dark-inverse-on-surface': '#362E33',
+        'dark-inverse-primary': '#923E84',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Lexend"', 'sans-serif'],
+        'headline': ['"Lexend"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-lg': ['24px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Lexend:wght@500;600;700&amp;family=Red+Hat+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .court-token { touch-action: none; user-select: none; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Shared App Shell Header -->
+  <header class="bg-light-surface border-b border-light-outline-variant px-page-margin py-gutter-sm sticky top-0 z-30">
+    <div class="max-w-[1280px] mx-auto flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrALPsQwNH-WkL-70qMjuy6LoJ8mfhFJGMg1UP9hdLhBrDd_bNipodU1vYui0uUvcKrpWEdCr-qMKQ6T39gghNV0OXZyWM0GyPuHMF3tbgdmosmUpN00FPaPcKVkB80B49CK6bQlFmOweEAda-QcaRekuc5NziESGpPru_xavVbzQltiWQZ-UbLP0ZOlSlyk0xugnTb7fF_yQZWix6NSORJY17QBbF-GPpqqHfpzdJtGqJcx8cfVhAhW2FxB" alt="Escudo Club VAO Ontinyent" class="w-10 h-10 object-contain">
+        <div>
+          <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface leading-tight">VAO Ontinyent Voley</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Alevín Femenino · Control de banquillo</p>
+        </div>
+      </div>
+
+      <nav aria-label="Navegación principal" class="flex items-center gap-gutter-xs bg-light-surface-container p-gutter-xs rounded-md border border-light-outline-variant">
+        <a href="../partido-en-vivo/PartidoEnVivo.html" aria-current="page" class="inline-flex items-center gap-gutter-xs min-h-10 px-gutter-md rounded-sm bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">sports_volleyball</span>
+          <span data-design-text-token="label-lg">Partido en vivo</span>
+        </a>
+        <a href="../alta-partido/AltaPartido.html" class="inline-flex items-center gap-gutter-xs min-h-10 px-gutter-md rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">event_note</span>
+          <span data-design-text-token="label-lg">Alta de partido</span>
+        </a>
+        <a href="../gestion-equipos/GestionEquipos.html" class="inline-flex items-center gap-gutter-xs min-h-10 px-gutter-md rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">groups</span>
+          <span data-design-text-token="label-lg">Equipos</span>
+        </a>
+        <a href="../estadisticas/Estadisticas.html" class="inline-flex items-center gap-gutter-xs min-h-10 px-gutter-md rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">analytics</span>
+          <span data-design-text-token="label-lg">Estadísticas</span>
+        </a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-sm">
+        <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-md">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">timer</span>
+          <span id="match-clock" data-design-text-token="mono-sm" class="font-mono tabular-nums">24:18</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Court-Side Workspace -->
+  <main class="flex-1 max-w-[1280px] w-full mx-auto px-page-margin py-gutter-md flex flex-col gap-gutter-md">
+
+    <!-- Scoreboard & Set Controls Strip -->
+    <section aria-label="Marcador y control de set" class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-md grid grid-cols-12 items-center gap-gutter-md">
+      <!-- Local / VAO Score -->
+      <div class="col-span-4 flex items-center justify-between gap-gutter-sm bg-light-surface-container-low border border-light-outline-variant rounded-md px-gutter-md py-gutter-sm">
+        <div class="flex flex-col">
+          <div class="flex items-center gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-xs py-0.5 rounded-sm bg-light-primary-container text-light-on-primary-container">LOCAL</span>
+            <span id="vao-serve-badge" data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-xs py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container">Al saque</span>
+          </div>
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">VAO Ontinyent</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs">
+          <button type="button" onclick="adjustScore(&#39;vao&#39;, -1)" aria-label="Restar punto a VAO Ontinyent por error" class="w-9 h-9 rounded-sm bg-light-surface border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">remove</span>
+          </button>
+          <span id="score-vao" data-design-text-token="display-lg" class="font-mono text-display-lg tabular-nums text-light-primary min-w-14 text-center">18</span>
+          <button type="button" onclick="adjustScore(&#39;vao&#39;, 1)" aria-label="Sumar punto a VAO Ontinyent" class="w-9 h-9 rounded-sm bg-light-surface-container border border-light-outline-variant text-light-on-surface hover:bg-light-primary-container flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Center Set Status & Timer -->
+      <div class="col-span-4 flex flex-col items-center justify-center gap-gutter-xs text-center">
+        <div class="flex items-center gap-gutter-sm">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Inicio: 10:30</span>
+          <span id="set-badge" data-design-text-token="label-md" class="font-label text-label-md px-gutter-sm py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container">Set 3 · En juego</span>
+          <span id="set-clock" data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-light-on-surface">09:42</span>
+        </div>
+        <div class="flex items-center gap-gutter-md font-mono text-mono-lg tabular-nums text-light-on-surface">
+          <span id="sets-vao">2</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">SETS</span>
+          <span id="sets-rival">0</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs">
+          <button id="btn-set-toggle" type="button" onclick="toggleSetState()" class="min-h-9 px-gutter-sm rounded-sm bg-light-secondary text-light-on-secondary font-label text-label-md inline-flex items-center gap-gutter-xs transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">stop_circle</span>
+            <span id="btn-set-label" data-design-text-token="label-md">Finalizar set</span>
+          </button>
+          <button type="button" onclick="swapCourtSides()" class="min-h-9 px-gutter-sm rounded-sm bg-light-surface border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container font-label text-label-md inline-flex items-center gap-gutter-xs transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">swap_horiz</span>
+            <span data-design-text-token="label-md">Cambiar campo</span>
+          </button>
+          <button type="button" onclick="finishMatch()" class="min-h-9 px-gutter-sm rounded-sm bg-light-error-container text-light-on-error-container font-label text-label-md inline-flex items-center gap-gutter-xs transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">flag</span>
+            <span data-design-text-token="label-md">Fin partido</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Rival Score -->
+      <div class="col-span-4 flex items-center justify-between gap-gutter-sm bg-light-surface-container-low border border-light-outline-variant rounded-md px-gutter-md py-gutter-sm">
+        <div class="flex items-center gap-gutter-xs">
+          <button type="button" onclick="adjustScore(&#39;rival&#39;, -1)" aria-label="Restar punto a CV Xàtiva por error" class="w-9 h-9 rounded-sm bg-light-surface border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">remove</span>
+          </button>
+          <span id="score-rival" data-design-text-token="display-lg" class="font-mono text-display-lg tabular-nums text-light-tertiary min-w-14 text-center">15</span>
+          <button type="button" onclick="adjustScore(&#39;rival&#39;, 1)" aria-label="Sumar punto a CV Xàtiva" class="w-9 h-9 rounded-sm bg-light-surface-container border border-light-outline-variant text-light-on-surface hover:bg-light-tertiary-container flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+          </button>
+        </div>
+        <div class="flex flex-col items-end">
+          <div class="flex items-center gap-gutter-xs">
+            <span id="rival-serve-badge" hidden data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-xs py-0.5 rounded-sm bg-light-tertiary-container text-light-on-tertiary-container">Al saque</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-xs py-0.5 rounded-sm bg-light-surface-container-highest text-light-on-surface-variant">VISITANTE</span>
+          </div>
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">CV Xàtiva Alevín</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Court + Bench Split Grid -->
+    <div class="grid grid-cols-12 gap-gutter-md items-stretch">
+
+      <!-- Left 8 cols: Interactive Volleyball Court + Serve Controls -->
+      <section aria-label="Pista interactiva de voleibol" class="col-span-8 bg-light-surface border border-light-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-md">
+        <!-- Court Toolbar -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" onclick="rotateTeam()" class="inline-flex items-center justify-center gap-gutter-xs min-h-[40px] px-gutter-md rounded-md bg-light-primary-container text-light-on-primary-container font-label text-label-lg hover:bg-light-surface-variant transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">rotate_right</span>
+              <span data-design-text-token="label-lg">Rotar equipo</span>
+            </button>
+
+            <div class="inline-flex items-center gap-gutter-xs p-gutter-xs bg-light-surface-container rounded-md border border-light-outline-variant">
+              <button id="srv-btn-vao" type="button" onclick="setServingTeam(&#39;vao&#39;)" class="min-h-[32px] px-gutter-sm rounded-sm bg-light-primary text-light-on-primary font-label text-label-md transition-colors duration-state-change">
+                <span data-design-text-token="label-md">Saque nuestro</span>
+              </button>
+              <button id="srv-btn-rival" type="button" onclick="setServingTeam(&#39;rival&#39;)" class="min-h-[32px] px-gutter-sm rounded-sm text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container-high transition-colors duration-state-change">
+                <span data-design-text-token="label-md">Saque rival</span>
+              </button>
+            </div>
+
+            <button id="ace-toggle" type="button" onclick="toggleAceMode()" aria-pressed="false" class="min-h-[40px] px-gutter-sm rounded-md border border-light-outline-variant bg-light-surface text-light-on-surface font-label text-label-md inline-flex items-center gap-gutter-xs hover:bg-light-surface-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bolt</span>
+              <span data-design-text-token="label-md">Saque directo: <strong id="ace-label">No</strong></span>
+            </button>
+          </div>
+
+          <!-- Serve Stats Summary -->
+          <div class="flex items-center gap-gutter-xs">
+            <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">
+              <span data-design-text-token="label-md">Buenos: <span id="stat-srv-good" class="font-mono tabular-nums">12</span></span>
+            </span>
+            <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-error-container text-light-on-error-container font-label text-label-md">
+              <span data-design-text-token="label-md">Malos: <span id="stat-srv-bad" class="font-mono tabular-nums">3</span></span>
+            </span>
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-md">
+              <span data-design-text-token="label-md">Directos: <span id="stat-srv-ace" class="font-mono tabular-nums">4</span></span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Interactive Volleyball Court (4 Clickable Perimeter Bands + 2 halves + Net) -->
+        <div id="court-wrapper" class="relative flex-1 min-h-[400px] bg-court-out border border-light-outline-variant rounded-lg p-gutter-sm flex flex-col gap-gutter-xs select-none">
+          <!-- Top Sideline Out-of-Bounds Band -->
+          <div class="grid grid-cols-12 gap-gutter-xs">
+            <button type="button" onclick="recordCourtHit(event, &#39;own-out&#39;)" class="col-span-6 min-h-9 rounded-sm bg-light-surface-container-low hover:bg-light-secondary-container border border-dashed border-light-outline-variant text-light-on-surface-variant font-label text-label-sm flex items-center justify-center gap-gutter-xs transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">north</span>
+              <span id="left-side-label" data-design-text-token="label-sm">Banda lateral propia · Fuera (+1 VAO)</span>
+            </button>
+            <button type="button" onclick="recordCourtHit(event, &#39;rival-out&#39;)" class="col-span-6 min-h-9 rounded-sm bg-light-surface-container-low hover:bg-light-error-container border border-dashed border-light-outline-variant text-light-on-surface-variant font-label text-label-sm flex items-center justify-center gap-gutter-xs transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">north</span>
+              <span id="right-side-label" data-design-text-token="label-sm">Banda lateral rival · Fuera (Saque malo / +1 Rival)</span>
+            </button>
+          </div>
+
+          <!-- Middle Row: Left Endline Out + Court + Right Endline Out -->
+          <div class="relative flex-1 grid grid-cols-12 gap-gutter-xs items-stretch">
+            <!-- Left Endline Out Band -->
+            <button type="button" onclick="recordCourtHit(event, &#39;own-out&#39;)" title="Fondo propio fuera" class="col-span-1 rounded-sm bg-light-surface-container-low hover:bg-light-secondary-container border border-dashed border-light-outline-variant text-light-on-surface-variant flex items-center justify-center transition-colors duration-state-change cursor-crosshair">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm [writing-mode:vertical-rl] rotate-180">FONDO PROPIO · FUERA</span>
+            </button>
+
+            <!-- Court Surface Container -->
+            <div class="col-span-10 relative grid grid-cols-12 items-stretch border-4 border-light-surface bg-court-wood rounded-md overflow-hidden shadow-inner">
+              <!-- Left Half (Own Court) -->
+              <div id="half-own" onclick="recordCourtHit(event, &#39;own-in&#39;)" class="col-span-6 relative bg-court-wood border-r-2 border-light-surface/60 cursor-crosshair flex flex-col justify-between p-gutter-sm">
+                <div class="absolute top-0 bottom-0 right-[33%] w-0.5 bg-light-surface/80 pointer-events-none"></div>
+                <div class="flex items-center justify-between pointer-events-none">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm bg-light-surface/90 text-light-on-surface px-gutter-xs py-0.5 rounded-sm">Zaga (Z5 · Z6 · Z1)</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm bg-light-surface/90 text-light-on-surface px-gutter-xs py-0.5 rounded-sm">Delanteras (Z4 · Z3 · Z2)</span>
+                </div>
+
+                <div id="court-players-grid" class="relative z-10 grid grid-cols-2 grid-rows-3 gap-gutter-sm flex-1 py-gutter-sm">
+                  <div class="court-dropzone flex items-center justify-center border border-dashed border-light-surface/60 rounded-md" data-zone="5" onclick="event.stopPropagation()"></div>
+                  <div class="court-dropzone flex items-center justify-center border border-dashed border-light-surface/60 rounded-md" data-zone="4" onclick="event.stopPropagation()"></div>
+                  <div class="court-dropzone flex items-center justify-center border border-dashed border-light-surface/60 rounded-md" data-zone="6" onclick="event.stopPropagation()"></div>
+                  <div class="court-dropzone flex items-center justify-center border border-dashed border-light-surface/60 rounded-md" data-zone="3" onclick="event.stopPropagation()"></div>
+                  <div class="court-dropzone flex items-center justify-center border border-dashed border-light-surface/60 rounded-md" data-zone="1" onclick="event.stopPropagation()"></div>
+                  <div class="court-dropzone flex items-center justify-center border border-dashed border-light-surface/60 rounded-md" data-zone="2" onclick="event.stopPropagation()"></div>
+                </div>
+              </div>
+
+              <!-- Center Net Hit Zone -->
+              <button type="button" onclick="recordCourtHit(event, &#39;net&#39;)" title="Balón a la red" class="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-5 z-20 bg-light-inverse-surface/90 hover:bg-light-tertiary text-light-inverse-on-surface flex flex-col items-center justify-center gap-gutter-xs transition-colors duration-state-change cursor-pointer">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm tracking-widest uppercase [writing-mode:vertical-rl]">RED · 2,10m</span>
+              </button>
+
+              <!-- Right Half (Rival Court) -->
+              <div id="half-rival" onclick="recordCourtHit(event, &#39;rival-in&#39;)" class="col-span-6 relative bg-court-zone/90 hover:bg-court-zone transition-colors duration-state-change cursor-crosshair flex flex-col items-center justify-center p-gutter-md">
+                <div class="absolute top-0 bottom-0 left-[33%] w-0.5 bg-light-surface/80 pointer-events-none"></div>
+                <div class="text-center pointer-events-none bg-light-surface/90 px-gutter-md py-gutter-sm rounded-md border border-light-outline-variant">
+                  <span class="material-symbols-outlined text-light-secondary text-[24px]" aria-hidden="true">ads_click</span>
+                  <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Suelo pista rival</p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Punto VAO · Saque bueno</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Endline Out Band -->
+            <button type="button" onclick="recordCourtHit(event, &#39;rival-out&#39;)" title="Fondo rival fuera" class="col-span-1 rounded-sm bg-light-surface-container-low hover:bg-light-error-container border border-dashed border-light-outline-variant text-light-on-surface-variant flex items-center justify-center transition-colors duration-state-change cursor-crosshair">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm [writing-mode:vertical-rl]">FONDO RIVAL · FUERA</span>
+            </button>
+          </div>
+
+          <!-- Bottom Sideline Out-of-Bounds Band -->
+          <div class="grid grid-cols-12 gap-gutter-xs">
+            <button type="button" onclick="recordCourtHit(event, &#39;own-out&#39;)" class="col-span-6 min-h-9 rounded-sm bg-light-surface-container-low hover:bg-light-secondary-container border border-dashed border-light-outline-variant text-light-on-surface-variant font-label text-label-sm flex items-center justify-center gap-gutter-xs transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">south</span>
+              <span data-design-text-token="label-sm">Banda inferior propia · Fuera (+1 VAO)</span>
+            </button>
+            <button type="button" onclick="recordCourtHit(event, &#39;rival-out&#39;)" class="col-span-6 min-h-9 rounded-sm bg-light-surface-container-low hover:bg-light-error-container border border-dashed border-light-outline-variant text-light-on-surface-variant font-label text-label-sm flex items-center justify-center gap-gutter-xs transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">south</span>
+              <span data-design-text-token="label-sm">Banda inferior rival · Fuera (Saque malo / +1 Rival)</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right 4 cols: Bench, Substitutions & Live Log -->
+      <aside aria-label="Banquillo y cambios reglamentarios" class="col-span-4 bg-light-surface border border-light-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div>
+            <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Banquillo y cambios</h2>
+            <p id="sub-hint" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-balance">Pulsa suplente y luego jugadora en pista</p>
+          </div>
+          <span id="sub-count-badge" data-design-text-token="label-md" class="font-label text-label-md px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant shrink-0">1 cambio en set</span>
+        </div>
+
+        <!-- Bench Players List -->
+        <div id="bench-list" class="flex flex-col gap-gutter-sm">
+          <!-- Populated by JS for live interaction -->
+        </div>
+
+        <!-- Active Substitution Locks in Current Set -->
+        <div class="bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-sm">
+          <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface mb-gutter-xs">Parejas de cambio cerradas (Set actual)</p>
+          <div id="sub-locks-list" class="flex flex-wrap gap-gutter-xs">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Ningún cambio registrado en este set.</span>
+          </div>
+        </div>
+
+        <!-- Recent Actions Log -->
+        <div class="flex-1 flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-sm">
+          <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Últimas acciones</p>
+          <ul id="action-log" class="flex flex-col gap-gutter-xs text-body-sm text-light-on-surface-variant max-h-40 overflow-y-auto">
+            <li class="flex items-center justify-between gap-gutter-sm py-1 border-b border-light-outline-variant/50">
+              <span>18-15 · Saque bueno (#7 Lucía) en pista rival</span>
+              <span class="font-mono text-mono-sm tabular-nums">09:40</span>
+            </li>
+            <li class="flex items-center justify-between gap-gutter-sm py-1 border-b border-light-outline-variant/50">
+              <span>17-15 · Rotación realizada (Z1: #7 Lucía)</span>
+              <span class="font-mono text-mono-sm tabular-nums">09:18</span>
+            </li>
+            <li class="flex items-center justify-between gap-gutter-sm py-1">
+              <span>17-14 · Punto rival en campo propio</span>
+              <span class="font-mono text-mono-sm tabular-nums">08:52</span>
+            </li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    // Initial state for VAO Ontinyent live match
+    const state = {
+      vaoScore: 18,
+      rivalScore: 15,
+      vaoSets: 2,
+      rivalSets: 0,
+      currentSet: 3,
+      setRunning: true,
+      serving: 'vao', // 'vao' | 'rival'
+      aceMode: false,
+      swapped: false,
+      matchSeconds: 24 * 60 + 18,
+      setSeconds: 9 * 60 + 42,
+      srvGood: 12,
+      srvBad: 3,
+      srvAce: 4,
+      selectedBenchId: null,
+      // Zone 1 to 6 mapped to player objects
+      court: {
+        1: { id: 7, num: 7, name: 'Lucía F.', seconds: 14 * 60 + 32 },
+        2: { id: 4, num: 4, name: 'Paula R.', seconds: 14 * 60 + 32 },
+        3: { id: 11, num: 11, name: 'Vega T.', seconds: 13 * 60 + 10 },
+        4: { id: 9, num: 9, name: 'Martina S.', seconds: 14 * 60 + 32 },
+        5: { id: 14, num: 14, name: 'Valeria C.', seconds: 12 * 60 + 45 },
+        6: { id: 18, num: 18, name: 'Clara S.', seconds: 14 * 60 + 32 }
+      },
+      bench: [
+        { id: 3, num: 3, name: 'Sara B.', seconds: 5 * 60 + 12 },
+        { id: 10, num: 10, name: 'Alba M.', seconds: 4 * 60 + 20 },
+        { id: 12, num: 12, name: 'Sofía C.', seconds: 3 * 60 + 40 },
+        { id: 15, num: 15, name: 'Carla G.', seconds: 2 * 60 + 15 }
+      ],
+      // Volleyball sub rule: pair locks within current set { idA: idB, idB: idA }
+      subLocks: { 11: 3, 3: 11 },
+      subCountInSet: 1
+    };
+
+    function fmtTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function renderCourt() {
+      document.querySelectorAll('.court-dropzone').forEach(zoneEl => {
+        const z = Number(zoneEl.dataset.zone);
+        const player = state.court[z];
+        zoneEl.innerHTML = '';
+        if (!player) return;
+
+        const isServer = z === 1 && state.serving === 'vao';
+        const isSwapTarget = state.selectedBenchId !== null && (
+          !state.subLocks[player.id] || state.subLocks[player.id] === state.selectedBenchId
+        );
+
+        const card = document.createElement('div');
+        card.draggable = true;
+        card.dataset.zone = z;
+        card.className = `court-token w-full max-w-[140px] bg-light-surface border-2 ${isSwapTarget ? 'border-light-secondary ring-2 ring-light-secondary-container' : 'border-light-primary'} rounded-md p-gutter-xs shadow-sm cursor-grab active:cursor-grabbing flex items-center gap-gutter-xs transition-colors duration-state-change`;
+        card.innerHTML = `
+          <div class="w-8 h-8 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-mono text-mono-md tabular-nums shrink-0">${player.num}</div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-label text-label-md text-light-on-surface truncate">${player.name}</span>
+              <span class="font-label text-label-sm text-light-on-surface-variant">Z${z}</span>
+            </div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant">${fmtTime(player.seconds)}</span>
+              ${isServer ? '<span class="px-1 rounded-sm bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">Saque</span>' : ''}
+            </div>
+          </div>
+        `;
+
+        card.addEventListener('dragstart', e => {
+          e.dataTransfer.setData('text/plain', String(z));
+        });
+        card.addEventListener('click', e => {
+          e.stopPropagation();
+          if (state.selectedBenchId !== null) {
+            executeSubstitution(z);
+          }
+        });
+        zoneEl.appendChild(card);
+      });
+
+      document.querySelectorAll('.court-dropzone').forEach(zoneEl => {
+        zoneEl.ondragover = e => e.preventDefault();
+        zoneEl.ondrop = e => {
+          e.preventDefault();
+          const fromZone = Number(e.dataTransfer.getData('text/plain'));
+          const toZone = Number(zoneEl.dataset.zone);
+          if (fromZone && toZone && fromZone !== toZone) {
+            const temp = state.court[fromZone];
+            state.court[fromZone] = state.court[toZone];
+            state.court[toZone] = temp;
+            renderCourt();
+            addLog(`Posición ajustada: Z${fromZone} ↔ Z${toZone}`);
+          }
+        };
+      });
+    }
+
+    function renderBench() {
+      const benchEl = document.getElementById('bench-list');
+      benchEl.innerHTML = '';
+      state.bench.forEach(p => {
+        const isSelected = state.selectedBenchId === p.id;
+        const lockedPartnerId = state.subLocks[p.id];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.componentId = 'card-interactive-2';
+        btn.dataset.componentType = 'card';
+        btn.dataset.componentVariant = 'interactive';
+        btn.className = `w-full text-left border rounded-md p-gutter-sm flex items-center justify-between gap-gutter-sm transition-colors duration-state-change ${
+          isSelected
+            ? 'bg-light-primary-container border-light-primary'
+            : 'bg-light-surface-container-low border-light-outline-variant hover:bg-light-surface-container'
+        }`;
+        btn.innerHTML = `
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-9 h-9 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-mono text-mono-md tabular-nums">${p.num}</div>
+            <div>
+              <p class="font-label text-label-lg text-light-on-surface">${p.name}</p>
+              <p class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant">Jugado: ${fmtTime(p.seconds)}</p>
+            </div>
+          </div>
+          <span class="font-label text-label-sm px-gutter-sm py-0.5 rounded-full ${lockedPartnerId ? 'bg-light-tertiary-container text-light-on-tertiary-container' : 'bg-light-surface text-light-on-surface-variant border border-light-outline-variant'}">
+            ${lockedPartnerId ? 'Solo ↔ #' + findPlayerNum(lockedPartnerId) : 'Disponible'}
+          </span>
+        `;
+        btn.onclick = () => {
+          if (!state.setRunning) {
+            addLog('Inicia el set para realizar cambios en pista.');
+            return;
+          }
+          state.selectedBenchId = isSelected ? null : p.id;
+          renderBench();
+          renderCourt();
+        };
+        benchEl.appendChild(btn);
+      });
+
+      // Render locks summary
+      const locksEl = document.getElementById('sub-locks-list');
+      const seen = new Set();
+      const pairs = [];
+      Object.entries(state.subLocks).forEach(([a, b]) => {
+        const key = [Math.min(a, b), Math.max(a, b)].join('-');
+        if (!seen.has(key)) {
+          seen.add(key);
+          pairs.push(`#${findPlayerNum(Number(a))} ↔ #${findPlayerNum(Number(b))}`);
+        }
+      });
+      locksEl.innerHTML = pairs.length
+        ? pairs.map(txt => `<span class="px-gutter-sm py-0.5 rounded-full bg-light-surface border border-light-outline-variant font-mono text-mono-sm text-light-on-surface">${txt}</span>`).join('')
+        : '<span class="font-body text-body-sm text-light-on-surface-variant">Ningún cambio registrado en este set.</span>';
+      document.getElementById('sub-count-badge').textContent = `${state.subCountInSet} ${state.subCountInSet === 1 ? 'cambio' : 'cambios'} en set`;
+    }
+
+    function findPlayerNum(id) {
+      for (const z in state.court) {
+        if (state.court[z].id === id) return state.court[z].num;
+      }
+      const b = state.bench.find(x => x.id === id);
+      return b ? b.num : id;
+    }
+
+    function executeSubstitution(zone) {
+      const courtPlayer = state.court[zone];
+      const benchIdx = state.bench.findIndex(p => p.id === state.selectedBenchId);
+      if (benchIdx === -1) return;
+      const benchPlayer = state.bench[benchIdx];
+
+      // Enforce volleyball substitution rule per set
+      const lockA = state.subLocks[courtPlayer.id];
+      const lockB = state.subLocks[benchPlayer.id];
+      if ((lockA && lockA !== benchPlayer.id) || (lockB && lockB !== courtPlayer.id)) {
+        addLog(`Cambio no permitido: #${benchPlayer.num} y #${courtPlayer.num} tienen pareja cerrada en este set.`);
+        state.selectedBenchId = null;
+        renderBench();
+        renderCourt();
+        return;
+      }
+
+      state.court[zone] = benchPlayer;
+      state.bench[benchIdx] = courtPlayer;
+      state.subLocks[courtPlayer.id] = benchPlayer.id;
+      state.subLocks[benchPlayer.id] = courtPlayer.id;
+      state.subCountInSet += 1;
+      state.selectedBenchId = null;
+      addLog(`Cambio en Z${zone}: entra #${benchPlayer.num} ${benchPlayer.name} por #${courtPlayer.num} ${courtPlayer.name}`);
+      renderBench();
+      renderCourt();
+    }
+
+    function rotateTeam() {
+      // Clockwise rotation: Z1 <- Z2 <- Z3 <- Z4 <- Z5 <- Z6 <- Z1
+      const prev1 = state.court[1];
+      state.court[1] = state.court[2];
+      state.court[2] = state.court[3];
+      state.court[3] = state.court[4];
+      state.court[4] = state.court[5];
+      state.court[5] = state.court[6];
+      state.court[6] = prev1;
+      renderCourt();
+      addLog(`Rotación realizada · Al saque Z1: #${state.court[1].num} ${state.court[1].name}`);
+    }
+
+    function setServingTeam(team) {
+      state.serving = team;
+      const vaoBtn = document.getElementById('srv-btn-vao');
+      const rivBtn = document.getElementById('srv-btn-rival');
+      document.getElementById('vao-serve-badge').hidden = team !== 'vao';
+      document.getElementById('rival-serve-badge').hidden = team !== 'rival';
+      if (team === 'vao') {
+        vaoBtn.className = 'min-h-[32px] px-gutter-sm rounded-sm bg-light-primary text-light-on-primary font-label text-label-md transition-colors duration-state-change';
+        rivBtn.className = 'min-h-[32px] px-gutter-sm rounded-sm text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container-high transition-colors duration-state-change';
+      } else {
+        rivBtn.className = 'min-h-[32px] px-gutter-sm rounded-sm bg-light-tertiary text-light-on-tertiary font-label text-label-md transition-colors duration-state-change';
+        vaoBtn.className = 'min-h-[32px] px-gutter-sm rounded-sm text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container-high transition-colors duration-state-change';
+      }
+      renderCourt();
+    }
+
+    function toggleAceMode() {
+      state.aceMode = !state.aceMode;
+      const btn = document.getElementById('ace-toggle');
+      btn.setAttribute('aria-pressed', String(state.aceMode));
+      document.getElementById('ace-label').textContent = state.aceMode ? 'Sí' : 'No';
+      btn.className = state.aceMode
+        ? 'min-h-[40px] px-gutter-sm rounded-md border border-light-secondary bg-light-secondary-container text-light-on-secondary-container font-label text-label-md inline-flex items-center gap-gutter-xs transition-colors duration-state-change'
+        : 'min-h-[40px] px-gutter-sm rounded-md border border-light-outline-variant bg-light-surface text-light-on-surface font-label text-label-md inline-flex items-center gap-gutter-xs hover:bg-light-surface-container transition-colors duration-state-change';
+    }
+
+    function recordCourtHit(e, zoneType) {
+      if (!state.setRunning) {
+        addLog('El set está detenido. Pulsa Iniciar set para registrar puntos.');
+        return;
+      }
+      let msg = '';
+      if (zoneType === 'rival-in') {
+        state.vaoScore += 1;
+        if (state.serving === 'vao') {
+          state.srvGood += 1;
+          if (state.aceMode) state.srvAce += 1;
+          msg = `Punto VAO (${state.vaoScore}-${state.rivalScore}) · Saque bueno${state.aceMode ? ' (Directo)' : ''}`;
+        } else {
+          setServingTeam('vao');
+          rotateTeam();
+          msg = `Punto VAO (${state.vaoScore}-${state.rivalScore}) · Recupera saque y rota`;
+        }
+      } else if (zoneType === 'rival-out') {
+        state.rivalScore += 1;
+        if (state.serving === 'vao') {
+          state.srvBad += 1;
+          setServingTeam('rival');
+          msg = `Punto Rival (${state.vaoScore}-${state.rivalScore}) · Saque malo fuera de pista`;
+        } else {
+          msg = `Punto Rival (${state.vaoScore}-${state.rivalScore}) · Balón fuera en pista rival`;
+        }
+      } else if (zoneType === 'net') {
+        if (state.serving === 'vao') {
+          state.rivalScore += 1;
+          state.srvBad += 1;
+          setServingTeam('rival');
+          msg = `Punto Rival (${state.vaoScore}-${state.rivalScore}) · Saque malo a la red`;
+        } else {
+          state.vaoScore += 1;
+          setServingTeam('vao');
+          rotateTeam();
+          msg = `Punto VAO (${state.vaoScore}-${state.rivalScore}) · Saque rival a la red`;
+        }
+      } else if (zoneType === 'own-out') {
+        state.vaoScore += 1;
+        if (state.serving === 'rival') {
+          setServingTeam('vao');
+          rotateTeam();
+          msg = `Punto VAO (${state.vaoScore}-${state.rivalScore}) · Saque rival fuera`;
+        } else {
+          msg = `Punto VAO (${state.vaoScore}-${state.rivalScore}) · Balón rival fuera`;
+        }
+      } else if (zoneType === 'own-in') {
+        state.rivalScore += 1;
+        if (state.serving === 'vao') setServingTeam('rival');
+        msg = `Punto Rival (${state.vaoScore}-${state.rivalScore}) · Balón en campo propio`;
+      }
+      if (state.aceMode) toggleAceMode();
+      updateScoreboardUI();
+      addLog(msg);
+    }
+
+    function adjustScore(team, delta) {
+      if (team === 'vao') state.vaoScore = Math.max(0, state.vaoScore + delta);
+      else state.rivalScore = Math.max(0, state.rivalScore + delta);
+      updateScoreboardUI();
+      addLog(`Corrección manual marcador: ${state.vaoScore}-${state.rivalScore}`);
+    }
+
+    function updateScoreboardUI() {
+      document.getElementById('score-vao').textContent = state.vaoScore;
+      document.getElementById('score-rival').textContent = state.rivalScore;
+      document.getElementById('sets-vao').textContent = state.vaoSets;
+      document.getElementById('sets-rival').textContent = state.rivalSets;
+      document.getElementById('stat-srv-good').textContent = state.srvGood;
+      document.getElementById('stat-srv-bad').textContent = state.srvBad;
+      document.getElementById('stat-srv-ace').textContent = state.srvAce;
+    }
+
+    function toggleSetState() {
+      state.setRunning = !state.setRunning;
+      const badge = document.getElementById('set-badge');
+      const label = document.getElementById('btn-set-label');
+      if (!state.setRunning) {
+        if (state.vaoScore >= state.rivalScore) state.vaoSets += 1;
+        else state.rivalSets += 1;
+        state.subLocks = {};
+        state.subCountInSet = 0;
+        swapCourtSides();
+        badge.textContent = `Set ${state.currentSet} · Finalizado`;
+        label.textContent = `Iniciar Set ${state.currentSet + 1}`;
+        addLog(`Fin del Set ${state.currentSet} (${state.vaoScore}-${state.rivalScore}). Cambios liberados y cambio de campo.`);
+      } else {
+        state.currentSet += 1;
+        state.vaoScore = 0;
+        state.rivalScore = 0;
+        state.setSeconds = 0;
+        badge.textContent = `Set ${state.currentSet} · En juego`;
+        label.textContent = 'Finalizar set';
+        addLog(`Inicio del Set ${state.currentSet}.`);
+      }
+      updateScoreboardUI();
+      renderBench();
+    }
+
+    function swapCourtSides() {
+      state.swapped = !state.swapped;
+      const leftLabel = document.getElementById('left-side-label');
+      const rightLabel = document.getElementById('right-side-label');
+      leftLabel.textContent = state.swapped
+        ? 'CAMPO RIVAL · CV Xàtiva'
+        : 'CAMPO PROPIO · VAO Ontinyent (Pulsa fuera para fallo rival)';
+      rightLabel.textContent = state.swapped
+        ? 'CAMPO PROPIO · VAO Ontinyent'
+        : 'CAMPO RIVAL · CV Xàtiva (Pulsa fuera para saque malo)';
+      addLog('Cambio de campo aplicado.');
+    }
+
+    function finishMatch() {
+      state.setRunning = false;
+      const now = new Date();
+      const hhmm = now.toTimeString().slice(0, 5);
+      document.getElementById('set-badge').textContent = `Partido guardado · Fin ${hhmm}`;
+      addLog(`Partido finalizado y guardado a las ${hhmm}.`);
+    }
+
+    function addLog(text) {
+      const log = document.getElementById('action-log');
+      const li = document.createElement('li');
+      li.className = 'flex items-center justify-between gap-gutter-sm py-1 border-b border-light-outline-variant/50';
+      li.innerHTML = `<span>${text}</span><span class="font-mono text-mono-sm tabular-nums">${fmtTime(state.setSeconds)}</span>`;
+      log.prepend(li);
+    }
+
+    // Live timer tick
+    setInterval(() => {
+      if (!state.setRunning) return;
+      state.matchSeconds += 1;
+      state.setSeconds += 1;
+      for (const z in state.court) state.court[z].seconds += 1;
+      document.getElementById('match-clock').textContent = fmtTime(state.matchSeconds);
+      document.getElementById('set-clock').textContent = fmtTime(state.setSeconds);
+      renderCourt();
+    }, 1000);
+
+    renderCourt();
+    renderBench();
+  </script>
+
+
+</body></html>

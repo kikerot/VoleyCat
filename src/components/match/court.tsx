@@ -1,0 +1,436 @@
+"use client";
+
+import { useMemo, useRef, useState } from "react";
+import { oppositeSide, sideFromFraction, zoneCenter } from "@/lib/domain/court";
+import type { Lineup, Side, Zone } from "@/lib/domain/types";
+import { ZONES } from "@/lib/domain/types";
+import type { RosterPlayer } from "@/lib/domain/roster";
+import { cn } from "@/lib/utils";
+
+export type CourtTapEvent =
+  | { kind: "in"; side: Side; zone: Zone }
+  | { kind: "out"; side: Side }
+  | { kind: "net" };
+
+interface CourtProps {
+  lineup: Lineup;
+  players: RosterPlayer[];
+  switched: boolean;
+  serving: Side;
+  /** Pista interactiva para marcar el balón. */
+  ballActive: boolean;
+  /** Permite arrastrar jugadoras (colocación inicial). */
+  moveActive: boolean;
+  selectedId?: string | null;
+  highlightIds?: string[];
+  /** Tiempo acumulado por jugadora para mostrar en la ficha. */
+  playerTime?: Record<string, number>;
+  onBallTap: (tap: CourtTapEvent) => void;
+  onMove: (from: Zone, to: Zone) => void;
+  onPlayerTap: (playerId: string, zone: Zone) => void;
+  onEmptyTap?: (zone: Zone) => void;
+  className?: string;
+}
+
+const PCT = (p: { x: number; y: number }) => ({ left: `${p.x}%`, top: `${p.y}%` });
+
+export function Court({
+  lineup,
+  players,
+  switched,
+  serving,
+  ballActive,
+  moveActive,
+  selectedId,
+  highlightIds = [],
+  playerTime = {},
+  onBallTap,
+  onMove,
+  onPlayerTap,
+  onEmptyTap,
+  className,
+}: CourtProps) {
+  const surfaceRef = useRef<HTMLDivElement>(null);
+  const [drag, setDrag] = useState<{
+    id: string;
+    from: Zone;
+    x: number;
+    y: number;
+    moved: boolean;
+  } | null>(null);
+  const dragStart = useRef<{ x: number; y: number } | null>(null);
+
+  /** Mitad izquierda y derecha según el cambio de campo. */
+  const leftSide: Side = switched ? "them" : "us";
+  const rightSide: Side = switched ? "us" : "them";
+  const ourHalfLeft = leftSide === "us";
+
+  const playerMap = useMemo(() => {
+    const m = new Map<string, RosterPlayer>();
+    for (const p of players) m.set(p.id, p);
+    return m;
+  }, [players]);
+
+  /** Fracción 0–1 dentro del lienzo de pista. */
+  const rel = (clientX: number, clientY: number) => {
+    const rect = surfaceRef.current!.getBoundingClientRect();
+    return {
+      x: (clientX - rect.left) / rect.width,
+      y: (clientY - rect.top) / rect.height,
+    };
+  };
+
+  function zoneAt(x: number, y: number, side: Side): Zone {
+    let best: Zone = 6;
+    let bestDist = Infinity;
+    for (const z of ZONES) {
+      const c = zoneCenter(side, z, switched);
+      const d = (c.x / 100 - x) ** 2 + (c.y / 100 - y) ** 2;
+      if (d < bestDist) {
+        bestDist = d;
+        best = z;
+      }
+    }
+    return best;
+  }
+
+  function halfTap(side: Side) {
+    if (!ballActive) return;
+    onBallTap({ kind: "in", side, zone: 3 });
+  }
+
+  function handlePointerDown(e: React.PointerEvent, id: string, zone: Zone) {
+    e.stopPropagation();
+    dragStart.current = { x: e.clientX, y: e.clientY };
+    if (!moveActive) return;
+    const p = rel(e.clientX, e.clientY);
+    setDrag({ id, from: zone, x: p.x, y: p.y, moved: false });
+    (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+  }
+
+  function handlePointerMove(e: React.PointerEvent) {
+    if (!drag || !dragStart.current) return;
+    const p = rel(e.clientX, e.clientY);
+    const dist = Math.hypot(e.clientX - dragStart.current.x, e.clientY - dragStart.current.y);
+    setDrag({ ...drag, x: p.x, y: p.y, moved: drag.moved || dist > 12 });
+  }
+
+  function handlePointerUp(e: React.PointerEvent, id: string, zone: Zone) {
+    e.stopPropagation();
+    if (!moveActive) {
+      dragStart.current = null;
+      return;
+    }
+    if (!drag) return;
+    const p = rel(e.clientX, e.clientY);
+    const wasMoved = drag.moved;
+    setDrag(null);
+    dragStart.current = null;
+    if (!wasMoved) {
+      onPlayerTap(id, zone);
+      return;
+    }
+    // Solo se puede soltar en nuestra propia mitad.
+    const targetSide = sideFromFraction(p.x);
+    if (targetSide !== "us") return;
+    const target = zoneAt(p.x, p.y, "us");
+    if (target !== zone) onMove(zone, target);
+  }
+
+  const ourHalfLabel = ourHalfLeft ? "Campo propio · nosotras" : "Campo propio · nosotras";
+
+  return (
+    <div className={cn("flex flex-1 flex-col gap-1.5", className)}>
+      {/* Bandas superiores */}
+      <Bands row="top" leftSide={leftSide} rightSide={rightSide} onTap={onBallTap} enabled={ballActive} />
+
+      <div className="grid flex-1 grid-cols-[26px_1fr_26px] gap-1.5" style={{ minHeight: 320 }}>
+        {/* Fondo izquierdo fuera */}
+        <button
+          type="button"
+          onClick={() => onBallTap({ kind: "out", side: leftSide })}
+          disabled={!ballActive}
+          className="court-band flex items-center justify-center overflow-hidden"
+          data-side={leftSide}
+          aria-label={`Balón fuera del fondo ${leftSide === "us" ? "propio" : "rival"}`}
+        >
+          <span className="[writing-mode:vertical-rl] rotate-180 text-[10px] tracking-wider">
+            {leftSide === "us" ? "FONDO PROPIO · FUERA" : "FONDO RIVAL · FUERA"}
+          </span>
+        </button>
+
+        {/* Superficie de la pista */}
+        <div
+          ref={surfaceRef}
+          data-court
+          className="relative grid grid-cols-2 overflow-hidden rounded-md border-[3px] border-surface shadow-inner"
+          style={{ touchAction: "none", userSelect: "none" }}
+        >
+          {/* Mitad izquierda */}
+          {leftSide === "us" ? (
+            <button
+              type="button"
+              onClick={() => halfTap("us")}
+              className="relative bg-wood transition-colors hover:bg-wood-deep"
+              aria-label="Balón en nuestra pista"
+            >
+              <HalfLabels zaga="left" />
+            </button>
+          ) : (
+            <RivalHalf side="them" onTap={() => halfTap("them")} enabled={ballActive} />
+          )}
+
+          {/* Red */}
+          <button
+            type="button"
+            onClick={() => onBallTap({ kind: "net" })}
+            disabled={!ballActive}
+            className="absolute inset-y-0 left-1/2 z-20 w-5 -translate-x-1/2 bg-net/90 text-white transition-colors hover:bg-brick"
+            aria-label="Balón a la red"
+          >
+            <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 [writing-mode:vertical-rl] text-[9px] font-semibold uppercase tracking-widest">
+              RED · 2,10 m
+            </span>
+          </button>
+
+          {/* Mitad derecha */}
+          {rightSide === "us" ? (
+            <button
+              type="button"
+              onClick={() => halfTap("us")}
+              className="relative bg-wood transition-colors hover:bg-wood-deep"
+              aria-label="Balón en nuestra pista"
+            >
+              <HalfLabels zaga="right" />
+            </button>
+          ) : (
+            <RivalHalf side="them" onTap={() => halfTap("them")} enabled={ballActive} />
+          )}
+
+          {/* Zonas y jugadoras: solo en nuestra mitad */}
+          {ZONES.map((zone) => {
+            const id = lineup[zone];
+            const c = zoneCenter("us", zone, switched);
+            const player = id ? playerMap.get(id) : undefined;
+
+            if (!id) {
+              return (
+                <button
+                  key={`empty-${zone}`}
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onEmptyTap?.(zone);
+                  }}
+                  style={PCT(c)}
+                  className="absolute z-10 grid h-[16%] max-h-14 w-[13%] max-w-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-md border border-dashed border-ink/30 bg-surface/40 text-ink/40 transition hover:border-plum hover:text-plum"
+                  aria-label={`Colocar jugadora en posición ${zone}`}
+                >
+                  <span className="text-base leading-none">+</span>
+                </button>
+              );
+            }
+
+            const isDragging = drag?.id === id && drag.moved;
+            const selected = selectedId === id;
+            const highlighted = highlightIds.includes(id);
+            const isServer = zone === 1 && serving === "us";
+
+            return (
+              <button
+                key={id}
+                type="button"
+                onPointerDown={(e) => handlePointerDown(e, id, zone)}
+                onPointerMove={handlePointerMove}
+                onPointerUp={(e) => handlePointerUp(e, id, zone)}
+                onPointerCancel={() => setDrag(null)}
+                onClick={() => {
+                  if (!moveActive) onPlayerTap(id, zone);
+                }}
+                style={{
+                  ...(isDragging
+                    ? { left: `${drag.x * 100}%`, top: `${drag.y * 100}%` }
+                    : PCT(c)),
+                  zIndex: isDragging ? 40 : 10,
+                  transition: isDragging ? "none" : "left 150ms ease, top 150ms ease",
+                }}
+                className={cn(
+                  "court-token absolute z-10 flex w-[15%] max-w-[150px] -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-md border-2 bg-surface p-1 text-left shadow-sm",
+                  selected
+                    ? "border-green ring-2 ring-green-soft"
+                    : highlighted
+                      ? "border-green/70 ring-2 ring-green-soft"
+                      : "border-plum",
+                  isDragging && "scale-105 shadow-lg",
+                )}
+                aria-label={`${player?.name ?? id}, dorsal ${player?.number ?? "?"}, zona ${zone}`}
+              >
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-plum font-mono text-[12px] font-semibold text-white">
+                  {player?.number ?? "?"}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center justify-between gap-1">
+                    <span className="truncate text-[11px] font-semibold leading-tight text-ink">
+                      {shortName(player?.name ?? "")}
+                    </span>
+                    <span className="font-mono text-[9px] text-muted">Z{zone}</span>
+                  </span>
+                  <span className="mt-0.5 flex items-center gap-1">
+                    {isServer ? (
+                      <span className="rounded bg-green-soft px-1 text-[8px] font-semibold uppercase text-green-ink">
+                        Saque
+                      </span>
+                    ) : (
+                      <span className="tnum font-mono text-[9px] text-muted">
+                        {formatShort(playerTime[id] ?? 0)}
+                      </span>
+                    )}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Fondo derecho fuera */}
+        <button
+          type="button"
+          onClick={() => onBallTap({ kind: "out", side: rightSide })}
+          disabled={!ballActive}
+          className="court-band flex items-center justify-center overflow-hidden"
+          data-side={rightSide}
+          aria-label={`Balón fuera del fondo ${rightSide === "us" ? "propio" : "rival"}`}
+        >
+          <span className="[writing-mode:vertical-rl] text-[10px] tracking-wider">
+            {rightSide === "us" ? "FONDO PROPIO · FUERA" : "FONDO RIVAL · FUERA"}
+          </span>
+        </button>
+      </div>
+
+      {/* Bandas inferiores */}
+      <Bands row="bottom" leftSide={leftSide} rightSide={rightSide} onTap={onBallTap} enabled={ballActive} />
+
+      {ballActive && (
+        <p className="text-center text-[11px] text-muted">
+          Toca dónde cae el balón · bandas = fuera · franja central = red
+        </p>
+      )}
+      {moveActive && (
+        <p className="text-center text-[11px] text-muted">
+          Arrastra para colocar · toca una zona para cambiar de posición
+        </p>
+      )}
+      <span className="sr-only">{ourHalfLabel}</span>
+    </div>
+  );
+}
+
+function Bands({
+  row,
+  leftSide,
+  rightSide,
+  onTap,
+  enabled,
+}: {
+  row: "top" | "bottom";
+  leftSide: Side;
+  rightSide: Side;
+  onTap: (tap: CourtTapEvent) => void;
+  enabled: boolean;
+}) {
+  const arrow = row === "top" ? "▲" : "▼";
+  return (
+    <div className="grid grid-cols-2 gap-1.5">
+      {[
+        { side: leftSide, align: "left" as const },
+        { side: rightSide, align: "right" as const },
+      ].map(({ side, align }) => (
+        <button
+          key={side}
+          type="button"
+          onClick={() => onTap({ kind: "out", side })}
+          disabled={!enabled}
+          className="court-band flex min-h-8 items-center justify-center gap-1.5 px-2"
+          data-side={side}
+          aria-label={`Banda ${row === "top" ? "superior" : "inferior"} ${side === "us" ? "propia" : "rival"} fuera`}
+          style={{ textAlign: align }}
+        >
+          <span aria-hidden className="text-[9px] opacity-70">
+            {arrow}
+          </span>
+          <span>
+            {side === "us"
+              ? `Banda ${row === "top" ? "superior" : "inferior"} propia · fuera (+1 nosotras)`
+              : `Banda ${row === "top" ? "superior" : "inferior"} rival · fuera (saque malo / +1 rival)`}
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function HalfLabels({ zaga }: { zaga: "left" | "right" }) {
+  const zagaClass = zaga === "left" ? "left-1" : "right-1";
+  const delanterasClass = zaga === "left" ? "right-1" : "left-1";
+  return (
+    <>
+      <span
+        className={cn(
+          "pointer-events-none absolute top-1 rounded bg-surface/90 px-1.5 py-0.5 text-[9px] font-semibold text-ink",
+          zagaClass,
+        )}
+      >
+        Zaga (Z5 · Z6 · Z1)
+      </span>
+      <span
+        className={cn(
+          "pointer-events-none absolute top-1 rounded bg-surface/90 px-1.5 py-0.5 text-[9px] font-semibold text-ink",
+          delanterasClass,
+        )}
+      >
+        Delanteras (Z4 · Z3 · Z2)
+      </span>
+    </>
+  );
+}
+
+function RivalHalf({
+  side,
+  onTap,
+  enabled,
+}: {
+  side: Side;
+  onTap: () => void;
+  enabled: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onTap}
+      disabled={!enabled}
+      className="relative bg-zone/90 transition-colors hover:bg-zone"
+      aria-label="Balón en la pista rival"
+    >
+      <span className="pointer-events-none absolute inset-0 grid place-items-center p-3">
+        <span className="rounded-md border border-line bg-surface/90 px-3 py-2 text-center">
+          <span className="block text-[11px] font-semibold text-ink">Suelo pista rival</span>
+          <span className="block text-[10px] text-muted">Punto nuestro · saque bueno</span>
+        </span>
+      </span>
+      <span className="sr-only">{oppositeSide(side)}</span>
+    </button>
+  );
+}
+
+function shortName(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length <= 1) return name;
+  return `${parts[0]} ${parts[1][0]}.`;
+}
+
+function formatShort(ms: number): string {
+  const total = Math.floor(ms / 1000);
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}

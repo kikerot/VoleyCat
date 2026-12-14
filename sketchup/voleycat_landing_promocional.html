@@ -1,0 +1,386 @@
+<!DOCTYPE html><html lang="es" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VoleyCat — Gestión Táctica de Voleibol Alevín Femenino</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'vao-plum': '#5A0852',
+        'vao-green': '#1B8A2F',
+        'vao-red': '#B5230E',
+        'court-wood': '#E8C38E',
+        'court-zone': '#D98245',
+        'court-out': '#F4ECEF',
+        'light-primary': '#5A0852',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFD7F1',
+        'light-on-primary-container': '#390034',
+        'light-secondary': '#006E1E',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C8FFC1',
+        'light-on-secondary-container': '#00390B',
+        'light-tertiary': '#B5230E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDAD4',
+        'light-on-tertiary-container': '#3F0300',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#410002',
+        'light-background': '#FFF7F9',
+        'light-on-background': '#21191E',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E4D6DD',
+        'light-surface-bright': '#FFF7F9',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FEF0F7',
+        'light-surface-container': '#F9EAF1',
+        'light-surface-container-high': '#F3E4EB',
+        'light-surface-container-highest': '#EDDFE5',
+        'light-on-surface': '#21191E',
+        'light-surface-variant': '#F2DDE9',
+        'light-on-surface-variant': '#51434C',
+        'light-outline': '#83727D',
+        'light-outline-variant': '#D5C1CD',
+        'light-inverse-surface': '#362E33',
+        'light-inverse-on-surface': '#FBEDF4',
+        'light-inverse-primary': '#FFACEB',
+        'dark-primary': '#FFACEB',
+        'dark-on-primary': '#5A0852',
+        'dark-primary-container': '#5A0852',
+        'dark-on-primary-container': '#FFD7F1',
+        'dark-secondary': '#74DD76',
+        'dark-on-secondary': '#00390B',
+        'dark-secondary-container': '#005315',
+        'dark-on-secondary-container': '#C8FFC1',
+        'dark-tertiary': '#FFB4A6',
+        'dark-on-tertiary': '#660700',
+        'dark-tertiary-container': '#660700',
+        'dark-on-tertiary-container': '#FFDAD4',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#181116',
+        'dark-on-background': '#EDDFE5',
+        'dark-surface': '#21191E',
+        'dark-surface-dim': '#181116',
+        'dark-surface-bright': '#3F373C',
+        'dark-surface-container-lowest': '#130C11',
+        'dark-surface-container-low': '#21191E',
+        'dark-surface-container': '#251D22',
+        'dark-surface-container-high': '#30282D',
+        'dark-surface-container-highest': '#3B3238',
+        'dark-on-surface': '#EDDFE5',
+        'dark-surface-variant': '#51434C',
+        'dark-on-surface-variant': '#D5C1CD',
+        'dark-outline': '#9E8C97',
+        'dark-outline-variant': '#51434C',
+        'dark-inverse-surface': '#EDDFE5',
+        'dark-inverse-on-surface': '#362E33',
+        'dark-inverse-primary': '#923E84',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Lexend"', 'sans-serif'],
+        'headline': ['"Lexend"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-lg': ['24px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Lexend:wght@500;600;700;800&amp;family=Red+Hat+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-dark-background text-dark-on-background font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Top Oddball-style Pill Navigation -->
+  <header class="sticky top-0 z-30 bg-dark-background/95 border-b border-dark-outline-variant px-page-margin py-gutter-sm">
+    <div class="max-w-[1280px] mx-auto flex items-center justify-between gap-gutter-md">
+      <a href="#inicio" class="flex items-center gap-gutter-sm">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDJyiIdig_KWu5AUxTR0PSjVDayrbS22IhsGhoy_egquaU7ckdF30TcoIHeHC8qvN1YpQNZ8BnyKfY_jcQ8lVrZtHCaSxHFP9ThVJWMnC6xZZxqYNrniK1wTQfFHtRhF17NWD0anx61dETzFh2YSgEeuC-bcsd4O6DIGeZ0TzCuuhqBM2F6kSvTyQV_BpFEoFDxcOOTHXqpR4oegDdcJr2ozCeBWf3QD95IKvtsLHJIYmAl7uGLPEPwRZ8r" alt="Escudo VAO Ontinyent" class="w-10 h-10 object-contain">
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md tracking-tight text-dark-on-surface uppercase">VoleyCat</span>
+      </a>
+
+      <nav aria-label="Secciones de la aplicación" class="flex items-center gap-gutter-xs bg-dark-surface-container border border-dark-outline-variant rounded-full px-gutter-md py-gutter-xs">
+        <a href="#pista" class="min-h-9 px-gutter-sm inline-flex items-center font-mono text-mono-sm text-dark-on-surface hover:text-dark-secondary transition-colors duration-state-change">01 PISTA EN VIVO</a>
+        <a href="#partidos" class="min-h-9 px-gutter-sm inline-flex items-center font-mono text-mono-sm text-dark-on-surface hover:text-dark-secondary transition-colors duration-state-change">02 PARTIDOS</a>
+        <a href="#equipos" class="min-h-9 px-gutter-sm inline-flex items-center font-mono text-mono-sm text-dark-on-surface hover:text-dark-secondary transition-colors duration-state-change">03 EQUIPOS</a>
+        <a href="#estadisticas" class="min-h-9 px-gutter-sm inline-flex items-center font-mono text-mono-sm text-dark-on-surface hover:text-dark-secondary transition-colors duration-state-change">04 ESTADÍSTICAS</a>
+      </nav>
+
+      <a data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="../partido-en-vivo-bandas-cuatro/PartidoEnVivoBandasCuatro.html" class="inline-flex items-center justify-center gap-gutter-xs min-h-11 px-gutter-lg rounded-full bg-dark-secondary text-dark-on-secondary font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change">
+        <span data-design-text-token="label-lg">ENTRAR A PISTA</span>
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="flex-1 flex flex-col">
+
+    <!-- Hero Section (Oddball-inspired full-bleed mascot stage + HUD + oversized wordmark) -->
+    <section id="inicio" aria-label="Presentación de VoleyCat" class="relative bg-dark-background border-b border-dark-outline-variant overflow-hidden">
+      <div class="max-w-[1280px] mx-auto relative min-h-[640px] flex flex-col justify-between px-page-margin py-gutter-lg">
+        <!-- Hero Mascot Background Stage -->
+        <div class="absolute inset-0 z-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBEu-jp3sEQycYjYa1G9UqI9s8Vl00yeCWwwGXVIBtc1GpfUtc9VLkDChKakX4hOqKrzPe-j8ktZUkiGpz4YVk5pGdwm5GVVbm9gzMcV1H01rdFxZBGsR95rseKVl1fC22eQXQtv_iLgvoaUNMn0zvYN_-TVkzahS7fDsZYPJB9Hva9lH5uQcIU0DtvowdJDgVTbEjqskmWqiTlRwqWD8eS0h9n01faqzQEOo5DFmcJxBDF_6ba1pLacNVi0Gt-V0DL" alt="VoleyCat con la camiseta clara de la nueva equipación del Club Voleibol Ontinyent y el dorsal 17" class="w-full h-full object-cover object-center">
+          <div class="absolute inset-0 bg-gradient-to-t from-dark-background via-dark-background/20 to-dark-background/40"></div>
+        </div>
+
+        <!-- Top HUD Row -->
+        <div class="relative z-10 flex items-start justify-between gap-gutter-md">
+          <div class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container/90 border border-dark-outline-variant">
+            <span class="material-symbols-outlined text-dark-secondary text-[16px]" aria-hidden="true">sports_volleyball</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface">CAT. ALEVÍN FEMENINO · VAO ONTINYENT</span>
+          </div>
+
+          <!-- Floating Shot-Clock / Set Score HUD Widget (Oddball style) -->
+          <aside aria-label="Marcador en vivo" class="bg-dark-surface-container-high border border-dark-outline-variant rounded-lg p-gutter-md min-w-52 flex flex-col gap-gutter-xs shadow-lg">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">SET 03 · EN JUEGO</span>
+              <span class="inline-flex items-center gap-1">
+                <span class="w-2 h-2 rounded-full bg-dark-secondary"></span>
+                <span class="w-2 h-2 rounded-full bg-dark-primary"></span>
+              </span>
+            </div>
+            <div class="flex items-baseline justify-between gap-gutter-md">
+              <span data-design-text-token="display-lg" class="font-mono text-display-lg tabular-nums text-dark-secondary">09:42</span>
+              <span data-design-text-token="mono-lg" class="font-mono text-mono-lg tabular-nums text-dark-on-surface">18–15</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-dark-surface-variant overflow-hidden">
+              <div class="w-3/4 h-full bg-dark-secondary rounded-full"></div>
+            </div>
+            <div class="flex items-center justify-between text-dark-on-surface-variant pt-1">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">VOLEYCAT</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">SETS 2–0</span>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Bottom Wordmark & Scroll Cue -->
+        <div class="relative z-10 flex flex-col gap-gutter-sm pt-section">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface">EST. 2026 · GESTIÓN TÁCTICA DE BANQUILLO EN TABLET</p>
+            <a href="#modulos" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-secondary hover:underline">DESLIZA PARA VER LA APP ↓</a>
+          </div>
+          <h1 class="font-headline font-extrabold uppercase tracking-tight text-dark-secondary leading-none text-[88px] sm:text-[112px] lg:text-[136px] select-none">
+            VOLEYCAT
+          </h1>
+        </div>
+      </div>
+    </section>
+
+    <!-- Action Manifesto Section (Oddball frame 3 style) -->
+    <section aria-label="Filosofía de juego" class="bg-dark-surface-container-low border-b border-dark-outline-variant py-section px-page-margin">
+      <div class="max-w-[1280px] mx-auto grid grid-cols-12 gap-gutter-xl items-center">
+        <div class="col-span-5 flex flex-col gap-gutter-md">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-secondary">SERIES 01 · POR QUÉ VOLEYCAT</span>
+          <h2 data-design-text-token="display-lg" class="font-headline text-display-lg uppercase text-dark-on-surface text-balance">
+            CADA SET CUENTA. CADA SAQUE SE MIDE.
+          </h2>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-dark-on-surface-variant text-pretty">
+            Diseñada para entrenadoras y delegadas a pie de pista. Controla rotaciones, cambios reglamentarios por pareja, tiempos reales de cada jugadora y estadísticas de saque con un solo toque en la pista.
+          </p>
+          <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md px-gutter-md py-gutter-xs rounded-full bg-dark-primary-container text-dark-on-primary-container border border-dark-outline-variant">Red Alevín 2,10 m</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md px-gutter-md py-gutter-xs rounded-full bg-dark-secondary-container text-dark-on-secondary-container">Next.js 16 + PostgreSQL</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant">Tablet Horizontal</span>
+          </div>
+        </div>
+
+        <div class="col-span-7 relative rounded-xl overflow-hidden border border-dark-outline-variant bg-dark-surface-container">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDsa7F2m6n2SEQbBlv3I5_d8VwZ03dTxGDjcwjzwZpCrYEGLAGgthtjO05WWxN4fm3DUJXd3AfOt8A-bV-_ccUy1cY1WyFDArLhxe2_GP0f17qvxI_NuoYWs6NnrBqKJqa2bvuMvteD9T9j-0P1TXMja_7hWVo6HfQXPz2pqB6pahSVwTBbezYfVNIVfC4I3XcZIgmi9TaMSeL8wqSA47nwSki-_gMcpv-pVRtJNZNCSoaphkVwPlmw4rKzGA" alt="VoleyCat rematando sobre la red con la nueva equipación de Ontinyent y el dorsal 17" class="w-full h-96 object-cover">
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Linked App Modules Section -->
+    <section id="modulos" aria-label="Módulos de la aplicación" class="py-section px-page-margin bg-dark-background">
+      <div class="max-w-[1280px] mx-auto flex flex-col gap-gutter-lg">
+        <header class="flex items-end justify-between gap-gutter-md">
+          <div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-secondary">PLAYBOOK · LO QUE OFRECE LA APP</span>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface mt-1">Cuatro pantallas conectadas para todo el partido</h2>
+          </div>
+          <a href="../partido-en-vivo-bandas-cuatro/PartidoEnVivoBandasCuatro.html" class="min-h-10 px-gutter-md rounded-full border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface font-label text-label-lg inline-flex items-center gap-gutter-xs hover:bg-dark-surface-container-high transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Probar pista interactiva</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+          </a>
+        </header>
+
+        <div class="grid grid-cols-2 gap-gutter-lg items-stretch">
+          <!-- Module 01: Pista en Vivo -->
+          <article id="pista" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-dark-surface-container border border-dark-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-secondary">01 · PISTA EN VIVO</span>
+                <span class="material-symbols-outlined text-dark-secondary text-[24px]" aria-hidden="true">sports_volleyball</span>
+              </div>
+              <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Pista táctil con arrastrar, rotar y balón fuera</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">
+                Sitúa a las seis jugadoras con drag &amp; drop, pulsa dentro o en las bandas exteriores para anotar puntos y clasificar saques buenos, malos o directos, rota con un botón y aplica cambios cerrados por pareja en cada set.
+              </p>
+            </div>
+            <footer class="flex items-center justify-between pt-gutter-md border-t border-dark-outline-variant">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Cronómetro por set y jugadora</span>
+              <a href="../partido-en-vivo-bandas-cuatro/PartidoEnVivoBandasCuatro.html" class="min-h-10 px-gutter-md rounded-full bg-dark-secondary text-dark-on-secondary font-label text-label-lg inline-flex items-center gap-gutter-xs">
+                <span data-design-text-token="label-lg">Abrir Pista en Vivo</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </footer>
+          </article>
+
+          <!-- Module 02: Alta de Partido -->
+          <article id="partidos" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-dark-surface-container border border-dark-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-primary">02 · ALTA DE PARTIDO</span>
+                <span class="material-symbols-outlined text-dark-primary text-[24px]" aria-hidden="true">event_note</span>
+              </div>
+              <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Convocatoria, rival, horario y localía</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">
+                Crea cada encuentro eligiendo el equipo rival, la hora de inicio (la hora final se registra automáticamente al cerrar el partido), si juegas como Local o Visitante y las jugadoras convocadas.
+              </p>
+            </div>
+            <footer class="flex items-center justify-between pt-gutter-md border-t border-dark-outline-variant">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Hasta 14 jugadoras en acta</span>
+              <a href="../alta-partido/AltaPartido.html" class="min-h-10 px-gutter-md rounded-full bg-dark-primary text-dark-on-primary font-label text-label-lg inline-flex items-center gap-gutter-xs">
+                <span data-design-text-token="label-lg">Ir a Alta de Partido</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </footer>
+          </article>
+
+          <!-- Module 03: Equipos y Rivales -->
+          <article id="equipos" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-dark-surface-container border border-dark-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-primary">03 · EQUIPOS Y RIVALES</span>
+                <span class="material-symbols-outlined text-dark-primary text-[24px]" aria-hidden="true">groups</span>
+              </div>
+              <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Plantilla propia y catálogo rápido de rivales</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">
+                Administración abierta para dar de alta a tus jugadoras con nombre y número de dorsal, junto con el registro ágil de equipos contrarios únicamente por su nombre.
+              </p>
+            </div>
+            <footer class="flex items-center justify-between pt-gutter-md border-t border-dark-outline-variant">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Gestión directa sin barreras</span>
+              <a href="../gestion-equipos/GestionEquipos.html" class="min-h-10 px-gutter-md rounded-full bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-label text-label-lg inline-flex items-center gap-gutter-xs hover:bg-dark-primary-container transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Gestionar Equipos</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </footer>
+          </article>
+
+          <!-- Module 04: Estadísticas -->
+          <article id="estadisticas" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-dark-surface-container border border-dark-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-secondary">04 · ESTADÍSTICAS</span>
+                <span class="material-symbols-outlined text-dark-secondary text-[24px]" aria-hidden="true">analytics</span>
+              </div>
+              <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Sexteto inicial, minutos jugados y saques</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">
+                Consulta el sexteto inicial más repetido, qué jugadoras suman más titularidades y minutos por set o partido total, y el balance completo de saques buenos, malos y directos.
+              </p>
+            </div>
+            <footer class="flex items-center justify-between pt-gutter-md border-t border-dark-outline-variant">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Datos guardados en PostgreSQL</span>
+              <a href="../estadisticas/Estadisticas.html" class="min-h-10 px-gutter-md rounded-full bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-label text-label-lg inline-flex items-center gap-gutter-xs hover:bg-dark-primary-container transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Ver Estadísticas</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </footer>
+          </article>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer CTA -->
+  <footer class="bg-dark-surface-container-low border-t border-dark-outline-variant py-gutter-xl px-page-margin">
+    <div class="max-w-[1280px] mx-auto flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDJyiIdig_KWu5AUxTR0PSjVDayrbS22IhsGhoy_egquaU7ckdF30TcoIHeHC8qvN1YpQNZ8BnyKfY_jcQ8lVrZtHCaSxHFP9ThVJWMnC6xZZxqYNrniK1wTQfFHtRhF17NWD0anx61dETzFh2YSgEeuC-bcsd4O6DIGeZ0TzCuuhqBM2F6kSvTyQV_BpFEoFDxcOOTHXqpR4oegDdcJr2ozCeBWf3QD95IKvtsLHJIYmAl7uGLPEPwRZ8r" alt="Escudo VAO Ontinyent" class="w-9 h-9 object-contain">
+        <div>
+          <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-dark-on-surface">VoleyCat · VAO Ontinyent Alevín Femenino</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Control de partido, rotaciones y estadísticas en Next.js 16 y PostgreSQL.</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm">
+        <a href="../alta-partido/AltaPartido.html" class="min-h-11 px-gutter-lg rounded-full border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface font-label text-label-lg inline-flex items-center hover:bg-dark-surface-container-high transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Crear partido</span>
+        </a>
+        <a href="../partido-en-vivo-bandas-cuatro/PartidoEnVivoBandasCuatro.html" class="min-h-11 px-gutter-lg rounded-full bg-dark-secondary text-dark-on-secondary font-label text-label-lg inline-flex items-center gap-gutter-xs hover:opacity-90 transition-opacity duration-state-change">
+          <span data-design-text-token="label-lg">Empezar en pista</span>
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">sports_volleyball</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+
+
+</body></html>
