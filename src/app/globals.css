@@ -347,6 +347,17 @@ button {
   color: var(--color-brick-ink);
 }
 
+.court-band-fault {
+  background: var(--color-zone);
+  border: 1px dashed var(--color-zone-deep);
+  color: #fff;
+}
+.court-band-fault:hover {
+  background: var(--color-zone-deep);
+  border-color: var(--color-zone-deep);
+  color: #fff;
+}
+
 .court-token {
   touch-action: none;
   user-select: none;

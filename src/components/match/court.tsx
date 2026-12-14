@@ -159,8 +159,8 @@ export function Court({
         className="grid flex-1 gap-1.5"
         style={{
           gridTemplateColumns: ourHalfLeft
-            ? "26px 14px minmax(0,1fr) 26px"
-            : "26px minmax(0,1fr) 14px 26px",
+            ? "26px 26px minmax(0,1fr) 26px"
+            : "26px minmax(0,1fr) 26px 26px",
           minHeight: 320,
         }}
       >
@@ -421,11 +421,11 @@ function FootFaultLine({
       type="button"
       onClick={() => onFault({ kind: "foot", side: "us" })}
       disabled={!enabled}
-      className="flex items-center justify-center overflow-hidden rounded-[3px] border-x-2 border-solid border-zone bg-[#fdf0e6] text-zone-deep transition-colors hover:bg-[#fbe3cd] disabled:opacity-50"
+      className="court-band court-band-fault flex items-center justify-center overflow-hidden disabled:opacity-50"
       aria-label="Falta al pisar la línea de saque"
       title="Falta - Pisar línea"
     >
-      <span className="[writing-mode:vertical-rl] rotate-180 text-[6.5px] font-bold uppercase tracking-[0.08em]">
+      <span className="[writing-mode:vertical-rl] rotate-180 text-[9px] font-bold uppercase tracking-wider">
         FALTA · PISAR LÍNEA
       </span>
     </button>
@@ -478,7 +478,8 @@ function Bands({
 
 function HalfLabels({ zaga }: { zaga: "left" | "right" }) {
   const zagaClass = zaga === "left" ? "left-1" : "right-1";
-  const delanterasClass = zaga === "left" ? "right-1" : "left-1";
+  // Las delanteras se separan de la red para no tapar las faltas de red.
+  const delanterasClass = zaga === "left" ? "left-[34%]" : "right-[34%]";
   return (
     <>
       <span
