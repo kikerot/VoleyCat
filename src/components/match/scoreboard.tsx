@@ -16,9 +16,10 @@ interface ScoreboardProps {
   onEndSet: () => void;
   onSwitchCourt: () => void;
   onEndMatch: () => void;
-  onExit?: () => void;
   /** Pista rápida pública: el nombre del rival se escribe aquí mismo. */
   onRivalNameChange?: (name: string) => void;
+  /** Deja hueco al logo flotante del menú. */
+  reserveBrandSpace?: boolean;
 }
 
 export function Scoreboard({
@@ -32,8 +33,8 @@ export function Scoreboard({
   onEndSet,
   onSwitchCourt,
   onEndMatch,
-  onExit,
   onRivalNameChange,
+  reserveBrandSpace,
 }: ScoreboardProps) {
   const setMs =
     state.status === "live" && state.setStartedAt
@@ -41,12 +42,6 @@ export function Scoreboard({
       : state.setEndedAt && state.setStartedAt
         ? state.setEndedAt - state.setStartedAt
         : 0;
-
-  const matchMs =
-    state.matchStartedAt !== null
-      ? (state.matchEndedAt ?? (state.status === "live" ? now : state.setEndedAt) ?? now) -
-        state.matchStartedAt
-      : 0;
 
   const startAt = state.setStartedAt
     ? new Date(state.setStartedAt).toLocaleTimeString("es-ES", {
@@ -75,7 +70,12 @@ export function Scoreboard({
       className="card grid grid-cols-1 items-center gap-3 p-3 md:grid-cols-12 md:gap-4"
     >
       {/* Equipo local / nosotras */}
-      <div className="order-1 flex items-center justify-between gap-2 rounded-md border border-line bg-surface-2 px-3 py-2 md:col-span-4">
+      <div
+        className={cn(
+          "order-1 flex items-center justify-between gap-2 rounded-md border border-line bg-surface-2 px-3 py-2 md:col-span-4",
+          reserveBrandSpace && "pl-12",
+        )}
+      >
         <div className="flex min-w-0 flex-col">
           <div className="flex items-center gap-1.5">
             <span className="badge badge-plum">
@@ -121,39 +121,22 @@ export function Scoreboard({
           <span className="tnum">{state.setsWon.them}</span>
         </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-1">
-          <button
-            type="button"
+        <div className="flex items-center justify-center gap-2">
+          <SquareButton
+            label="Finalizar set"
+            short="Set"
             onClick={onEndSet}
             disabled={state.status !== "live"}
-            className="btn btn-secondary min-h-8 px-2 text-[11px]"
+            tone="green"
           >
-            <StopIcon /> Finalizar set
-          </button>
-          <button
-            type="button"
-            onClick={onSwitchCourt}
-            className="btn btn-outline min-h-8 px-2 text-[11px]"
-          >
-            <SwapIcon /> Cambiar campo
-          </button>
-          <button
-            type="button"
-            onClick={onEndMatch}
-            className="btn min-h-8 border-brick bg-brick-soft px-2 text-[11px] text-brick-ink"
-          >
-            <FlagIcon /> Fin partido
-          </button>
-        </div>
-
-        <div className="flex items-center gap-2 text-[11px] text-muted">
-          {onExit && (
-            <button type="button" onClick={onExit} className="underline-offset-2 hover:underline">
-              ← Salir de la pista
-            </button>
-          )}
-          <span aria-hidden>·</span>
-          <span className="tnum font-mono">{formatClock(matchMs)} total</span>
+            <StopIcon />
+          </SquareButton>
+          <SquareButton label="Cambiar campo" short="Campo" onClick={onSwitchCourt} tone="neutral">
+            <SwapIcon />
+          </SquareButton>
+          <SquareButton label="Fin partido" short="Fin" onClick={onEndMatch} tone="brick">
+            <FlagIcon />
+          </SquareButton>
         </div>
       </div>
 
@@ -197,6 +180,41 @@ export function Scoreboard({
 
       <span className="sr-only">{rules.name}</span>
     </section>
+  );
+}
+
+function SquareButton({
+  label,
+  short,
+  onClick,
+  disabled,
+  tone,
+  children,
+}: {
+  label: string;
+  short: string;
+  onClick: () => void;
+  disabled?: boolean;
+  tone: "green" | "neutral" | "brick";
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      title={label}
+      aria-label={label}
+      className={cn(
+        "flex h-10 w-10 flex-col items-center justify-center gap-0.5 rounded-md border transition-colors disabled:cursor-not-allowed disabled:opacity-45",
+        tone === "green" && "border-green bg-green-soft text-green-ink hover:bg-green-soft/80",
+        tone === "neutral" && "border-line bg-surface text-ink hover:bg-surface-3",
+        tone === "brick" && "border-brick bg-brick-soft text-brick-ink hover:bg-brick-soft/80",
+      )}
+    >
+      {children}
+      <span className="text-[7px] font-bold uppercase leading-none tracking-wide">{short}</span>
+    </button>
   );
 }
 

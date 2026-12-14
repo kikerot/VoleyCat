@@ -24,6 +24,8 @@ interface MatchResultProps {
   note?: string;
   /** Exportación a Excel; solo la pista rápida la ofrece. */
   onExport?: () => void;
+  /** Deja hueco al logo flotante del menú. */
+  reserveBrandSpace?: boolean;
 }
 
 export function MatchResult({
@@ -40,6 +42,7 @@ export function MatchResult({
   exitLabel = "Volver a partidos",
   note,
   onExport,
+  reserveBrandSpace,
 }: MatchResultProps) {
   const stats = useMemo(() => computeStats(events, rules, now), [events, rules, now]);
   const byId = useMemo(() => new Map(roster.map((p) => [p.id, p])), [roster]);
@@ -47,7 +50,7 @@ export function MatchResult({
 
   return (
     <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-4 px-4 py-5">
-      <div className="flex items-center justify-between">
+      <div className={cn("flex items-center justify-between", reserveBrandSpace && "pl-12")}>
         <button className="btn btn-outline h-10 px-3 text-[12px]" onClick={onExit}>
           ← {exitLabel}
         </button>

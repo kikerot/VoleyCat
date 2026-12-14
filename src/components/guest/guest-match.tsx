@@ -1,10 +1,9 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { MatchScreen } from "@/components/match/match-screen";
+import { FloatingLogoMenu } from "@/components/match/floating-logo-menu";
 import { GuestRosterModal } from "@/components/guest/guest-roster-modal";
 import { DEFAULT_RULES_ID, getRules } from "@/lib/domain/rules";
 import {
@@ -76,37 +75,15 @@ export function GuestMatch() {
 
   return (
     <div className="min-h-dvh bg-canvas">
-      <header className="border-b border-line bg-surface/95 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-[1320px] flex-wrap items-center justify-between gap-2 px-3 py-2 md:px-4">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span className="relative h-8 w-8 shrink-0">
-              <Image
-                src="/img/voleycat-logo.svg"
-                alt=""
-                fill
-                sizes="32px"
-                className="rounded-md object-contain"
-              />
-            </span>
-            <span className="flex min-w-0 items-baseline gap-2">
-              <span className="font-display text-[15px] font-bold uppercase tracking-tight text-ink">
-                VoleyCat
-              </span>
-              <span className="truncate font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
-                Pista rápida · sin cuenta · no se guarda
-              </span>
-            </span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <Link href="/" className="btn btn-ghost h-8 px-2.5 text-[11px]">
-              Home
-            </Link>
-            <Link href="/login" className="btn btn-outline h-8 px-2.5 text-[11px]">
-              Entrar
-            </Link>
-          </div>
-        </div>
-      </header>
+      <FloatingLogoMenu
+        title="Pista rápida"
+        subtitle="Sin cuenta · no se guarda"
+        items={[
+          { label: "Inicio", href: "/" },
+          { label: "Entrar en mi cuenta", href: "/login" },
+          { label: "Salir de la pista", onClick: () => router.push("/") },
+        ]}
+      />
 
       <MatchScreen
         key={instance}
@@ -118,6 +95,7 @@ export function GuestMatch() {
         onExit={() => router.push("/")}
         onNewMatch={newMatch}
         exitLabel="Salir"
+        reserveBrandSpace
         resultNote="Partido de prueba: no se guarda en tu historial. Exporta el Excel y, desde tu cuenta, impórtalo en Partidos → Importar Excel."
         onRivalNameChange={renameRival}
         onAddPlayers={() => setModalOpen(true)}

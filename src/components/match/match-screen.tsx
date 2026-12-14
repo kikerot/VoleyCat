@@ -42,6 +42,8 @@ interface MatchScreenProps {
   onRivalNameChange?: (name: string) => void;
   /** Pista rápida: abrir el modal de plantilla desde el hueco de jugadoras. */
   onAddPlayers?: () => void;
+  /** Deja espacio al logo flotante del menú. */
+  reserveBrandSpace?: boolean;
 }
 
 export function MatchScreen({
@@ -60,6 +62,7 @@ export function MatchScreen({
   exitLabel,
   onRivalNameChange,
   onAddPlayers,
+  reserveBrandSpace,
 }: MatchScreenProps) {
   const rules = useMemo(() => getRules(rulesId), [rulesId]);
   const { events, state, append, appendMany, undo, lastAction, hydrated } = useMatch({
@@ -311,6 +314,7 @@ export function MatchScreen({
         onExit={onExit}
         exitLabel={exitLabel}
         note={resultNote}
+        reserveBrandSpace={reserveBrandSpace}
         onExport={onExport ? () => onExport({ state, events }) : undefined}
         onReopen={() => {
           if (lastAction?.type === "match.end") undo();
@@ -334,15 +338,15 @@ export function MatchScreen({
         onEndSet={() => append({ type: "set.end" })}
         onSwitchCourt={() => append({ type: "court.switch" })}
         onEndMatch={() => setConfirmEnd(true)}
-        onExit={onExit}
         onRivalNameChange={onRivalNameChange}
+        reserveBrandSpace={reserveBrandSpace}
       />
 
-      <div className="mt-3 grid grid-cols-12 items-stretch gap-3">
+      <div className="mt-3 grid grid-cols-12 items-stretch gap-3 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]">
         {/* Pista */}
         <section
           aria-label="Pista interactiva de voleibol"
-          className="card col-span-12 flex flex-col gap-3 p-3 lg:col-span-7"
+          className="card col-span-12 flex flex-col gap-3 p-3 lg:col-span-1"
         >          <CourtToolbar
             state={state}
             serving={state.serving}
@@ -406,7 +410,7 @@ export function MatchScreen({
         </section>
 
         {/* Banquillo / preparación */}
-        <aside className="card col-span-12 p-3 lg:col-span-5 lg:max-h-[calc(100dvh-10rem)] lg:overflow-y-auto">
+        <aside className="card col-span-12 p-3 lg:col-span-1 lg:max-h-[calc(100dvh-10rem)] lg:overflow-y-auto">
           {inSetup ? (
             <LineupSetup
               title={state.status === "setup" ? "Sexteto inicial" : `Set ${nextSet}`}
