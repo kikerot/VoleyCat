@@ -6,6 +6,7 @@ import { LiveHud } from "@/components/home/live-hud";
 import { ScreenshotPreview } from "@/components/home/screenshot-preview";
 import { SpikeFilm } from "@/components/home/spike-film";
 import { LandingNav } from "@/components/home/landing-nav";
+import { InstallPwaButton } from "@/components/home/install-pwa-button";
 
 export const metadata: Metadata = {
   title: "VoleyCat · Gestión táctica de voleibol",
@@ -83,14 +84,17 @@ export default function LandingPage() {
               </span>
               <div className="ml-auto"><LiveHud /></div>
             </div>
-            <div className="pt-12">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-wide">
-                <p className="text-cream/90">Est. 2026 · Gestión táctica de banquillo en tablet</p>
-                <a href="#remate" className="inline-flex min-h-8 items-center gap-1 text-mint hover:underline">
-                  Desliza para ver la app <ArrowDown size={12} aria-hidden />
-                </a>
+            <div className="flex flex-col gap-6 pt-12 lg:flex-row lg:items-end lg:justify-between">
+              <div className="min-w-0">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-wide">
+                  <p className="text-cream/90">Est. 2026 · Gestión táctica de banquillo en tablet</p>
+                  <a href="#remate" className="inline-flex min-h-8 items-center gap-1 text-mint hover:underline">
+                    Desliza para ver la app <ArrowDown size={12} aria-hidden />
+                  </a>
+                </div>
+                <h1 className="font-display text-[clamp(2.85rem,11vw,8.5rem)] font-extrabold uppercase leading-[0.82] tracking-[-0.035em] text-mint">VoleyCat</h1>
               </div>
-              <h1 className="font-display text-[clamp(2.85rem,11vw,8.5rem)] font-extrabold uppercase leading-[0.82] tracking-[-0.035em] text-mint">VoleyCat</h1>
+              <InstallPwaButton />
             </div>
           </div>
         </section>
