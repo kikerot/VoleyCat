@@ -6,6 +6,12 @@ const nextConfig: NextConfig = {
   // necesitamos caché de servidor.
   cacheComponents: true,
   partialPrefetching: true,
+  async headers() {
+    return [{
+      source: "/sw.js",
+      headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }],
+    }];
+  },
   experimental: {
     // La UI es 100% cliente (IndexedDB/localStorage) para funcionar sin red
     // en el pabellón. No hay navegaciones que esperen datos de servidor, así

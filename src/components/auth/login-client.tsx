@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -103,9 +102,7 @@ export function LoginClient() {
           className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-night-line bg-night-2/90 px-3 py-1.5 text-cream transition-colors hover:bg-night-3"
         >
           <ArrowLeft />
-          <span className="relative h-7 w-7">
-            <Image src="/img/crest.png" alt="" fill sizes="28px" className="object-contain" />
-          </span>
+          <span aria-hidden className="size-7 shrink-0 bg-mint mask-[url(/img/voleycat-logo.svg)] mask-contain mask-center mask-no-repeat" />
           <span className="font-display text-[15px] font-bold uppercase tracking-tight">
             VoleyCat
           </span>
@@ -144,18 +141,7 @@ export function LoginClient() {
           className="pointer-events-auto w-full max-w-md rounded-xl border border-night-line bg-night-2/95 p-6 shadow-2xl backdrop-blur sm:p-8"
         >
           <header className="flex items-center gap-4">
-            <div className="grid h-14 w-14 shrink-0 place-items-center rounded-lg border border-night-line bg-plum">
-              <span className="relative h-10 w-10">
-                <Image
-                  src="/img/crest.png"
-                  alt="Escudo Club VAO Ontinyent"
-                  fill
-                  sizes="40px"
-                  className="object-contain"
-                  priority
-                />
-              </span>
-            </div>
+            <span role="img" aria-label="VoleyCat" className="size-14 shrink-0 bg-mint mask-[url(/img/voleycat-logo.svg)] mask-contain mask-center mask-no-repeat" />
             <div>
               <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-mint">
                 VAO ONTINYENT
@@ -317,9 +303,8 @@ export function LoginClient() {
             </button>
           </footer>
 
-          <p className="mt-4 flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-wider text-dust">
-            <span>{status}</span>
-            <span className="text-mint">JWT · sesión segura</span>
+          <p className="mt-4 font-mono text-[10px] uppercase tracking-wider text-dust">
+            {status}
           </p>
         </section>
       </main>

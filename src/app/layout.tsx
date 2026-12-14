@@ -4,6 +4,7 @@ import { Instrument_Sans, Lexend, Red_Hat_Mono } from "next/font/google";
 import { AppShell } from "@/components/app-shell";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { SeedGate } from "@/components/seed-gate";
+import { PwaRegistration } from "@/components/pwa-registration";
 import "./globals.css";
 
 const lexend = Lexend({
@@ -28,6 +29,7 @@ export const metadata: Metadata = {
   title: "VAO Ontinyent Voley · Control de banquillo",
   description:
     "Anotación de partidos de voleibol en directo: pista, rotaciones, cambios, marcador y estadísticas.",
+  appleWebApp: { capable: true, title: "VoleyCat" },
 };
 
 export const viewport: Viewport = {
@@ -46,6 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${lexend.variable} ${instrument.variable} ${redHat.variable} h-full antialiased`}
     >
       <body className="min-h-full">
+        <PwaRegistration />
         <AuthProvider>
           <SeedGate>
             <Suspense fallback={null}>

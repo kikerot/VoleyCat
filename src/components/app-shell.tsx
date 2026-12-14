@@ -179,7 +179,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** Escudo del club: logo propio si existe, si no el del VAO. */
+/** Muestra el escudo del club si existe y la marca de VoleyCat por defecto. */
 function Crest({ logo }: { logo?: string }) {
   if (logo) {
     return (
@@ -191,7 +191,7 @@ function Crest({ logo }: { logo?: string }) {
   }
   return (
     <span className="relative h-10 w-10 shrink-0">
-      <Image src="/img/crest.png" alt="Escudo del Club Voleibol Ontinyent" fill sizes="40px" className="object-contain" />
+      <Image src="/img/voleycat-logo.svg" alt="VoleyCat" fill sizes="40px" className="rounded-lg object-contain" />
     </span>
   );
 }

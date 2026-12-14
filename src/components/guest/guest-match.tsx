@@ -81,11 +81,11 @@ export function GuestMatch() {
           <div className="flex min-w-0 items-center gap-2.5">
             <span className="relative h-8 w-8 shrink-0">
               <Image
-                src="/img/crest.png"
-                alt="Escudo VAO Ontinyent"
+                src="/img/voleycat-logo.svg"
+                alt=""
                 fill
                 sizes="32px"
-                className="object-contain"
+                className="rounded-md object-contain"
               />
             </span>
             <span className="flex min-w-0 items-baseline gap-2">

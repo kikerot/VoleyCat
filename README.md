@@ -10,6 +10,20 @@ pista interactiva, rotaciones, cambios, marcador, tiempos y estadísticas.
 - Interfaz **portada de las maquetas** de `sketchup/` (sistema VAO Ontinyent)
 
 El diseño completo, el modelo de datos y el roadmap están en [`PLAN.md`](./PLAN.md).
+
+## Instalar VoleyCat
+
+Abre el despliegue por HTTPS. En Chrome o Edge, usa la opción **Instalar VoleyCat**
+del navegador. En Safari para iPhone o iPad, usa **Compartir → Añadir a pantalla de inicio**.
+
+La aplicación instalada abre la **Pista rápida**. Tras la primera visita con
+conexión, el navegador prepara la pista para volver a abrirla sin red. El partido
+de prueba se guarda en el dispositivo. El inicio de sesión y la sincronización
+requieren conexión.
+
+Para comprobar la instalación en local, ejecuta `npm run build` y luego
+`npm start`. El service worker se registra en la versión de producción y
+`localhost` puede usarse para la prueba sin configurar HTTPS.
 El catálogo de estadísticas por partido, jugadora y equipo está en
 [`ESTADISTICAS.md`](./ESTADISTICAS.md).
 

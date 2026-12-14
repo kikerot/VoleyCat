@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+@media (prefers-reduced-motion: no-preference) {
+  html:has(#remate:target) {
+    scroll-behavior: smooth;
+  }
+}
+
 /* --------------------------------------------------------------------------
    Sistema de diseño — VAO Ontinyent Voley
    Portado de las maquetas: Material 3 en claro, ciruela como primario,
