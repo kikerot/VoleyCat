@@ -82,7 +82,7 @@ export default function LandingPage() {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <span className="inline-flex items-center gap-2 rounded-full border border-night-line bg-night-2/90 px-3 py-1 font-mono text-[10px] uppercase tracking-wide text-cream/85">
                 <Volleyball size={13} className="text-mint" aria-hidden />
-                Cat. alevín femenino · VAO Ontinyent
+                VAO Ontinyent
               </span>
               <div className="ml-auto"><LiveHud /></div>
             </div>
@@ -113,7 +113,6 @@ export default function LandingPage() {
               </p>
               <ul className="flex flex-wrap gap-1.5 text-[10px] font-semibold">
                 <li className="rounded-full border border-rose/35 bg-plum px-2.5 py-0.5 text-plum-soft">Red alevín 2,10 m</li>
-                <li className="rounded-full border border-mint/30 bg-green-ink px-2.5 py-0.5 text-green-soft">Next.js 16 + PostgreSQL</li>
                 <li className="rounded-full border border-night-line bg-night-4 px-2.5 py-0.5">Tablet horizontal</li>
               </ul>
             </div>
