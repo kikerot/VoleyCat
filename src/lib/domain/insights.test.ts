@@ -73,6 +73,49 @@ describe("insights por partido", () => {
     expect(ins.leadChanges).toBe(0);
     expect(ins.lineups).toHaveLength(1);
   });
+
+  it("cuenta faltas de red, línea y técnicas por equipo", () => {
+    const events = [
+      start,
+      setStart,
+      ev({
+        type: "rally",
+        rally: {
+          winner: "them",
+          cause: "foot-fault",
+          fault: { side: "us", kind: "foot" },
+        },
+      }),
+      ev({
+        type: "rally",
+        rally: {
+          winner: "us",
+          cause: "net-touch",
+          fault: { side: "them", kind: "net" },
+        },
+      }),
+      ev({
+        type: "rally",
+        rally: {
+          winner: "us",
+          cause: "technical",
+          fault: {
+            side: "them",
+            kind: "technical",
+            type: "rotation",
+            label: "Rotación incorrecta",
+          },
+        },
+      }),
+      ev({ type: "set.end" }),
+    ];
+    const ins = matchInsights(events, rules);
+    expect(ins.faults.us.foot).toBe(1);
+    expect(ins.faults.them.net).toBe(1);
+    expect(ins.faults.them.technical).toBe(1);
+    expect(ins.faults.technicalByType["Rotación incorrecta"]).toBe(1);
+    expect(ins.causes.rivalFault).toBe(2);
+  });
 });
 
 describe("insights por jugadora y set", () => {

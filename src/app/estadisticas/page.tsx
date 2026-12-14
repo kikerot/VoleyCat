@@ -361,10 +361,15 @@ function MatchPanel({
   const efficiency = pct(ins.servesGood, serveTotal);
   const errorRate = pct(ins.servesBad, serveTotal);
   const causeTotal =
-    ins.causes.attack + ins.causes.rivalError + ins.causes.ace + ins.causes.block;
+    ins.causes.attack +
+    ins.causes.rivalError +
+    ins.causes.ace +
+    ins.causes.block +
+    ins.causes.rivalFault;
   const causes = [
     { label: "Ataque / punto en juego", value: ins.causes.attack, tone: "green" as const },
     { label: "Error rival", value: ins.causes.rivalError, tone: "ink" as const },
+    { label: "Falta rival (red / línea / técnica)", value: ins.causes.rivalFault, tone: "brick" as const },
     { label: "Saque directo (ace)", value: ins.causes.ace, tone: "plum" as const },
     { label: "Bloqueo directo", value: ins.causes.block, tone: "ink" as const },
   ];
@@ -448,6 +453,7 @@ function MatchPanel({
                     "tnum font-mono text-[12px] font-semibold",
                     c.tone === "green" && "text-green",
                     c.tone === "plum" && "text-plum",
+                    c.tone === "brick" && "text-brick",
                     c.tone === "ink" && "text-ink",
                   )}
                 >
@@ -468,9 +474,32 @@ function MatchPanel({
           <ul className="flex flex-col gap-2">
             <StatRow label="Saque malo (red / fuera)" value={ins.servesBad} tone="brick" />
             <StatRow label="Puntos rival en juego" value={ins.rivalPointsInPlay} />
+            <StatRow
+              label="Pisar línea (nosotras / rival)"
+              value={`${ins.faults.us.foot} / ${ins.faults.them.foot}`}
+              tone={ins.faults.us.foot > 0 ? "brick" : undefined}
+            />
+            <StatRow
+              label="Falta de red (nosotras / rival)"
+              value={`${ins.faults.us.net} / ${ins.faults.them.net}`}
+              tone={ins.faults.us.net > 0 ? "brick" : undefined}
+            />
+            <StatRow
+              label="Faltas técnicas (nosotras / rival)"
+              value={`${ins.faults.us.technical} / ${ins.faults.them.technical}`}
+              tone={ins.faults.us.technical > 0 ? "brick" : undefined}
+            />
             <StatRow label="Correcciones de marcador" value={ins.corrections} />
             <StatRow label="Acciones anuladas" value={ins.annulled} />
           </ul>
+          {Object.keys(ins.faults.technicalByType).length > 0 && (
+            <p className="text-[10px] leading-snug text-muted">
+              Técnicas:{" "}
+              {Object.entries(ins.faults.technicalByType)
+                .map(([label, count]) => `${label} (${count})`)
+                .join(" · ")}
+            </p>
+          )}
           <p className="mt-auto text-[10px] leading-snug text-muted">
             El error de saque queda atribuido a la jugadora que saca.
           </p>
@@ -1113,7 +1142,7 @@ function StatRow({
   tone,
 }: {
   label: string;
-  value: number;
+  value: number | string;
   tone?: "brick";
 }) {
   return (

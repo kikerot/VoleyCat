@@ -24,6 +24,19 @@ export type BallLanding =
 
 export type ServeQuality = "good" | "bad";
 
+/** Falta reglamentaria que provoca el punto del equipo contrario. */
+export type FaultKind = "foot" | "net" | "technical";
+
+export interface FaultInfo {
+  /** Equipo que comete la falta. */
+  side: Side;
+  kind: FaultKind;
+  /** Identificador del tipo (para faltas técnicas). */
+  type?: string;
+  /** Texto legible del tipo de falta. */
+  label?: string;
+}
+
 export interface ServeRecord {
   by: Side;
   playerId: string | null;
@@ -33,7 +46,15 @@ export interface ServeRecord {
   ace: boolean;
 }
 
-export type PointCause = "ace" | "serve-error" | "attack" | "block" | "error";
+export type PointCause =
+  | "ace"
+  | "serve-error"
+  | "attack"
+  | "block"
+  | "error"
+  | "net-touch"
+  | "foot-fault"
+  | "technical";
 
 export interface RallyPayload {
   winner: Side;
@@ -48,6 +69,8 @@ export interface RallyPayload {
   serve?: ServeRecord;
   /** Jugadora que anota el punto (si se atribuye en el momento). */
   scorerId?: string | null;
+  /** Falta reglamentaria: red, línea de saque o falta técnica. */
+  fault?: FaultInfo;
 }
 
 export type SetWinner = Side | null;

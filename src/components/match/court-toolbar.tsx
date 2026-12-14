@@ -10,6 +10,7 @@ interface CourtToolbarProps {
   onRotate: (side: Side) => void;
   onSetServing: (side: Side) => void;
   onAce: () => void;
+  onTechnicalFault: () => void;
 }
 
 export function CourtToolbar({
@@ -19,6 +20,7 @@ export function CourtToolbar({
   onRotate,
   onSetServing,
   onAce,
+  onTechnicalFault,
 }: CourtToolbarProps) {
   const live = state.status === "live";
 
@@ -35,12 +37,12 @@ export function CourtToolbar({
         </button>
         <button
           type="button"
-          onClick={() => onRotate("them")}
+          onClick={onTechnicalFault}
           disabled={!live}
-          className="btn btn-outline min-h-10 px-2 text-[12px]"
-          title="Rotar al rival (corrección)"
+          className="btn min-h-10 border-brick bg-transparent px-3 text-[12px] text-brick-ink hover:bg-brick-soft"
+          title="Registrar una falta técnica del equipo o del rival"
         >
-          <RotateIcon /> Rival
+          <WarningIcon /> Falta técnica
         </button>
 
         <div className="inline-flex items-center gap-1 rounded-md border border-line bg-surface-3 p-1">
@@ -120,6 +122,14 @@ function RotateIcon() {
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
       <path d="M20 11a8 8 0 1 0-2.3 5.7" />
       <path d="M20 5v6h-6" />
+    </svg>
+  );
+}
+function WarningIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M12 3 2.5 20h19L12 3z" />
+      <path d="M12 9v5M12 17h.01" />
     </svg>
   );
 }

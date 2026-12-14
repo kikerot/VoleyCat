@@ -12,6 +12,11 @@ export type CourtTapEvent =
   | { kind: "out"; side: Side }
   | { kind: "net" };
 
+export interface CourtFaultEvent {
+  kind: "foot" | "net";
+  side: Side;
+}
+
 interface CourtProps {
   lineup: Lineup;
   players: RosterPlayer[];
@@ -26,6 +31,7 @@ interface CourtProps {
   /** Tiempo acumulado por jugadora para mostrar en la ficha. */
   playerTime?: Record<string, number>;
   onBallTap: (tap: CourtTapEvent) => void;
+  onFault: (fault: CourtFaultEvent) => void;
   onMove: (from: Zone, to: Zone) => void;
   onPlayerTap: (playerId: string, zone: Zone) => void;
   onEmptyTap?: (zone: Zone) => void;
@@ -45,6 +51,7 @@ export function Court({
   highlightIds = [],
   playerTime = {},
   onBallTap,
+  onFault,
   onMove,
   onPlayerTap,
   onEmptyTap,
@@ -148,20 +155,24 @@ export function Court({
       {/* Bandas superiores */}
       <Bands row="top" leftSide={leftSide} rightSide={rightSide} onTap={onBallTap} enabled={ballActive} />
 
-      <div className="grid flex-1 grid-cols-[26px_1fr_26px] gap-1.5" style={{ minHeight: 320 }}>
-        {/* Fondo izquierdo fuera */}
-        <button
-          type="button"
-          onClick={() => onBallTap({ kind: "out", side: leftSide })}
-          disabled={!ballActive}
-          className="court-band flex items-center justify-center overflow-hidden"
-          data-side={leftSide}
-          aria-label={`Balón fuera del fondo ${leftSide === "us" ? "propio" : "rival"}`}
-        >
-          <span className="[writing-mode:vertical-rl] rotate-180 text-[10px] tracking-wider">
-            {leftSide === "us" ? "FONDO PROPIO · FUERA" : "FONDO RIVAL · FUERA"}
-          </span>
-        </button>
+      <div
+        className="grid flex-1 gap-1.5"
+        style={{
+          gridTemplateColumns: ourHalfLeft
+            ? "26px 20px minmax(0,1fr) 26px"
+            : "26px minmax(0,1fr) 20px 26px",
+          minHeight: 320,
+        }}
+      >
+        <OutsideBand
+          side={leftSide}
+          align="left"
+          onTap={onBallTap}
+          enabled={ballActive}
+        />
+        {ourHalfLeft && (
+          <FootFaultLine onFault={onFault} enabled={ballActive && serving === "us"} />
+        )}
 
         {/* Superficie de la pista */}
         <div
@@ -184,13 +195,50 @@ export function Court({
             <RivalHalf side="them" onTap={() => halfTap("them")} enabled={ballActive} />
           )}
 
-          {/* Red */}
+          {/* Red: mitad superior con faltas propias/rival en paralelo */}
+          <div className="absolute left-1/2 top-0 z-30 flex h-[52%] w-16 -translate-x-1/2 overflow-hidden border-x border-night-line bg-night/95 shadow-md">
+            <button
+              type="button"
+              onClick={() => onFault({ kind: "net", side: leftSide })}
+              disabled={!ballActive}
+              className="flex flex-1 flex-col items-center justify-center bg-brick-soft px-0.5 text-brick-ink transition-colors hover:bg-brick hover:text-white disabled:opacity-50"
+              aria-label={`Falta de red ${leftSide === "us" ? "propia" : "rival"}`}
+              title={`Falta de red ${leftSide === "us" ? "propia" : "rival"}`}
+            >
+              <span className="text-center text-[8px] font-bold uppercase leading-[1.05]">
+                FALTA
+                <br />
+                RED
+                <br />
+                {leftSide === "us" ? "PROPIA" : "RIVAL"}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onFault({ kind: "net", side: rightSide })}
+              disabled={!ballActive}
+              className="flex flex-1 flex-col items-center justify-center bg-brick-soft px-0.5 text-brick-ink transition-colors hover:bg-brick hover:text-white disabled:opacity-50"
+              aria-label={`Falta de red ${rightSide === "us" ? "propia" : "rival"}`}
+              title={`Falta de red ${rightSide === "us" ? "propia" : "rival"}`}
+            >
+              <span className="text-center text-[8px] font-bold uppercase leading-[1.05]">
+                FALTA
+                <br />
+                RED
+                <br />
+                {rightSide === "us" ? "PROPIA" : "RIVAL"}
+              </span>
+            </button>
+          </div>
+
+          {/* Red inferior: balón a la red */}
           <button
             type="button"
             onClick={() => onBallTap({ kind: "net" })}
             disabled={!ballActive}
-            className="absolute inset-y-0 left-1/2 z-20 w-5 -translate-x-1/2 bg-net/90 text-white transition-colors hover:bg-brick"
+            className="absolute bottom-0 left-1/2 z-20 h-[48%] w-5 -translate-x-1/2 bg-net/90 text-white transition-colors hover:bg-brick disabled:opacity-50"
             aria-label="Balón a la red"
+            title="Balón a la red"
           >
             <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 [writing-mode:vertical-rl] text-[9px] font-semibold uppercase tracking-widest">
               RED · 2,10 m
@@ -298,19 +346,15 @@ export function Court({
           })}
         </div>
 
-        {/* Fondo derecho fuera */}
-        <button
-          type="button"
-          onClick={() => onBallTap({ kind: "out", side: rightSide })}
-          disabled={!ballActive}
-          className="court-band flex items-center justify-center overflow-hidden"
-          data-side={rightSide}
-          aria-label={`Balón fuera del fondo ${rightSide === "us" ? "propio" : "rival"}`}
-        >
-          <span className="[writing-mode:vertical-rl] text-[10px] tracking-wider">
-            {rightSide === "us" ? "FONDO PROPIO · FUERA" : "FONDO RIVAL · FUERA"}
-          </span>
-        </button>
+        {!ourHalfLeft && (
+          <FootFaultLine onFault={onFault} enabled={ballActive && serving === "us"} />
+        )}
+        <OutsideBand
+          side={rightSide}
+          align="right"
+          onTap={onBallTap}
+          enabled={ballActive}
+        />
       </div>
 
       {/* Bandas inferiores */}
@@ -318,7 +362,7 @@ export function Court({
 
       {ballActive && (
         <p className="text-center text-[11px] text-muted">
-          Toca dónde cae el balón · bandas = fuera · franja central = red
+          Toca dónde cae el balón · bandas = fuera · red y línea de saque = falta
         </p>
       )}
       {moveActive && (
@@ -328,6 +372,61 @@ export function Court({
       )}
       <span className="sr-only">{ourHalfLabel}</span>
     </div>
+  );
+}
+
+function OutsideBand({
+  side,
+  align,
+  onTap,
+  enabled,
+}: {
+  side: Side;
+  align: "left" | "right";
+  onTap: (tap: CourtTapEvent) => void;
+  enabled: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={() => onTap({ kind: "out", side })}
+      disabled={!enabled}
+      className="court-band flex items-center justify-center overflow-hidden disabled:opacity-50"
+      data-side={side}
+      aria-label={`Balón fuera del fondo ${side === "us" ? "propio" : "rival"}`}
+    >
+      <span
+        className={cn(
+          "[writing-mode:vertical-rl] text-[10px] tracking-wider",
+          align === "left" && "rotate-180",
+        )}
+      >
+        {side === "us" ? "FONDO PROPIO · FUERA" : "FONDO RIVAL · FUERA"}
+      </span>
+    </button>
+  );
+}
+
+function FootFaultLine({
+  onFault,
+  enabled,
+}: {
+  onFault: (fault: CourtFaultEvent) => void;
+  enabled: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={() => onFault({ kind: "foot", side: "us" })}
+      disabled={!enabled}
+      className="flex items-center justify-center overflow-hidden rounded-[3px] border-x-2 border-dashed border-brick bg-brick-soft/55 text-brick-ink transition-colors hover:bg-brick-soft disabled:opacity-50"
+      aria-label="Falta al pisar la línea de saque"
+      title="Falta al pisar la línea de saque"
+    >
+      <span className="[writing-mode:vertical-rl] rotate-180 text-[7px] font-bold uppercase tracking-[0.12em]">
+        FALTA · PISAR LÍNEA
+      </span>
+    </button>
   );
 }
 

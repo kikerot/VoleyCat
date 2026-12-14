@@ -16,6 +16,11 @@ export function describeEvent(event: MatchEvent, name: NameResolver): string {
     case "rally": {
       const r = event.rally;
       const who = r.winner === "us" ? "Punto nuestro" : "Punto rival";
+      const faultTeam = r.fault
+        ? r.fault.side === "us"
+          ? "nuestra"
+          : "del rival"
+        : "";
       // El error de saque se atribuye siempre a la sacadora (zona 1).
       const serveErrorBy =
         r.cause === "serve-error" && r.serve?.by === "us" && r.serve.playerId
@@ -30,7 +35,13 @@ export function describeEvent(event: MatchEvent, name: NameResolver): string {
               ? "bloqueo"
               : r.cause === "serve-error"
                 ? `error de saque${serveErrorBy}`
-                : "error";
+                : r.cause === "net-touch"
+                  ? `falta de red (${faultTeam})`
+                  : r.cause === "foot-fault"
+                    ? `falta al pisar la línea (${faultTeam})`
+                    : r.cause === "technical"
+                      ? `falta técnica (${faultTeam})${r.fault?.label ? ` · ${r.fault.label}` : ""}`
+                      : "error";
       const scorer = r.scorerId ? ` (${name(r.scorerId)})` : "";
       const serve = r.serve ? ` · saque ${r.serve.quality === "good" ? "bueno" : "malo"}` : "";
       return `${who} · ${cause}${scorer}${serve}`;

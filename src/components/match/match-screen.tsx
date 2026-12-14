@@ -14,7 +14,7 @@ import { landingFromTap, opposite, serveQuality, winnerFromTap } from "@/lib/dom
 import { saveMatchEvents, resetMatch } from "@/lib/local/store";
 import { pushToServer } from "@/lib/local/sync";
 import type { RosterPlayer } from "@/lib/domain/roster";
-import { Court, type CourtTapEvent } from "./court";
+import { Court, type CourtTapEvent, type CourtFaultEvent } from "./court";
 import { Scoreboard } from "./scoreboard";
 import { Bench } from "./bench";
 import { CourtToolbar } from "./court-toolbar";
@@ -22,6 +22,8 @@ import { LineupSetup } from "./lineup-setup";
 import { HistoryDrawer } from "./history-drawer";
 import { MatchResult } from "./match-result";
 import { SetWonAlert } from "./set-won-alert";
+import { TechnicalFaultModal } from "./technical-fault-modal";
+import type { TechnicalFault } from "@/lib/domain/faults";
 
 interface MatchScreenProps {
   teamName: string;
@@ -79,6 +81,7 @@ export function MatchScreen({
   const [toast, setToast] = useState<string | null>(null);
   const [confirmEnd, setConfirmEnd] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [technicalOpen, setTechnicalOpen] = useState(false);
   const [draftScore, setDraftScore] = useState<{ us: number; them: number } | null>(null);
   const [alertOpen, setAlertOpen] = useState(false);
   const [dismissedSetScore, setDismissedSetScore] = useState<string | null>(null);
@@ -239,6 +242,54 @@ export function MatchScreen({
     });
   }, [append, state.lineups.us, state.serving, state.status]);
 
+  /**
+   * Falta de red o línea de saque: el punto va al equipo contrario y el motor
+   * decide si hay cambio de saque y rotación.
+   */
+  const recordFault = useCallback(
+    (fault: CourtFaultEvent) => {
+      if (state.status !== "live") return;
+      const winner = opposite(fault.side);
+      const serve =
+        fault.kind === "foot" && fault.side === "us" && state.serving === "us"
+          ? {
+              by: "us" as Side,
+              playerId: state.lineups.us[1],
+              landing: "own-out" as const,
+              quality: "bad" as const,
+              ace: false,
+            }
+          : undefined;
+      append({
+        type: "rally",
+        rally: {
+          winner,
+          cause: fault.kind === "foot" ? "foot-fault" : "net-touch",
+          fault: { side: fault.side, kind: fault.kind },
+          serve,
+        },
+      });
+    },
+    [append, state.lineups.us, state.serving, state.status],
+  );
+
+  /** Falta técnica: punto al contrario y, si sacaba, cambio de saque y rotación. */
+  const recordTechnical = useCallback(
+    (side: Side, fault: TechnicalFault) => {
+      if (state.status !== "live") return;
+      append({
+        type: "rally",
+        rally: {
+          winner: opposite(side),
+          cause: "technical",
+          fault: { side, kind: "technical", type: fault.id, label: fault.label },
+        },
+      });
+      setTechnicalOpen(false);
+    },
+    [append, state.status],
+  );
+
   /** Correcciones pendientes del aviso, como eventos de marcador. */
   function setCorrections(finalUs: number, finalThem: number): NewMatchEvent[] {
     const list: NewMatchEvent[] = [];
@@ -377,6 +428,7 @@ export function MatchScreen({
             onRotate={(side) => append({ type: "rotation", side })}
             onSetServing={(side) => append({ type: "serve.set", side })}
             onAce={recordAce}
+            onTechnicalFault={() => setTechnicalOpen(true)}
           />
 
           <Court
@@ -389,6 +441,7 @@ export function MatchScreen({
             selectedId={selectedId}
             playerTime={playerMinutes}
             onBallTap={handleBallTap}
+            onFault={recordFault}
             onMove={(from: Zone, to: Zone) => append({ type: "lineup.move", from, to })}
             onPlayerTap={(id) => setSelectedId((prev) => (prev === id ? null : id))}
             onEmptyTap={(zone: Zone) => {
@@ -509,6 +562,13 @@ export function MatchScreen({
           persisted={Boolean(matchId)}
           onCancel={() => setConfirmReset(false)}
           onConfirm={resetCourt}
+        />
+      )}
+
+      {technicalOpen && (
+        <TechnicalFaultModal
+          onClose={() => setTechnicalOpen(false)}
+          onConfirm={recordTechnical}
         />
       )}
 

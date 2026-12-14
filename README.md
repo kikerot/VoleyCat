@@ -153,9 +153,14 @@ enlazado desde la home como **Acceso a pista**:
 
 - **Rival**: se escribe en el propio marcador, en el hueco del equipo visitante.
 - **Plantilla**: desde el hueco de jugadoras («Disponibles») hay un botón
-  **Añadir jugadoras** que abre el modal para completar el equipo (nombre, dorsal
-  y posición). Al aceptar, las jugadoras aparecen disponibles para colocarlas en
-  el sexteto. La plantilla y el nombre del rival se guardan en el dispositivo.
+  **Completar equipo y abrir la pista** que abre el modal para completar el equipo
+  (nombre, dorsal y posición). Al aceptar, las jugadoras aparecen disponibles para
+  colocarlas en el sexteto. La plantilla y el nombre del rival se guardan en el
+  dispositivo.
+- **Faltas**: línea de saque (solo cuando sacamos), red propia/rival y faltas
+  técnicas con selector de equipo y tipo (rotación incorrecta, doble toque, etc.).
+  Generan el punto al equipo contrario y quedan registradas en el historial y las
+  estadísticas.
 - **Seguimiento completo**: la misma pista, rotaciones, cambios, marcador,
   estadísticas y aviso de set finalizado que en el panel.
 - **No guarda nada** en la cuenta ni en PostgreSQL: el partido solo vive en el

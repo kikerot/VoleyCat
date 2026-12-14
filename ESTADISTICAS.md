@@ -18,6 +18,10 @@ están todavía en el panel porque requieren registrar el toque.
 - Cada saque nuestro guarda **quién saca** (`serve.playerId`) y su calidad. Un
   error de saque queda atribuido a la sacadora y suma en su `servesBad`.
 - El historial nombra a la sacadora en los errores de saque.
+- Las **faltas** (pisar la línea, tocar la red o falta técnica) se guardan como
+  acciones con su equipo infractor y tipo. Dan el punto al contrario y el motor
+  aplica el cambio de saque/rotación que corresponda. La falta al pisar la línea
+  se atribuye además como saque malo de la sacadora.
 
 Leyenda:
 
@@ -59,8 +63,11 @@ Leyenda:
 
 | Estadística | Estado |
 | --- | --- |
-| Puntos por causa (directo, ataque, bloqueo, error rival) | ✅ parcial |
-| Errores propios por tipo | ✅ parcial (saque) |
+| Puntos por causa (directo, ataque, bloqueo, error rival y falta rival) | ✅ |
+| Errores propios por tipo (saque, red, línea, técnica) | ✅ |
+| Faltas al pisar la línea de saque (equipo) | ✅ (también suma saque malo a la sacadora) |
+| Faltas de red propias y del rival | ✅ |
+| Faltas técnicas por tipo y equipo (rotación, doble toque, etc.) | ✅ |
 | Puntos en momentos clave (20+, set point, punto de set) | ✅ |
 | Puntos consecutivos máximos y parciales | ✅ |
 | Cambios de liderato en el marcador | ✅ |

@@ -39,6 +39,19 @@ export interface LineupUsage {
   sets: number[];
 }
 
+export interface FaultCounts {
+  foot: number;
+  net: number;
+  technical: number;
+}
+
+export interface MatchFaults {
+  us: FaultCounts;
+  them: FaultCounts;
+  /** Tipos de falta técnica agrupados por etiqueta. */
+  technicalByType: Record<string, number>;
+}
+
 export interface MatchInsights {
   state: MatchState;
   ourPoints: number;
@@ -48,7 +61,14 @@ export interface MatchInsights {
   maxLeadSet: number;
   bestRunUs: number;
   bestRunThem: number;
-  causes: { ace: number; attack: number; block: number; rivalError: number };
+  causes: {
+    ace: number;
+    attack: number;
+    block: number;
+    rivalError: number;
+    rivalFault: number;
+  };
+  faults: MatchFaults;
   servesGood: number;
   servesBad: number;
   aces: number;
@@ -109,9 +129,26 @@ export function matchInsights(events: MatchEvent[], rules: RulesProfile): MatchI
     }
   }
 
-  const causes = { ace: 0, attack: 0, block: 0, rivalError: 0 };
+  const causes = { ace: 0, attack: 0, block: 0, rivalError: 0, rivalFault: 0 };
+  const faults: MatchFaults = {
+    us: { foot: 0, net: 0, technical: 0 },
+    them: { foot: 0, net: 0, technical: 0 },
+    technicalByType: {},
+  };
   let rivalPointsInPlay = 0;
   for (const event of rallies) {
+    if (event.rally.fault) {
+      const side = event.rally.fault.side;
+      const bucket = faults[side];
+      if (event.rally.fault.kind === "foot") bucket.foot += 1;
+      else if (event.rally.fault.kind === "net") bucket.net += 1;
+      else {
+        bucket.technical += 1;
+        const label = event.rally.fault.label ?? "Otra falta técnica";
+        faults.technicalByType[label] = (faults.technicalByType[label] ?? 0) + 1;
+      }
+    }
+
     if (event.rally.winner === "us") {
       switch (event.rally.cause) {
         case "ace":
@@ -122,6 +159,11 @@ export function matchInsights(events: MatchEvent[], rules: RulesProfile): MatchI
           break;
         case "block":
           causes.block += 1;
+          break;
+        case "net-touch":
+        case "foot-fault":
+        case "technical":
+          causes.rivalFault += 1;
           break;
         default:
           causes.rivalError += 1;
@@ -156,6 +198,7 @@ export function matchInsights(events: MatchEvent[], rules: RulesProfile): MatchI
     bestRunUs,
     bestRunThem,
     causes,
+    faults,
     servesGood: serves.filter((s) => s.quality === "good").length,
     servesBad: serves.filter((s) => s.quality === "bad").length,
     aces: serves.filter((s) => s.ace).length,
