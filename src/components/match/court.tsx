@@ -159,8 +159,8 @@ export function Court({
         className="grid flex-1 gap-1.5"
         style={{
           gridTemplateColumns: ourHalfLeft
-            ? "26px 20px minmax(0,1fr) 26px"
-            : "26px minmax(0,1fr) 20px 26px",
+            ? "26px 14px minmax(0,1fr) 26px"
+            : "26px minmax(0,1fr) 14px 26px",
           minHeight: 320,
         }}
       >
@@ -196,37 +196,39 @@ export function Court({
           )}
 
           {/* Red: mitad superior con faltas propias/rival en paralelo */}
-          <div className="absolute left-1/2 top-0 z-30 flex h-[52%] w-16 -translate-x-1/2 overflow-hidden border-x border-night-line bg-night/95 shadow-md">
+          <div className="absolute left-1/2 top-0 z-30 flex h-[52%] w-16 -translate-x-1/2 overflow-hidden border-x border-night-line shadow-md">
             <button
               type="button"
               onClick={() => onFault({ kind: "net", side: leftSide })}
               disabled={!ballActive}
-              className="flex flex-1 flex-col items-center justify-center bg-brick-soft px-0.5 text-brick-ink transition-colors hover:bg-brick hover:text-white disabled:opacity-50"
+              className={cn(
+                "flex flex-1 items-center justify-center px-0.5 transition-colors disabled:opacity-50",
+                leftSide === "us"
+                  ? "bg-brick-soft text-brick-ink hover:bg-brick hover:text-white"
+                  : "bg-green-soft text-green-ink hover:bg-green hover:text-white",
+              )}
               aria-label={`Falta de red ${leftSide === "us" ? "propia" : "rival"}`}
               title={`Falta de red ${leftSide === "us" ? "propia" : "rival"}`}
             >
-              <span className="text-center text-[8px] font-bold uppercase leading-[1.05]">
-                FALTA
-                <br />
-                RED
-                <br />
-                {leftSide === "us" ? "PROPIA" : "RIVAL"}
+              <span className="[writing-mode:vertical-rl] text-[8px] font-bold uppercase tracking-wider">
+                FALTA RED {leftSide === "us" ? "PROPIA" : "RIVAL"}
               </span>
             </button>
             <button
               type="button"
               onClick={() => onFault({ kind: "net", side: rightSide })}
               disabled={!ballActive}
-              className="flex flex-1 flex-col items-center justify-center bg-brick-soft px-0.5 text-brick-ink transition-colors hover:bg-brick hover:text-white disabled:opacity-50"
+              className={cn(
+                "flex flex-1 items-center justify-center px-0.5 transition-colors disabled:opacity-50",
+                rightSide === "us"
+                  ? "bg-brick-soft text-brick-ink hover:bg-brick hover:text-white"
+                  : "bg-green-soft text-green-ink hover:bg-green hover:text-white",
+              )}
               aria-label={`Falta de red ${rightSide === "us" ? "propia" : "rival"}`}
               title={`Falta de red ${rightSide === "us" ? "propia" : "rival"}`}
             >
-              <span className="text-center text-[8px] font-bold uppercase leading-[1.05]">
-                FALTA
-                <br />
-                RED
-                <br />
-                {rightSide === "us" ? "PROPIA" : "RIVAL"}
+              <span className="[writing-mode:vertical-rl] text-[8px] font-bold uppercase tracking-wider">
+                FALTA RED {rightSide === "us" ? "PROPIA" : "RIVAL"}
               </span>
             </button>
           </div>
@@ -419,11 +421,11 @@ function FootFaultLine({
       type="button"
       onClick={() => onFault({ kind: "foot", side: "us" })}
       disabled={!enabled}
-      className="flex items-center justify-center overflow-hidden rounded-[3px] border-x-2 border-dashed border-brick bg-brick-soft/55 text-brick-ink transition-colors hover:bg-brick-soft disabled:opacity-50"
+      className="flex items-center justify-center overflow-hidden rounded-[3px] border-x-2 border-solid border-zone bg-[#fdf0e6] text-zone-deep transition-colors hover:bg-[#fbe3cd] disabled:opacity-50"
       aria-label="Falta al pisar la línea de saque"
-      title="Falta al pisar la línea de saque"
+      title="Falta - Pisar línea"
     >
-      <span className="[writing-mode:vertical-rl] rotate-180 text-[7px] font-bold uppercase tracking-[0.12em]">
+      <span className="[writing-mode:vertical-rl] rotate-180 text-[6.5px] font-bold uppercase tracking-[0.08em]">
         FALTA · PISAR LÍNEA
       </span>
     </button>
