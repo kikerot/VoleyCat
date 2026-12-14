@@ -37,10 +37,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const isLanding = pathname === "/";
   const isLogin = pathname?.startsWith("/login");
   const isPublicPista = pathname?.startsWith("/pista");
+  const isLegal =
+    pathname?.startsWith("/terminos") || pathname?.startsWith("/privacidad");
   const isLiveMatch =
     pathname?.startsWith("/partidos/") && pathname !== "/partidos/nuevo";
 
-  if (isLanding || isLogin || isPublicPista) {
+  if (isLanding || isLogin || isPublicPista || isLegal) {
     return <>{children}</>;
   }
 

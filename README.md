@@ -94,6 +94,9 @@ Todo el panel cuelga de una cuenta:
 - **Mi cuenta**: al pulsar el nombre en la cabecera se abre la gestión del
   usuario, donde se puede cambiar el nombre y la contraseña. El cambio de
   contraseña exige la contraseña actual.
+- **Legal**: `/terminos` y `/privacidad` recogen las condiciones de uso y la
+  política de privacidad (datos de cuenta, club, jugadoras, partidos, cookie de
+  sesión, almacenamiento local y proveedores).
 - El guard `RequireAuth` redirige a `/login?next=…`, bloquea cuentas sin aprobar
   y, al entrar, vuelve a la pantalla solicitada.
 - Cada cuenta tiene **su propio almacén local** (`voley.db.v1.<userId>`) y su

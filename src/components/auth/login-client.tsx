@@ -303,6 +303,30 @@ export function LoginClient() {
             </button>
           </footer>
 
+          {mode === "register" && !requestSent && (
+            <p className="mt-3 text-center text-[10px] leading-snug text-dust">
+              Al crear la cuenta aceptas los{" "}
+              <Link
+                href="/terminos"
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold text-mint hover:underline"
+              >
+                términos y condiciones
+              </Link>{" "}
+              y la{" "}
+              <Link
+                href="/privacidad"
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold text-mint hover:underline"
+              >
+                política de privacidad
+              </Link>
+              .
+            </p>
+          )}
+
           <p className="mt-4 font-mono text-[10px] uppercase tracking-wider text-dust">
             {status}
           </p>

@@ -400,3 +400,61 @@ body.dragging-lineup [data-lineup-zone] {
   outline-offset: 2px;
   box-shadow: 0 0 0 5px rgb(90 8 82 / 0.18);
 }
+
+/* Páginas legales */
+.legal {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--color-muted);
+}
+
+.legal h2 {
+  margin-top: 1.6rem;
+  font-family: var(--font-lexend), sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-ink);
+}
+
+.legal h2:first-child {
+  margin-top: 0;
+}
+
+.legal p {
+  margin-top: 0.7rem;
+}
+
+.legal ul {
+  margin-top: 0.55rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding-left: 1.2rem;
+  list-style: disc;
+}
+
+.legal li::marker {
+  color: var(--color-plum);
+}
+
+.legal strong {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.legal a {
+  color: var(--color-plum);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.legal .legal-note {
+  margin-top: 1.2rem;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-surface-2);
+  padding: 0.75rem 0.9rem;
+  font-size: 12px;
+  line-height: 1.55;
+}

@@ -5,6 +5,7 @@ import { ArrowDown, ArrowRight, Volleyball } from "lucide-react";
 import { LiveHud } from "@/components/home/live-hud";
 import { ScreenshotPreview } from "@/components/home/screenshot-preview";
 import { SpikeFilm } from "@/components/home/spike-film";
+import { LandingNav } from "@/components/home/landing-nav";
 
 export const metadata: Metadata = {
   title: "VoleyCat · Gestión táctica de voleibol",
@@ -53,11 +54,7 @@ export default function LandingPage() {
       <header className="sticky top-0 z-40 border-b border-white/10 bg-night/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-3 px-5">
           <Brand />
-          <nav aria-label="Secciones de la aplicación" className="hidden items-center gap-6 rounded-full border border-white/15 px-5 py-2.5 lg:flex">
-            {features.map(({ id, label }) => (
-              <a key={id} href={`#${id}`} className="text-sm font-semibold text-cream/80 hover:text-mint">{label}</a>
-            ))}
-          </nav>
+          <LandingNav />
           <div className="flex items-center gap-2">
             <Link href="/login" className="hidden rounded-full px-4 py-2 text-sm font-semibold hover:bg-white/10 sm:inline-flex">Entrar</Link>
             <Link href="/pista" className="btn rounded-full bg-mint px-4 text-sm text-night hover:bg-[#a8efa1]">
@@ -186,6 +183,14 @@ export default function LandingPage() {
       <footer className="border-t border-white/10 bg-night-3 px-5 py-8">
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-5">
           <Brand />
+          <nav aria-label="Información legal" className="flex flex-wrap items-center gap-4 text-sm text-cream/80">
+            <Link href="/terminos" className="hover:text-mint">
+              Términos y condiciones
+            </Link>
+            <Link href="/privacidad" className="hover:text-mint">
+              Política de privacidad
+            </Link>
+          </nav>
           <Link href="/login" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 px-4 text-sm font-semibold hover:border-mint hover:text-mint">
             Entrar en mi cuenta <ArrowRight size={16} aria-hidden />
           </Link>

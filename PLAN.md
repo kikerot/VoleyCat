@@ -250,6 +250,8 @@ Reglas automáticas:
 | `/` | **Home de acceso**: presentación, partido en curso y accesos a la administración |
 | `/login` | **Acceso**: login JWT y alta de cuenta (usuario, email, contraseña) |
 | `/pista` | **Pista rápida pública**: partido de prueba sin cuenta y exportación a Excel |
+| `/terminos` | **Términos y condiciones** de uso del servicio |
+| `/privacidad` | **Política de privacidad** y tratamiento de datos |
 | `/admin` | **Superadministrador**: altas pendientes (aprobar/rechazar) y cuentas |
 | `/club` | **Club**: logo, datos del club, equipos por categoría y jugadoras de cada equipo |
 | `/partidos` | Partidos en curso y registrados, con resultado y acceso a pista |
