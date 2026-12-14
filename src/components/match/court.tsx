@@ -196,21 +196,19 @@ export function Court({
           )}
 
           {/* Red: mitad superior con faltas propias/rival en paralelo */}
-          <div className="absolute left-1/2 top-0 z-30 flex h-[52%] w-16 -translate-x-1/2 overflow-hidden border-x border-night-line shadow-md">
+          <div className="absolute left-1/2 top-0 z-30 flex h-[52%] w-16 -translate-x-1/2 gap-1 p-0.5">
             <button
               type="button"
               onClick={() => onFault({ kind: "net", side: leftSide })}
               disabled={!ballActive}
               className={cn(
-                "flex flex-1 items-center justify-center px-0.5 transition-colors disabled:opacity-50",
-                leftSide === "us"
-                  ? "bg-brick-soft text-brick-ink hover:bg-brick hover:text-white"
-                  : "bg-green-soft text-green-ink hover:bg-green hover:text-white",
+                "net-fault flex-1 overflow-hidden disabled:opacity-50",
+                leftSide === "us" ? "net-fault-own" : "net-fault-rival",
               )}
               aria-label={`Falta de red ${leftSide === "us" ? "propia" : "rival"}`}
               title={`Falta de red ${leftSide === "us" ? "propia" : "rival"}`}
             >
-              <span className="[writing-mode:vertical-rl] text-[8px] font-bold uppercase tracking-wider">
+              <span className="net-fault-label">
                 FALTA RED {leftSide === "us" ? "PROPIA" : "RIVAL"}
               </span>
             </button>
@@ -219,15 +217,13 @@ export function Court({
               onClick={() => onFault({ kind: "net", side: rightSide })}
               disabled={!ballActive}
               className={cn(
-                "flex flex-1 items-center justify-center px-0.5 transition-colors disabled:opacity-50",
-                rightSide === "us"
-                  ? "bg-brick-soft text-brick-ink hover:bg-brick hover:text-white"
-                  : "bg-green-soft text-green-ink hover:bg-green hover:text-white",
+                "net-fault flex-1 overflow-hidden disabled:opacity-50",
+                rightSide === "us" ? "net-fault-own" : "net-fault-rival",
               )}
               aria-label={`Falta de red ${rightSide === "us" ? "propia" : "rival"}`}
               title={`Falta de red ${rightSide === "us" ? "propia" : "rival"}`}
             >
-              <span className="[writing-mode:vertical-rl] text-[8px] font-bold uppercase tracking-wider">
+              <span className="net-fault-label">
                 FALTA RED {rightSide === "us" ? "PROPIA" : "RIVAL"}
               </span>
             </button>

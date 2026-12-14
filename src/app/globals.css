@@ -358,6 +358,60 @@ button {
   color: #fff;
 }
 
+/* Faltas de red: mismos bordes discontinuos en todos los navegadores */
+.net-fault {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 0;
+  border: 1px dashed currentColor;
+  border-radius: var(--radius-sm);
+  appearance: none;
+  -webkit-appearance: none;
+  font: inherit;
+  line-height: 1;
+  transition:
+    background 0.12s ease,
+    border-color 0.12s ease,
+    color 0.12s ease;
+}
+.net-fault-own {
+  background: var(--color-brick-soft);
+  border-color: var(--color-brick);
+  color: var(--color-brick-ink);
+}
+.net-fault-own:hover:not(:disabled) {
+  background: var(--color-brick);
+  border-color: var(--color-brick);
+  color: #fff;
+}
+.net-fault-rival {
+  background: var(--color-green-soft);
+  border-color: var(--color-green);
+  color: var(--color-green-ink);
+}
+.net-fault-rival:hover:not(:disabled) {
+  background: var(--color-green);
+  border-color: var(--color-green);
+  color: #fff;
+}
+.net-fault-label {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
 .court-token {
   touch-action: none;
   user-select: none;
