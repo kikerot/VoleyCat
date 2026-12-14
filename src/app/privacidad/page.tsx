@@ -12,12 +12,21 @@ const UPDATED = "14 de diciembre de 2026";
 export default function PrivacyPage() {
   return (
     <LegalShell title="Política de privacidad" updated={UPDATED}>
-      <h2>1. Quién trata tus datos</h2>
+      <h2>1. Aviso sobre el uso de los datos</h2>
       <p>
-        El responsable del tratamiento es <strong>Club Voleibol Ontinyent (VAO Ontinyent)</strong>,
-        que utiliza VoleyCat para gestionar su club, equipos, jugadoras y partidos. Para cualquier
-        consulta sobre privacidad puedes escribir a{" "}
-        <a href="mailto:admin@vaoontinyent.es">admin@vaoontinyent.es</a>.
+        VoleyCat es una herramienta de gestión deportiva. En este momento{" "}
+        <strong>no se ha designado un responsable del tratamiento específico</strong> para los
+        datos que se registran en la aplicación.
+      </p>
+      <p>
+        Los datos se almacenan y utilizan únicamente para que la aplicación funcione: gestionar la
+        cuenta, el club, las plantillas, los partidos y las estadísticas.{" "}
+        <strong>No se utilizan para ninguna otra finalidad</strong>, no se venden, no se ceden a
+        terceros, no se usan para publicidad ni para elaborar perfiles.
+      </p>
+      <p className="legal-note">
+        Aviso: los datos introducidos en VoleyCat no se reutilizan para nada distinto de la
+        gestión deportiva del equipo.
       </p>
 
       <h2>2. Qué datos tratamos</h2>
@@ -129,9 +138,9 @@ export default function PrivacyPage() {
       <h2>8. Tus derechos</h2>
       <p>
         Puedes solicitar el acceso, la rectificación, la supresión, la oposición, la limitación o
-        la portabilidad de tus datos, y retirar el consentimiento cuando proceda, escribiendo a{" "}
-        <a href="mailto:admin@vaoontinyent.es">admin@vaoontinyent.es</a>. Si no estás conforme con
-        la respuesta, puedes reclamar ante la Agencia Española de Protección de Datos
+        la portabilidad de tus datos dirigiéndote a la persona que administra tu cuenta o al club
+        que te dio acceso a la aplicación. Si no se atiende tu solicitud, puedes reclamar ante la
+        Agencia Española de Protección de Datos
         (<a href="https://www.aepd.es" target="_blank" rel="noreferrer">www.aepd.es</a>).
       </p>
 

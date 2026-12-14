@@ -54,7 +54,7 @@ export function LegalShell({ title, updated, children }: LegalShellProps) {
         <article className="card legal mt-5 p-5 sm:p-7">{children}</article>
 
         <footer className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-[12px] text-muted">
-          <span>VoleyCat · Club Voleibol Ontinyent</span>
+          <span>VoleyCat · Gestión deportiva</span>
           <div className="flex flex-wrap gap-4">
             <Link href="/terminos" className="font-semibold text-plum hover:underline">
               Términos y condiciones
