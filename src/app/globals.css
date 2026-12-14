@@ -382,3 +382,15 @@ button {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* Arrastrar jugadoras al sexteto inicial */
+body.dragging-lineup [data-lineup-zone] {
+  outline: 2px dashed rgb(0 110 30 / 0.55);
+  outline-offset: 2px;
+}
+
+[data-lineup-zone].drop-hover {
+  outline: 3px solid var(--color-plum) !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px rgb(90 8 82 / 0.18);
+}

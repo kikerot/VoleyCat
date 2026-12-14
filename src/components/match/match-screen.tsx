@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useMatch } from "@/hooks/use-match";
+import type { NewMatchEvent } from "@/hooks/use-match";
 import { useNow } from "@/hooks/use-now";
-import { getRules } from "@/lib/domain/rules";
-import type { MatchEvent, RallyPayload, Side, Zone } from "@/lib/domain/types";
+import { usePreventUnload } from "@/hooks/use-prevent-unload";
+import { getRules, checkSetWon, setRuleFor } from "@/lib/domain/rules";
+import type { MatchEvent, MatchState, RallyPayload, Side, Zone } from "@/lib/domain/types";
 import { countLineups, computeStats } from "@/lib/domain/stats";
 import { validateSubstitution } from "@/lib/domain/engine";
 import { landingFromTap, opposite, serveQuality, winnerFromTap } from "@/lib/domain/serve";
@@ -18,6 +20,7 @@ import { CourtToolbar } from "./court-toolbar";
 import { LineupSetup } from "./lineup-setup";
 import { HistoryDrawer } from "./history-drawer";
 import { MatchResult } from "./match-result";
+import { SetWonAlert } from "./set-won-alert";
 
 interface MatchScreenProps {
   teamName: string;
@@ -30,6 +33,15 @@ interface MatchScreenProps {
   venue?: "home" | "away";
   onExit: () => void;
   onNewMatch?: () => void;
+  /** Exportación del partido (pista rápida); recibe el flujo de eventos final. */
+  onExport?: (payload: { state: MatchState; events: MatchEvent[] }) => void;
+  /** Aviso en la pantalla de resultado. */
+  resultNote?: string;
+  exitLabel?: string;
+  /** Pista rápida: editar el rival sobre el marcador. */
+  onRivalNameChange?: (name: string) => void;
+  /** Pista rápida: abrir el modal de plantilla desde el hueco de jugadoras. */
+  onAddPlayers?: () => void;
 }
 
 export function MatchScreen({
@@ -43,6 +55,11 @@ export function MatchScreen({
   venue = "home",
   onExit,
   onNewMatch,
+  onExport,
+  resultNote,
+  exitLabel,
+  onRivalNameChange,
+  onAddPlayers,
 }: MatchScreenProps) {
   const rules = useMemo(() => getRules(rulesId), [rulesId]);
   const { events, state, append, appendMany, undo, lastAction, hydrated } = useMatch({
@@ -55,12 +72,35 @@ export function MatchScreen({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [serving, setServing] = useState<Side>("us");
-  const [aceMode, setAceMode] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [confirmEnd, setConfirmEnd] = useState(false);
+  const [draftScore, setDraftScore] = useState<{ us: number; them: number } | null>(null);
+  const [alertOpen, setAlertOpen] = useState(false);
+  const [dismissedSetScore, setDismissedSetScore] = useState<string | null>(null);
 
   const nextSet = state.history.length + 1;
   const inSetup = state.status === "setup" || state.status === "set-break";
+
+  // Evita recargas accidentales mientras hay un partido con datos en curso.
+  // Cubre tanto la pista pública como los partidos de una cuenta.
+  usePreventUnload(
+    state.status === "live" ||
+      state.status === "set-break" ||
+      (state.status === "setup" && events.length > 0),
+  );
+
+  // Aviso de set finalizado (sin cerrarlo): la mesa puede corregir el marcador.
+  const setRule = setRuleFor(rules, Math.max(1, state.currentSet));
+  const setScoreKey = `${state.currentSet}:${state.score.us}-${state.score.them}`;
+  const setWonNow =
+    state.status === "live" &&
+    (checkSetWon(setRule, state.score, "us") || checkSetWon(setRule, state.score, "them"));
+  const alertScore = draftScore ?? state.score;
+  const alertStillWon =
+    checkSetWon(setRule, alertScore, "us") || checkSetWon(setRule, alertScore, "them");
+  const alertVisible =
+    state.status === "live" &&
+    (alertOpen || (setWonNow && dismissedSetScore !== setScoreKey));
 
   // Persistencia offline: cada evento se guarda en el almacén local.
   useEffect(() => {
@@ -70,11 +110,11 @@ export function MatchScreen({
     saveMatchEvents(matchId, events, status);
   }, [matchId, events, hydrated, state.status]);
 
-  // Al cerrar el partido, se intenta subir a Postgres en segundo plano.
+  // Al cerrar un partido de cuenta, se intenta subir a Postgres en segundo plano.
   useEffect(() => {
-    if (state.status !== "finished" || !hydrated) return;
+    if (!matchId || state.status !== "finished" || !hydrated) return;
     void pushToServer();
-  }, [state.status, hydrated]);
+  }, [matchId, state.status, hydrated]);
 
   useEffect(() => {
     if (!toast) return;
@@ -139,11 +179,9 @@ export function MatchScreen({
       const winner = tap.kind === "net" ? opposite(server) : winnerFromTap(tap);
       const landing = landingFromTap(tap, server);
       const quality = serveQuality(landing);
-      const ace =
-        server === "us" && aceMode && quality === "good" && landing === "opponent-court";
 
       const cause: RallyPayload["cause"] =
-        winner === server ? (ace ? "ace" : "attack") : quality === "bad" ? "serve-error" : "error";
+        winner === server ? "attack" : quality === "bad" ? "serve-error" : "error";
 
       const rally: RallyPayload = {
         winner,
@@ -160,16 +198,91 @@ export function MatchScreen({
                 playerId: state.lineups.us[1],
                 landing,
                 quality,
-                ace,
+                ace: false,
               }
             : undefined,
       };
 
       append({ type: "rally", rally });
-      setAceMode(false);
     },
-    [aceMode, append, state.lineups.us, state.serving, state.status],
+    [append, state.lineups.us, state.serving, state.status],
   );
+
+  /**
+   * Saque directo: anota el punto a quien tiene el saque.
+   * Si sacamos nosotras, +1 nuestro; si saca el rival, +1 suyo.
+   */
+  const recordAce = useCallback(() => {
+    if (state.status !== "live") return;
+    const server = state.serving;
+    append({
+      type: "rally",
+      rally: {
+        winner: server,
+        cause: "ace",
+        landing: "opponent-court",
+        spotZone: 6,
+        scorerId: server === "us" ? state.lineups.us[1] : null,
+        serve: {
+          by: server,
+          playerId: server === "us" ? state.lineups.us[1] : null,
+          landing: "opponent-court",
+          quality: "good",
+          ace: true,
+        },
+      },
+    });
+  }, [append, state.lineups.us, state.serving, state.status]);
+
+  /** Correcciones pendientes del aviso, como eventos de marcador. */
+  function setCorrections(finalUs: number, finalThem: number): NewMatchEvent[] {
+    const list: NewMatchEvent[] = [];
+    const dUs = finalUs - state.score.us;
+    const dThem = finalThem - state.score.them;
+    for (let i = 0; i < Math.abs(dUs); i += 1) {
+      list.push({
+        type: "score.adjust",
+        side: "us",
+        delta: dUs > 0 ? 1 : -1,
+        reason: "Corrección final de set",
+      });
+    }
+    for (let i = 0; i < Math.abs(dThem); i += 1) {
+      list.push({
+        type: "score.adjust",
+        side: "them",
+        delta: dThem > 0 ? 1 : -1,
+        reason: "Corrección final de set",
+      });
+    }
+    return list;
+  }
+
+  function adjustDraft(side: Side, delta: 1 | -1) {
+    setAlertOpen(true);
+    setDraftScore((prev) => {
+      const base = prev ?? state.score;
+      return { ...base, [side]: Math.max(0, base[side] + delta) };
+    });
+  }
+
+  /** Seguir jugando: aplica la corrección al partido y continúa el set. */
+  function followFromAlert() {
+    const list = setCorrections(alertScore.us, alertScore.them);
+    if (list.length > 0) appendMany(list);
+    setDismissedSetScore(`${state.currentSet}:${alertScore.us}-${alertScore.them}`);
+    setAlertOpen(false);
+    setDraftScore(null);
+  }
+
+  /** Cerrar set: aplica la corrección y cierra el set. */
+  function closeSetFromAlert() {
+    const list = setCorrections(alertScore.us, alertScore.them);
+    appendMany([...list, { type: "set.end" }]);
+    setAlertOpen(false);
+    setDraftScore(null);
+    setDismissedSetScore(null);
+  }
 
   const ballActive = state.status === "live";
   const serverPlayerId = state.serving === "us" ? state.lineups.us[1] : null;
@@ -196,6 +309,9 @@ export function MatchScreen({
         rivalName={rivalName}
         now={now}
         onExit={onExit}
+        exitLabel={exitLabel}
+        note={resultNote}
+        onExport={onExport ? () => onExport({ state, events }) : undefined}
         onReopen={() => {
           if (lastAction?.type === "match.end") undo();
           else setToast("El partido terminó por marcador; usa Deshacer en el último punto.");
@@ -219,17 +335,17 @@ export function MatchScreen({
         onSwitchCourt={() => append({ type: "court.switch" })}
         onEndMatch={() => setConfirmEnd(true)}
         onExit={onExit}
+        onRivalNameChange={onRivalNameChange}
       />
 
       <div className="mt-3 grid grid-cols-12 items-stretch gap-3">
         {/* Pista */}
         <section
           aria-label="Pista interactiva de voleibol"
-          className="card col-span-12 flex flex-col gap-3 p-3 lg:col-span-8"
+          className="card col-span-12 flex flex-col gap-3 p-3 lg:col-span-7"
         >          <CourtToolbar
             state={state}
             serving={state.serving}
-            aceMode={aceMode}
             stats={{
               good: stats.servesGood,
               bad: stats.servesBad,
@@ -237,7 +353,7 @@ export function MatchScreen({
             }}
             onRotate={(side) => append({ type: "rotation", side })}
             onSetServing={(side) => append({ type: "serve.set", side })}
-            onToggleAce={() => setAceMode((v) => !v)}
+            onAce={recordAce}
           />
 
           <Court
@@ -290,7 +406,7 @@ export function MatchScreen({
         </section>
 
         {/* Banquillo / preparación */}
-        <aside className="card col-span-12 p-3 lg:col-span-4 lg:max-h-[calc(100dvh-10rem)] lg:overflow-y-auto">
+        <aside className="card col-span-12 p-3 lg:col-span-5 lg:max-h-[calc(100dvh-10rem)] lg:overflow-y-auto">
           {inSetup ? (
             <LineupSetup
               title={state.status === "setup" ? "Sexteto inicial" : `Set ${nextSet}`}
@@ -309,6 +425,7 @@ export function MatchScreen({
               selected={selectedId}
               onSelect={setSelectedId}
               startLabel={state.status === "setup" ? "Iniciar partido" : `Empezar set ${nextSet}`}
+              onAddPlayers={state.status === "setup" ? onAddPlayers : undefined}
             />
           ) : (
             <Bench
@@ -332,6 +449,18 @@ export function MatchScreen({
           onClose={() => setHistoryOpen(false)}
           onUndo={undo}
           canUndo={Boolean(lastAction)}
+        />
+      )}
+
+      {alertVisible && (
+        <SetWonAlert
+          setNumber={state.currentSet}
+          score={alertScore}
+          target={setRule.points}
+          stillWon={alertStillWon}
+          onAdjust={adjustDraft}
+          onEndSet={closeSetFromAlert}
+          onDismiss={followFromAlert}
         />
       )}
 

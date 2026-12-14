@@ -28,6 +28,9 @@ import {
 export type Venue = "home" | "away";
 export type Side = "us" | "them";
 export type MatchStatus = "setup" | "live" | "finished" | "cancelled";
+export type UserRole = "member" | "superadmin";
+/** Alta pendiente de aprobación por el superadministrador. */
+export type UserStatus = "pending" | "active" | "rejected";
 
 /** Cuentas de la aplicación. Todo el panel cuelga de un usuario. */
 export const users = pgTable(
@@ -37,6 +40,12 @@ export const users = pgTable(
     username: text("username").notNull(),
     email: text("email").notNull(),
     passwordHash: text("password_hash").notNull(),
+    /** Solo el superadministrador entra al panel de altas. */
+    role: text("role").$type<UserRole>().notNull().default("member"),
+    /** Los registros nuevos quedan pendientes hasta que se aprueban. */
+    status: text("status").$type<UserStatus>().notNull().default("pending"),
+    /** Momento en el que el superadministrador resolvió el alta. */
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -46,6 +55,25 @@ export const users = pgTable(
   ],
 );
 
+/** Club que administra cada cuenta (uno por usuario). */
+export const clubs = pgTable(
+  "clubs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    /** Logo en data URL (recortado en cliente a 256 px). */
+    logo: text("logo"),
+    locality: text("locality"),
+    venue: text("venue"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("clubs_user_uq").on(t.userId)],
+);
+
 export const teams = pgTable("teams", {
   id: uuid("id").primaryKey().defaultRandom(),
   /** Propietario. Nulo solo en datos anteriores a la autenticación. */
@@ -53,6 +81,9 @@ export const teams = pgTable("teams", {
   name: text("name").notNull(),
   category: text("category").notNull().default("alevin_femenino"),
   season: text("season").notNull().default("2026-27"),
+  /** Cuerpo técnico (solo texto). */
+  coach: text("coach"),
+  assistant: text("assistant"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
@@ -69,7 +100,7 @@ export const players = pgTable(
     name: text("name").notNull(),
     /** Dorsal. En alevín se permiten 1..99. */
     number: integer("number").notNull(),
-    /** colocadora | opuesta | central | receptora | libero | null */
+    /** polivalente | colocadora | opuesta | central | receptora | libero | null */
     position: text("position"),
     isLibero: boolean("is_libero").notNull().default(false),
     active: boolean("active").notNull().default(true),

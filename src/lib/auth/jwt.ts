@@ -1,9 +1,11 @@
 import { SignJWT, jwtVerify } from "jose";
+import type { UserRole } from "@/lib/db/schema";
 
 export interface SessionPayload {
   userId: string;
   username: string;
   email: string;
+  role: UserRole;
 }
 
 export const SESSION_COOKIE = "voleycat_session";
@@ -18,7 +20,11 @@ function secret(): Uint8Array {
 }
 
 export async function signSession(payload: SessionPayload): Promise<string> {
-  return new SignJWT({ username: payload.username, email: payload.email })
+  return new SignJWT({
+    username: payload.username,
+    email: payload.email,
+    role: payload.role,
+  })
     .setProtectedHeader({ alg: "HS256", typ: "JWT" })
     .setSubject(payload.userId)
     .setIssuer("voleycat")
@@ -39,6 +45,7 @@ export async function verifySession(token: string): Promise<SessionPayload | nul
       userId: payload.sub,
       username: String(payload.username ?? ""),
       email: String(payload.email ?? ""),
+      role: payload.role === "superadmin" ? "superadmin" : "member",
     };
   } catch {
     return null;

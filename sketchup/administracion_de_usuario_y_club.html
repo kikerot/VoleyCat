@@ -1,0 +1,552 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administración de Usuario y Club — VAO Ontinyent Voley</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'vao-plum': '#5A0852',
+        'vao-green': '#1B8A2F',
+        'vao-red': '#B5230E',
+        'court-wood': '#E8C38E',
+        'court-zone': '#D98245',
+        'court-out': '#F4ECEF',
+        'light-primary': '#5A0852',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFD7F1',
+        'light-on-primary-container': '#390034',
+        'light-secondary': '#006E1E',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C8FFC1',
+        'light-on-secondary-container': '#00390B',
+        'light-tertiary': '#B5230E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDAD4',
+        'light-on-tertiary-container': '#3F0300',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#410002',
+        'light-background': '#FFF7F9',
+        'light-on-background': '#21191E',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E4D6DD',
+        'light-surface-bright': '#FFF7F9',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FEF0F7',
+        'light-surface-container': '#F9EAF1',
+        'light-surface-container-high': '#F3E4EB',
+        'light-surface-container-highest': '#EDDFE5',
+        'light-on-surface': '#21191E',
+        'light-surface-variant': '#F2DDE9',
+        'light-on-surface-variant': '#51434C',
+        'light-outline': '#83727D',
+        'light-outline-variant': '#D5C1CD',
+        'light-inverse-surface': '#362E33',
+        'light-inverse-on-surface': '#FBEDF4',
+        'light-inverse-primary': '#FFACEB',
+        'dark-primary': '#FFACEB',
+        'dark-on-primary': '#5A0852',
+        'dark-primary-container': '#5A0852',
+        'dark-on-primary-container': '#FFD7F1',
+        'dark-secondary': '#74DD76',
+        'dark-on-secondary': '#00390B',
+        'dark-secondary-container': '#005315',
+        'dark-on-secondary-container': '#C8FFC1',
+        'dark-tertiary': '#FFB4A6',
+        'dark-on-tertiary': '#660700',
+        'dark-tertiary-container': '#660700',
+        'dark-on-tertiary-container': '#FFDAD4',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#181116',
+        'dark-on-background': '#EDDFE5',
+        'dark-surface': '#21191E',
+        'dark-surface-dim': '#181116',
+        'dark-surface-bright': '#3F373C',
+        'dark-surface-container-lowest': '#130C11',
+        'dark-surface-container-low': '#21191E',
+        'dark-surface-container': '#251D22',
+        'dark-surface-container-high': '#30282D',
+        'dark-surface-container-highest': '#3B3238',
+        'dark-on-surface': '#EDDFE5',
+        'dark-surface-variant': '#51434C',
+        'dark-on-surface-variant': '#D5C1CD',
+        'dark-outline': '#9E8C97',
+        'dark-outline-variant': '#51434C',
+        'dark-inverse-surface': '#EDDFE5',
+        'dark-inverse-on-surface': '#362E33',
+        'dark-inverse-primary': '#923E84',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Lexend"', 'sans-serif'],
+        'headline': ['"Lexend"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-lg': ['24px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Lexend:wght@500;600;700&amp;family=Red+Hat+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Shared App Shell Header -->
+  <header class="bg-light-surface border-b border-light-outline-variant px-page-margin py-gutter-sm sticky top-0 z-30">
+    <div class="max-w-[1280px] mx-auto flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCK0FJ16Kb7g5_ShGRCWCmXW8GENzesjHuD_Ici9Upul-dARJk_383ccNmmvSXRGMMe38A-rvKOxuEQXLFtS29yhfmN03oeWejKqd7-jMipbJSu7aRIVWKbDeLO9hcuKsY6B1OMrfrHo8_DDDZIJInMXdlTKqxTJoheojrWG7QT8WTMo6i1bFZir3gpe5qV4UF1sI1ndJbtWDMqx8E3LlusguqZIF-m-A2mL4JPvUFWcLd5wwSy50Tkpvc6" alt="Escudo Club VAO Ontinyent" class="w-10 h-10 object-contain">
+        <div>
+          <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface leading-tight">VAO Ontinyent Voley</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Alevín Femenino · Control de banquillo</p>
+        </div>
+      </div>
+
+      <nav aria-label="Navegación principal" class="flex items-center gap-gutter-xs bg-light-surface-container p-gutter-xs rounded-md border border-light-outline-variant">
+        <a href="../partido-en-vivo/PartidoEnVivo.html" class="inline-flex items-center gap-gutter-xs min-h-10 px-gutter-md rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">sports_volleyball</span>
+          <span data-design-text-token="label-lg">Partido en vivo</span>
+        </a>
+        <a href="../alta-partido/AltaPartido.html" class="inline-flex items-center gap-gutter-xs min-h-10 px-gutter-md rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">event_note</span>
+          <span data-design-text-token="label-lg">Alta de partido</span>
+        </a>
+        <a href="../gestion-equipos/GestionEquipos.html" class="inline-flex items-center gap-gutter-xs min-h-10 px-gutter-md rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">groups</span>
+          <span data-design-text-token="label-lg">Equipos</span>
+        </a>
+        <a href="../estadisticas/Estadisticas.html" class="inline-flex items-center gap-gutter-xs min-h-10 px-gutter-md rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">analytics</span>
+          <span data-design-text-token="label-lg">Estadísticas</span>
+        </a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-sm">
+        <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-md">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">verified_user</span>
+          <span data-design-text-token="label-md">Elena Mollà · Cuenta</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-[1280px] w-full mx-auto px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+
+    <!-- Page Title & Save Feedback -->
+    <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+      <div>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Administración de usuario registrado</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Configura la persona responsable, el club en seguimiento, su ubicación en el mapa y los equipos al cargo.</p>
+      </div>
+      <div class="flex items-center gap-gutter-sm">
+        <span id="save-toast" hidden class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span>
+          <span data-design-text-token="label-md">Cambios guardados</span>
+        </span>
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="saveAdminSettings()" class="inline-flex items-center justify-center gap-gutter-xs min-h-11 px-gutter-lg rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-on-primary-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">save</span>
+          <span data-design-text-token="label-lg">Guardar cambios</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main 12-Col Grid -->
+    <div class="grid grid-cols-12 gap-gutter-lg items-start">
+
+      <!-- Left 7 cols: Persona al cargo + Icono + Datos del club + Mapa -->
+      <div class="col-span-12 lg:col-span-7 flex flex-col gap-gutter-lg">
+
+        <!-- Card 1: Persona al cargo & Icono -->
+        <section aria-label="Persona responsable e icono" class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-light-primary text-[22px]" aria-hidden="true">badge</span>
+              <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Persona al cargo e icono</h2>
+            </div>
+            <span data-design-text-token="label-md" class="font-label text-label-md px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container text-light-on-primary-container">Usuario activo</span>
+          </header>
+
+          <div class="grid grid-cols-12 gap-gutter-md items-center">
+            <!-- Icon Preview + Selector -->
+            <div class="col-span-12 sm:col-span-4 flex flex-col items-center gap-gutter-sm bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-md">
+              <div id="selected-icon-preview" class="w-20 h-20 rounded-full bg-light-surface border border-light-outline-variant flex items-center justify-center overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCK0FJ16Kb7g5_ShGRCWCmXW8GENzesjHuD_Ici9Upul-dARJk_383ccNmmvSXRGMMe38A-rvKOxuEQXLFtS29yhfmN03oeWejKqd7-jMipbJSu7aRIVWKbDeLO9hcuKsY6B1OMrfrHo8_DDDZIJInMXdlTKqxTJoheojrWG7QT8WTMo6i1bFZir3gpe5qV4UF1sI1ndJbtWDMqx8E3LlusguqZIF-m-A2mL4JPvUFWcLd5wwSy50Tkpvc6" alt="Icono del club y responsable" class="w-16 h-16 object-contain">
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Icono de perfil</span>
+              <div class="flex items-center gap-gutter-xs" role="radiogroup" aria-label="Seleccionar icono">
+                <button type="button" onclick="selectIcon(&#39;crest&#39;, this)" aria-label="Escudo VAO" class="icon-choice w-9 h-9 rounded-full border-2 border-light-primary bg-light-surface flex items-center justify-center overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCK0FJ16Kb7g5_ShGRCWCmXW8GENzesjHuD_Ici9Upul-dARJk_383ccNmmvSXRGMMe38A-rvKOxuEQXLFtS29yhfmN03oeWejKqd7-jMipbJSu7aRIVWKbDeLO9hcuKsY6B1OMrfrHo8_DDDZIJInMXdlTKqxTJoheojrWG7QT8WTMo6i1bFZir3gpe5qV4UF1sI1ndJbtWDMqx8E3LlusguqZIF-m-A2mL4JPvUFWcLd5wwSy50Tkpvc6" alt="Escudo VAO" class="w-7 h-7 object-contain">
+                </button>
+                <button type="button" onclick="selectIcon(&#39;mascot&#39;, this)" aria-label="Mascota VoleyCat" class="icon-choice w-9 h-9 rounded-full border border-light-outline-variant bg-light-surface flex items-center justify-center overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrBMwTFJ60-DgtnmVNaB81m2YP9HBl2X9pzY4WLNI987OQ7Cl9nGBKlBZy9U1aepWuqG_RObE8AI8gwERbEwx2_FbK4WIpURa0ewTOFr5-oDlNCj7ZzJ9-EFtxepoBWESrjqpnNOFeM3IsqTB1Z2Oa4u3drfgORNYXFXJInsS5gBB2qZl_7hjsrApRk2LvrZHI6I-FDmptJ7vwKt6-NEqwtADtCk0DTe1iUmrwQ6xH_p954hog-_nfu1-R4ti887l6UH" alt="VoleyCat" class="w-9 h-9 object-cover">
+                </button>
+                <button type="button" onclick="selectIcon(&#39;whistle&#39;, this)" aria-label="Icono entrenadora" class="icon-choice w-9 h-9 rounded-full border border-light-outline-variant bg-light-primary-container text-light-on-primary-container flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">sports</span>
+                </button>
+                <button type="button" onclick="selectIcon(&#39;ball&#39;, this)" aria-label="Icono balón" class="icon-choice w-9 h-9 rounded-full border border-light-outline-variant bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">sports_volleyball</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Responsible Person Inputs -->
+            <div class="col-span-12 sm:col-span-8 grid grid-cols-12 gap-gutter-sm">
+              <div class="col-span-12 flex flex-col gap-gutter-xs">
+                <label for="person-name" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Nombre de la persona al cargo</label>
+                <input id="person-name" type="text" value="Elena Mollà Sanchis" class="min-h-11 rounded-md border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+              </div>
+              <div class="col-span-12 sm:col-span-6 flex flex-col gap-gutter-xs">
+                <label for="person-role" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Cargo en el club</label>
+                <input id="person-role" type="text" value="Coordinadora y Entrenadora" class="min-h-11 rounded-md border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+              </div>
+              <div class="col-span-12 sm:col-span-6 flex flex-col gap-gutter-xs">
+                <label for="person-email" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Correo registrado</label>
+                <input id="person-email" type="email" value="elena.molla@vaoontinyent.es" class="min-h-11 rounded-md border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Card 2: Datos del Club + Posición en el Mapa -->
+        <section aria-label="Datos del club en seguimiento" class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-light-primary text-[22px]" aria-hidden="true">location_on</span>
+              <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Datos del club en seguimiento</h2>
+            </div>
+            <span data-design-text-token="mono-sm" id="coords-badge" class="font-mono text-mono-sm tabular-nums px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant border border-light-outline-variant">38.8224° N, 0.6063° W</span>
+          </header>
+
+          <div class="grid grid-cols-12 gap-gutter-sm">
+            <div class="col-span-12 sm:col-span-7 flex flex-col gap-gutter-xs">
+              <label for="club-name" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Nombre del club</label>
+              <input id="club-name" type="text" value="Club Voleibol VAO Ontinyent" class="min-h-11 rounded-md border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+            </div>
+            <div class="col-span-12 sm:col-span-5 flex flex-col gap-gutter-xs">
+              <label for="club-city" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Localidad</label>
+              <input id="club-city" type="text" value="Ontinyent, Valencia" class="min-h-11 rounded-md border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+            </div>
+            <div class="col-span-12 flex flex-col gap-gutter-xs">
+              <label for="club-venue" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Sede / Pabellón</label>
+              <input id="club-venue" type="text" value="Pavelló Poliesportiu Municipal · Av. del Tèxtil, 14" class="min-h-11 rounded-md border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+            </div>
+          </div>
+
+          <!-- Interactive Club Map Position -->
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Posición en el mapa del club</span>
+              <button type="button" onclick="resetMapPin()" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary hover:underline">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">my_location</span>
+                <span data-design-text-token="label-md">Centrar en Ontinyent</span>
+              </button>
+            </div>
+
+            <div id="club-map" onclick="moveMapPin(event)" role="application" aria-label="Mapa interactivo de ubicación del club. Haz clic para mover el marcador." class="relative w-full h-56 rounded-md border border-light-outline-variant bg-light-surface-container-low overflow-hidden cursor-crosshair select-none">
+              <!-- Crisp Vector Map Grid of Ontinyent -->
+              <svg viewBox="0 0 640 224" class="w-full h-full block" aria-hidden="true">
+                <rect width="640" height="224" fill="#F9EAF1"></rect>
+                <!-- Park & River Clariano Zones -->
+                <path d="M0 165 Q180 140 340 175 T640 155 L640 224 L0 224 Z" fill="#C8FFC1" opacity="0.45"></path>
+                <path d="M0 185 Q180 160 340 195 T640 175" fill="none" stroke="#83727D" stroke-width="6" opacity="0.22"></path>
+                <!-- Secondary Streets -->
+                <g stroke="#D5C1CD" stroke-width="2">
+                  <line x1="80" y1="0" x2="80" y2="224"></line>
+                  <line x1="190" y1="0" x2="190" y2="224"></line>
+                  <line x1="310" y1="0" x2="310" y2="224"></line>
+                  <line x1="440" y1="0" x2="440" y2="224"></line>
+                  <line x1="550" y1="0" x2="550" y2="224"></line>
+                  <line x1="0" y1="52" x2="640" y2="52"></line>
+                  <line x1="0" y1="112" x2="640" y2="112"></line>
+                </g>
+                <!-- Main Avenues -->
+                <g stroke="#FFFFFF" stroke-width="5">
+                  <line x1="0" y1="84" x2="640" y2="84"></line>
+                  <line x1="255" y1="0" x2="255" y2="224"></line>
+                  <line x1="495" y1="0" x2="495" y2="224"></line>
+                </g>
+                <!-- Sports Complex Footprint -->
+                <rect x="275" y="42" width="110" height="62" rx="8" fill="#FFD7F1" stroke="#5A0852" stroke-width="1.5"></rect>
+                <text x="330" y="70" text-anchor="middle" fill="#390034" font-size="10" font-family="Instrument Sans, sans-serif" font-weight="600">POLIESPORTIU</text>
+                <text x="330" y="84" text-anchor="middle" fill="#5A0852" font-size="9" font-family="Red Hat Mono, monospace">PISTA CENTRAL</text>
+                <!-- District Labels -->
+                <text x="96" y="42" fill="#51434C" font-size="10" font-family="Instrument Sans, sans-serif" font-weight="600">Sant Rafael</text>
+                <text x="508" y="42" fill="#51434C" font-size="10" font-family="Instrument Sans, sans-serif" font-weight="600">El Llombo</text>
+                <text x="104" y="148" fill="#00390B" font-size="10" font-family="Instrument Sans, sans-serif" font-weight="600">Riu Clariano</text>
+              </svg>
+
+              <!-- Draggable / Clickable Club Marker -->
+              <div id="map-pin" style="left: 51.5%; top: 34%;" class="absolute -translate-x-1/2 -translate-y-full pointer-events-none flex flex-col items-center transition-transform duration-state-change">
+                <div class="px-gutter-sm py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-sm shadow-md whitespace-nowrap">
+                  VAO Ontinyent
+                </div>
+                <span class="material-symbols-outlined text-light-tertiary text-[32px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">location_on</span>
+              </div>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Haz clic en cualquier punto del mapa para ajustar la ubicación exacta del pabellón.</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right 5 cols: Equipos al cargo -->
+      <section aria-label="Equipos al cargo" class="col-span-12 lg:col-span-5 bg-light-surface border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+        <header class="flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-light-primary text-[22px]" aria-hidden="true">groups</span>
+            <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Equipos al cargo</h2>
+          </div>
+          <span id="teams-count-badge" data-design-text-token="label-md" class="font-label text-label-md px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container">2 activos</span>
+        </header>
+
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Equipos del club asignados a tu cuenta para el seguimiento de partidos y estadísticas.</p>
+
+        <!-- Teams List -->
+        <ul id="managed-teams-list" class="flex flex-col gap-gutter-sm">
+          <li class="flex items-center justify-between gap-gutter-sm p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <div class="w-10 h-10 rounded-md bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">sports_volleyball</span>
+              </div>
+              <div class="min-w-0">
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">VAO Alevín Femenino A</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">12 jugadoras · Preferente Autonómica</p>
+              </div>
+            </div>
+            <button type="button" onclick="toggleTeamStatus(this)" class="px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm shrink-0">
+              Activo
+            </button>
+          </li>
+
+          <li class="flex items-center justify-between gap-gutter-sm p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <div class="w-10 h-10 rounded-md bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">sports_volleyball</span>
+              </div>
+              <div class="min-w-0">
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">VAO Infantil Femenino B</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">14 jugadoras · 2ª Zonal Valencia</p>
+              </div>
+            </div>
+            <button type="button" onclick="toggleTeamStatus(this)" class="px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm shrink-0">
+              Activo
+            </button>
+          </li>
+
+          <li class="flex items-center justify-between gap-gutter-sm p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <div class="w-10 h-10 rounded-md bg-light-surface-container-high text-light-on-surface-variant flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">sports_volleyball</span>
+              </div>
+              <div class="min-w-0">
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">VAO Benjamín Mixto</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">10 jugadores · Escuela Municipal</p>
+              </div>
+            </div>
+            <button type="button" onclick="toggleTeamStatus(this)" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-high text-light-on-surface-variant font-label text-label-sm shrink-0">
+              Pausado
+            </button>
+          </li>
+        </ul>
+
+        <!-- Inline Add Team Form -->
+        <form onsubmit="event.preventDefault(); addManagedTeam();" class="flex flex-col gap-gutter-sm bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-md">
+          <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Añadir equipo al cargo</p>
+          <div class="grid grid-cols-12 gap-gutter-sm">
+            <div class="col-span-12 sm:col-span-7 flex flex-col gap-gutter-xs">
+              <label for="new-team-name" class="sr-only">Nombre del equipo</label>
+              <input id="new-team-name" type="text" placeholder="Ej. VAO Cadete Femenino" class="min-h-11 rounded-md border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+            </div>
+            <div class="col-span-12 sm:col-span-5 flex flex-col gap-gutter-xs">
+              <label for="new-team-cat" class="sr-only">Categoría</label>
+              <input id="new-team-cat" type="text" placeholder="Categoría" class="min-h-11 rounded-md border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+            </div>
+          </div>
+          <button type="submit" class="w-full inline-flex items-center justify-center gap-gutter-xs min-h-11 px-gutter-md rounded-md bg-light-primary-container text-light-on-primary-container font-label text-label-lg hover:bg-light-surface-variant transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Asignar equipo</span>
+          </button>
+        </form>
+
+        <!-- Quick Link to Squad Management -->
+        <div class="pt-gutter-xs border-t border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">¿Gestionar jugadoras o rivales?</span>
+          <a href="../gestion-equipos/GestionEquipos.html" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary hover:underline">
+            <span data-design-text-token="label-md">Ir a Equipos</span>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script data-stitch-original-script="f177ff16d4699d1c===../../uploads/logo-vao-768x825-f3cc13.png|||5245cd622b73d3b0===../../images/voleycat_hero_17_light.jpg">
+    function selectIcon(kind, btn) {
+      const preview = document.getElementById('selected-icon-preview');
+      const buttons = document.querySelectorAll('.icon-choice');
+      buttons.forEach((el) => {
+        el.classList.remove('border-2', 'border-light-primary');
+        el.classList.add('border', 'border-light-outline-variant');
+      });
+      btn.classList.remove('border', 'border-light-outline-variant');
+      btn.classList.add('border-2', 'border-light-primary');
+
+      if (kind === 'crest') {
+        preview.innerHTML = '<img src="https://lh3.googleusercontent.com/aida/ALJJyrCK0FJ16Kb7g5_ShGRCWCmXW8GENzesjHuD_Ici9Upul-dARJk_383ccNmmvSXRGMMe38A-rvKOxuEQXLFtS29yhfmN03oeWejKqd7-jMipbJSu7aRIVWKbDeLO9hcuKsY6B1OMrfrHo8_DDDZIJInMXdlTKqxTJoheojrWG7QT8WTMo6i1bFZir3gpe5qV4UF1sI1ndJbtWDMqx8E3LlusguqZIF-m-A2mL4JPvUFWcLd5wwSy50Tkpvc6" alt="Icono del club y responsable" class="w-16 h-16 object-contain" />';
+      } else if (kind === 'mascot') {
+        preview.innerHTML = '<img src="https://lh3.googleusercontent.com/aida/ALJJyrBMwTFJ60-DgtnmVNaB81m2YP9HBl2X9pzY4WLNI987OQ7Cl9nGBKlBZy9U1aepWuqG_RObE8AI8gwERbEwx2_FbK4WIpURa0ewTOFr5-oDlNCj7ZzJ9-EFtxepoBWESrjqpnNOFeM3IsqTB1Z2Oa4u3drfgORNYXFXJInsS5gBB2qZl_7hjsrApRk2LvrZHI6I-FDmptJ7vwKt6-NEqwtADtCk0DTe1iUmrwQ6xH_p954hog-_nfu1-R4ti887l6UH" alt="Icono VoleyCat" class="w-20 h-20 object-cover" />';
+      } else if (kind === 'whistle') {
+        preview.innerHTML = '<span class="material-symbols-outlined text-light-primary text-[40px]" aria-hidden="true">sports</span>';
+      } else {
+        preview.innerHTML = '<span class="material-symbols-outlined text-light-secondary text-[40px]" aria-hidden="true">sports_volleyball</span>';
+      }
+    }
+
+    function moveMapPin(event) {
+      const map = document.getElementById('club-map');
+      const pin = document.getElementById('map-pin');
+      const badge = document.getElementById('coords-badge');
+      const rect = map.getBoundingClientRect();
+      const xPct = Math.max(8, Math.min(92, ((event.clientX - rect.left) / rect.width) * 100));
+      const yPct = Math.max(22, Math.min(92, ((event.clientY - rect.top) / rect.height) * 100));
+      pin.style.left = xPct.toFixed(1) + '%';
+      pin.style.top = yPct.toFixed(1) + '%';
+
+      const lat = (38.8320 - (yPct / 100) * 0.025).toFixed(4);
+      const lon = (0.6250 - (xPct / 100) * 0.036).toFixed(4);
+      badge.textContent = lat + '° N, ' + lon + '° W';
+    }
+
+    function resetMapPin() {
+      const pin = document.getElementById('map-pin');
+      const badge = document.getElementById('coords-badge');
+      pin.style.left = '51.5%';
+      pin.style.top = '34%';
+      badge.textContent = '38.8224° N, 0.6063° W';
+    }
+
+    function updateActiveTeamsCount() {
+      const buttons = document.querySelectorAll('#managed-teams-list button');
+      let active = 0;
+      buttons.forEach((b) => {
+        if (b.textContent.trim() === 'Activo') active += 1;
+      });
+      document.getElementById('teams-count-badge').textContent = active + (active === 1 ? ' activo' : ' activos');
+    }
+
+    function toggleTeamStatus(btn) {
+      const isActive = btn.textContent.trim() === 'Activo';
+      if (isActive) {
+        btn.textContent = 'Pausado';
+        btn.className = 'px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-high text-light-on-surface-variant font-label text-label-sm shrink-0';
+      } else {
+        btn.textContent = 'Activo';
+        btn.className = 'px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm shrink-0';
+      }
+      updateActiveTeamsCount();
+    }
+
+    function addManagedTeam() {
+      const nameInput = document.getElementById('new-team-name');
+      const catInput = document.getElementById('new-team-cat');
+      const name = nameInput.value.trim();
+      const cat = catInput.value.trim() || 'Categoría base';
+      if (!name) return;
+
+      const list = document.getElementById('managed-teams-list');
+      const li = document.createElement('li');
+      li.className = 'flex items-center justify-between gap-gutter-sm p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant';
+      li.innerHTML = `
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <div class="w-10 h-10 rounded-md bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">sports_volleyball</span>
+          </div>
+          <div class="min-w-0">
+            <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface"></p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant"></p>
+          </div>
+        </div>
+        <button type="button" onclick="toggleTeamStatus(this)" class="px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm shrink-0">Activo</button>
+      `;
+      li.querySelector('p:first-child').textContent = name;
+      li.querySelector('p:last-child').textContent = 'Nuevo equipo · ' + cat;
+      list.appendChild(li);
+      nameInput.value = '';
+      catInput.value = '';
+      updateActiveTeamsCount();
+    }
+
+    function saveAdminSettings() {
+      const toast = document.getElementById('save-toast');
+      toast.hidden = false;
+      setTimeout(() => {
+        toast.hidden = true;
+      }, 2600);
+    }
+  </script>
+
+
+</body></html>

@@ -17,6 +17,8 @@ interface ScoreboardProps {
   onSwitchCourt: () => void;
   onEndMatch: () => void;
   onExit?: () => void;
+  /** Pista rápida pública: el nombre del rival se escribe aquí mismo. */
+  onRivalNameChange?: (name: string) => void;
 }
 
 export function Scoreboard({
@@ -31,6 +33,7 @@ export function Scoreboard({
   onSwitchCourt,
   onEndMatch,
   onExit,
+  onRivalNameChange,
 }: ScoreboardProps) {
   const setMs =
     state.status === "live" && state.setStartedAt
@@ -83,8 +86,7 @@ export function Scoreboard({
           <span className="mt-1 truncate font-display text-[15px] font-semibold text-ink">
             {ourName}
           </span>
-        </div>
-        <div className="flex shrink-0 items-center gap-1">
+        </div>        <div className="flex shrink-0 items-center gap-1">
           <ScoreButton label={`Restar punto a ${ourName}`} onClick={() => onAdjust("us", -1)} />
           <span className="tnum min-w-14 text-center font-mono text-[44px] font-bold leading-none text-plum">
             {state.score.us}
@@ -162,9 +164,20 @@ export function Scoreboard({
             <span className="badge badge-neutral">{venue === "home" ? "VISITANTE" : "LOCAL"}</span>
             {state.serving === "them" && <span className="badge badge-brick">Al saque</span>}
           </div>
-          <span className="mt-1 truncate font-display text-[15px] font-semibold text-ink">
-            {theirName}
-          </span>
+          {onRivalNameChange ? (
+            <input
+              value={theirName}
+              onChange={(e) => onRivalNameChange(e.target.value)}
+              placeholder="Escribe el rival"
+              maxLength={60}
+              aria-label="Nombre del equipo rival"
+              className="mt-1 w-full min-w-0 rounded border border-line bg-surface px-2 py-1 text-right font-display text-[15px] font-semibold text-ink outline-none transition-colors placeholder:font-normal placeholder:text-muted focus:border-plum md:max-w-52"
+            />
+          ) : (
+            <span className="mt-1 truncate font-display text-[15px] font-semibold text-ink">
+              {theirName}
+            </span>
+          )}
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <ScoreButton

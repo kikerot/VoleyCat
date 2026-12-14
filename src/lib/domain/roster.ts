@@ -1,6 +1,7 @@
 /** Tipos de plantilla compartidos por la UI del partido. */
 
 export type PlayerPosition =
+  | "polivalente"
   | "colocadora"
   | "opuesta"
   | "central"
@@ -15,3 +16,12 @@ export interface RosterPlayer {
   position: PlayerPosition;
   isLibero?: boolean;
 }
+
+export const PLAYER_POSITION_OPTIONS: { id: PlayerPosition; label: string }[] = [
+  { id: "polivalente", label: "Polivalente" },
+  { id: "colocadora", label: "Colocadora" },
+  { id: "opuesta", label: "Opuesta" },
+  { id: "central", label: "Central" },
+  { id: "receptora", label: "Receptora" },
+  { id: "libero", label: "Líbero" },
+];

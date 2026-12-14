@@ -16,6 +16,7 @@ export async function POST(request: Request) {
       userId: user.id,
       username: user.username,
       email: user.email,
+      role: user.role,
     });
     await setSessionCookie(token, body.remember !== false);
 

@@ -63,13 +63,19 @@ export default function LandingPage() {
           <div className="flex items-center gap-2">
             <span className="hidden items-center gap-1.5 rounded-full border border-night-line bg-night-2 px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-dust sm:flex">
               <span className="h-1.5 w-1.5 rounded-full bg-mint" />
-              Administración abierta
+              Sin cuenta · sin registro
             </span>
             <Link
               href="/login"
+              className="hidden min-h-10 items-center rounded-full border border-night-line bg-night-2 px-4 text-[13px] font-semibold text-cream transition-colors hover:bg-night-4 sm:inline-flex"
+            >
+              Entrar
+            </Link>
+            <Link
+              href="/pista"
               className="btn min-h-10 rounded-full bg-mint px-4 text-[13px] text-[#0B2A10] hover:bg-[#8BE98C]"
             >
-              Entrar a pista
+              Acceso a pista
               <ArrowIcon />
             </Link>
           </div>
@@ -179,10 +185,10 @@ export default function LandingPage() {
                 </h2>
               </div>
               <Link
-                href="/partidos"
+                href="/pista"
                 className="inline-flex min-h-10 items-center gap-2 rounded-full border border-night-line bg-night-2 px-4 text-[13px] font-semibold text-cream transition-colors hover:bg-night-4"
               >
-                Probar pista interactiva
+                Probar pista rápida
                 <ExternalIcon />
               </Link>
             </header>
@@ -196,7 +202,7 @@ export default function LandingPage() {
                 title="Pista táctil con arrastrar, rotar y balón fuera"
                 body="Sitúa a las seis jugadoras con drag & drop, pulsa dentro o en las bandas exteriores para anotar puntos y clasificar saques buenos, malos o directos, rota con un botón y aplica cambios cerrados por pareja en cada set."
                 footer="Cronómetro por set y jugadora"
-                action={{ href: "/partidos", label: "Abrir pista en vivo", tone: "mint" }}
+                action={{ href: "/pista", label: "Abrir pista rápida", tone: "mint" }}
               />
               <ModuleCard
                 id="partidos"
@@ -258,16 +264,16 @@ export default function LandingPage() {
 
           <div className="flex flex-wrap items-center gap-2">
             <Link
-              href="/partidos/nuevo"
+              href="/login"
               className="inline-flex min-h-11 items-center rounded-full border border-night-line bg-night-2 px-5 text-[13px] font-semibold text-cream transition-colors hover:bg-night-4"
             >
-              Crear partido
+              Entrar en mi cuenta
             </Link>
             <Link
-              href="/login"
+              href="/pista"
               className="inline-flex min-h-11 items-center gap-2 rounded-full bg-mint px-5 text-[13px] font-semibold text-[#0B2A10] transition-colors hover:bg-[#8BE98C]"
             >
-              Empezar en pista
+              Pista rápida
               <BallIcon />
             </Link>
           </div>

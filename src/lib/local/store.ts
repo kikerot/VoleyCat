@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { ZONES } from "@/lib/domain/types";
 import type { MatchEvent, MatchStatus, Venue } from "@/lib/domain/types";
 import type { PlayerPosition } from "@/lib/domain/roster";
 
@@ -15,6 +16,10 @@ export interface Team {
   name: string;
   category: string;
   season: string;
+  /** Entrenadora (solo texto). */
+  coach?: string;
+  /** Asistente (solo texto). */
+  assistant?: string;
   createdAt: string;
 }
 
@@ -34,6 +39,28 @@ export interface Opponent {
   name: string;
   createdAt: string;
 }
+
+/** Club administrado por la cuenta (uno por usuario). */
+export interface Club {
+  id: string;
+  name: string;
+  /** Logo en data URL. */
+  logo?: string;
+  locality?: string;
+  venue?: string;
+  createdAt: string;
+}
+
+export const TEAM_CATEGORIES = [
+  "Benjamín",
+  "Alevín",
+  "Infantil",
+  "Cadete",
+  "Juvenil",
+  "Sénior",
+] as const;
+
+export type TeamCategory = (typeof TEAM_CATEGORIES)[number];
 
 export interface MatchRecord {
   id: string;
@@ -55,6 +82,8 @@ export interface MatchRecord {
 
 export interface Db {
   version: 1;
+  club?: Club | null;
+  activeTeamId?: string | null;
   teams: Team[];
   players: Player[];
   opponents: Opponent[];
@@ -134,7 +163,7 @@ export function useDb(): Db {
 /*  Operaciones                                                               */
 /* -------------------------------------------------------------------------- */
 
-export function createTeam(name: string, category = "Alevín femenino", season = "2026-27"): Team {
+export function createTeam(name: string, category = "Alevín", season = "2026-27"): Team {
   const team: Team = {
     id: crypto.randomUUID(),
     name: name.trim(),
@@ -142,7 +171,11 @@ export function createTeam(name: string, category = "Alevín femenino", season =
     season,
     createdAt: new Date().toISOString(),
   };
-  mutate((db) => ({ ...db, teams: [...db.teams, team] }));
+  mutate((db) => ({
+    ...db,
+    teams: [...db.teams, team],
+    activeTeamId: db.activeTeamId ?? team.id,
+  }));
   return team;
 }
 
@@ -153,12 +186,63 @@ export function renameTeam(id: string, name: string) {
   }));
 }
 
-export function deleteTeam(id: string) {
+/** Cuerpo técnico: solo nombres en texto. */
+export function updateTeamStaff(id: string, staff: { coach?: string; assistant?: string }) {
   mutate((db) => ({
     ...db,
-    teams: db.teams.filter((t) => t.id !== id),
-    players: db.players.filter((p) => p.teamId !== id),
+    teams: db.teams.map((t) =>
+      t.id === id
+        ? { ...t, coach: staff.coach ?? t.coach ?? "", assistant: staff.assistant ?? t.assistant ?? "" }
+        : t,
+    ),
   }));
+}
+
+export function deleteTeam(id: string) {
+  mutate((db) => {
+    const teams = db.teams.filter((t) => t.id !== id);
+    return {
+      ...db,
+      teams,
+      players: db.players.filter((p) => p.teamId !== id),
+      activeTeamId: db.activeTeamId === id ? (teams[0]?.id ?? null) : db.activeTeamId,
+    };
+  });
+}
+
+/** Guarda (o crea) el club de la cuenta. */
+export function saveClub(input: {
+  name: string;
+  logo?: string;
+  locality?: string;
+  venue?: string;
+}) {
+  mutate((db) => {
+    const club: Club = db.club
+      ? {
+          ...db.club,
+          ...input,
+          name: input.name.trim() || db.club.name,
+        }
+      : {
+          id: crypto.randomUUID(),
+          createdAt: new Date().toISOString(),
+          ...input,
+          name: input.name.trim() || "Mi club",
+        };
+    return { ...db, club };
+  });
+}
+
+/** Cambia el equipo que usa el resto del panel. */
+export function setActiveTeam(id: string) {
+  mutate((db) =>
+    db.teams.some((t) => t.id === id) ? { ...db, activeTeamId: id } : db,
+  );
+}
+
+export function getActiveTeam(db: Db): Team | undefined {
+  return db.teams.find((t) => t.id === db.activeTeamId) ?? db.teams[0];
 }
 
 export function addPlayer(
@@ -261,6 +345,204 @@ export function deleteMatch(id: string) {
   mutate((db) => ({ ...db, matches: db.matches.filter((m) => m.id !== id) }));
 }
 
+/* -------------------------------------------------------------------------- */
+/*  Importación desde la pista rápida pública                                 */
+/* -------------------------------------------------------------------------- */
+
+export interface GuestImportPlayer {
+  id: string;
+  name: string;
+  number: number;
+  position: PlayerPosition;
+  isLibero: boolean;
+}
+
+export interface GuestImportInput {
+  teamId: string;
+  opponentName: string;
+  rulesId: string;
+  scheduledAt?: string;
+  players: GuestImportPlayer[];
+  events: MatchEvent[];
+}
+
+export interface GuestImportResult {
+  match: MatchRecord;
+  opponent: Opponent;
+  addedPlayers: number;
+  adjustedNumbers: { name: string; original: number; assigned: number }[];
+}
+
+function mapPlayerId(id: string | null | undefined, map: Map<string, string>) {
+  return id ? (map.get(id) ?? id) : id;
+}
+
+function remapEvent(event: MatchEvent, map: Map<string, string>): MatchEvent {
+  switch (event.type) {
+    case "match.start":
+    case "set.start": {
+      const lineupUs = { ...event.lineupUs };
+      for (const zone of ZONES) {
+        lineupUs[zone] = mapPlayerId(lineupUs[zone], map) ?? null;
+      }
+      return { ...event, lineupUs };
+    }
+    case "rally":
+      return {
+        ...event,
+        rally: {
+          ...event.rally,
+          scorerId: mapPlayerId(event.rally.scorerId, map) ?? null,
+          toucherId: mapPlayerId(event.rally.toucherId, map) ?? null,
+          serve: event.rally.serve
+            ? {
+                ...event.rally.serve,
+                playerId: mapPlayerId(event.rally.serve.playerId, map) ?? null,
+              }
+            : undefined,
+        },
+      };
+    case "rally.attribute":
+      return { ...event, playerId: mapPlayerId(event.playerId, map) ?? null };
+    case "lineup.set":
+      return { ...event, playerId: mapPlayerId(event.playerId, map) ?? null };
+    case "substitution":
+      return {
+        ...event,
+        outId: mapPlayerId(event.outId, map) ?? event.outId,
+        inId: mapPlayerId(event.inId, map) ?? event.inId,
+      };
+    default:
+      return event;
+  }
+}
+
+/**
+ * Convierte un partido exportado por la pista rápida en un partido del equipo
+ * activo. Las jugadoras se reutilizan por nombre; las que no existen se dan de
+ * alta (con dorsal libre si el suyo está ocupado).
+ */
+export function importGuestMatch(input: GuestImportInput): GuestImportResult {
+  if (input.players.length < 6) {
+    throw new Error("El archivo no contiene una plantilla válida (mínimo 6 jugadoras).");
+  }
+  if (input.events.length === 0) {
+    throw new Error("El archivo no contiene eventos de partido.");
+  }
+
+  const db = readDb();
+  const team = db.teams.find((t) => t.id === input.teamId);
+  if (!team) throw new Error("No hay equipo activo para importar el partido.");
+
+  const now = new Date().toISOString();
+  const pool = db.players.filter((p) => p.teamId === input.teamId);
+  const usedNumbers = new Set(pool.map((p) => p.number));
+  const created: Player[] = [];
+  const reactivated: Player[] = [];
+  const adjustedNumbers: GuestImportResult["adjustedNumbers"] = [];
+  const idMap = new Map<string, string>();
+
+  for (const guest of input.players) {
+    const nameKey = guest.name.trim().toLocaleLowerCase("es");
+    const existing = pool.find((p) => p.name.trim().toLocaleLowerCase("es") === nameKey);
+    if (existing) {
+      if (!existing.active) {
+        existing.active = true;
+        reactivated.push({ ...existing });
+      }
+      idMap.set(guest.id, existing.id);
+      continue;
+    }
+
+    let number = guest.number;
+    if (number < 1 || number > 99 || usedNumbers.has(number)) {
+      number = 1;
+      while (number <= 99 && usedNumbers.has(number)) number += 1;
+      adjustedNumbers.push({ name: guest.name, original: guest.number, assigned: number });
+    }
+    usedNumbers.add(number);
+
+    const player: Player = {
+      id: crypto.randomUUID(),
+      teamId: input.teamId,
+      name: guest.name.trim(),
+      number,
+      position: guest.position,
+      isLibero: guest.isLibero,
+      active: true,
+      createdAt: now,
+    };
+    created.push(player);
+    pool.push(player);
+    idMap.set(guest.id, player.id);
+  }
+
+  const rivalKey = input.opponentName.trim().toLocaleLowerCase("es");
+  let opponent = db.opponents.find((o) => o.name.trim().toLocaleLowerCase("es") === rivalKey);
+  const newOpponent: Opponent | null = opponent
+    ? null
+    : {
+        id: crypto.randomUUID(),
+        name: input.opponentName.trim() || "Rival",
+        createdAt: now,
+      };
+  if (newOpponent) opponent = newOpponent;
+
+  const events = input.events
+    .slice()
+    .sort((a, b) => a.seq - b.seq)
+    .map((event) => remapEvent(event, idMap));
+
+  const firstStart = events.find(
+    (e): e is Extract<MatchEvent, { type: "match.start" | "set.start" }> =>
+      e.type === "match.start" || e.type === "set.start",
+  );
+  const lineup: MatchRecord["lineup"] = firstStart
+    ? { ...firstStart.lineupUs }
+    : { 1: null, 2: null, 3: null, 4: null, 5: null, 6: null };
+
+  const startedAt = events[0] ? new Date(events[0].at).toISOString() : now;
+  const finishedAt = events[events.length - 1]
+    ? new Date(events[events.length - 1].at).toISOString()
+    : now;
+
+  const match: MatchRecord = {
+    id: crypto.randomUUID(),
+    teamId: input.teamId,
+    opponentId: opponent!.id,
+    venue: "home",
+    scheduledAt: input.scheduledAt ?? startedAt,
+    status: "finished",
+    rulesId: input.rulesId,
+    rosterIds: input.players
+      .map((p) => idMap.get(p.id))
+      .filter((id): id is string => Boolean(id)),
+    lineup,
+    events,
+    startedAt,
+    finishedAt,
+    notes: "Importado desde Pista rápida",
+    updatedAt: now,
+    syncedAt: null,
+  };
+
+  const revived = new Map(reactivated.map((p) => [p.id, p]));
+
+  mutate((current) => ({
+    ...current,
+    players: [...current.players.map((p) => revived.get(p.id) ?? p), ...created],
+    opponents: newOpponent ? [...current.opponents, newOpponent] : current.opponents,
+    matches: [match, ...current.matches],
+  }));
+
+  return {
+    match,
+    opponent: opponent!,
+    addedPlayers: created.length,
+    adjustedNumbers,
+  };
+}
+
 export function getTeam(db: Db, id: string) {
   return db.teams.find((t) => t.id === id);
 }
@@ -284,20 +566,34 @@ export function teamPlayers(db: Db, teamId: string) {
 /* -------------------------------------------------------------------------- */
 
 /**
- * Crea el equipo base de una cuenta nueva. Cada usuario empieza con su propio
- * equipo (sin plantilla ni rivales) para que todo cuelgue de su sesión.
+ * Crea el club y el equipo base de una cuenta nueva. Cada usuario empieza con
+ * su propio club, un equipo y sin plantilla ni rivales.
  */
 export function seedIfEmpty(ownerName?: string) {
   const db = readDb();
   if (db.teams.length > 0) return;
 
+  const now = new Date().toISOString();
   const team: Team = {
     id: crypto.randomUUID(),
     name: ownerName?.trim() ? `Equipo de ${ownerName.trim()}` : "Mi equipo",
-    category: "Alevín femenino",
+    category: "Alevín",
     season: "2026-27",
-    createdAt: new Date().toISOString(),
+    createdAt: now,
+  };
+  const club: Club = {
+    id: crypto.randomUUID(),
+    name: "Mi club",
+    createdAt: now,
   };
 
-  writeDb({ version: 1, teams: [team], players: [], opponents: [], matches: [] });
+  writeDb({
+    version: 1,
+    club,
+    activeTeamId: team.id,
+    teams: [team],
+    players: [],
+    opponents: [],
+    matches: [],
+  });
 }

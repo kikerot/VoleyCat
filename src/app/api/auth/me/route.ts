@@ -10,6 +10,10 @@ export async function GET() {
 
   try {
     const user = await findPublicUser(session.userId);
+    if (!user) {
+      // Cuenta borrada: la cookie deja de valer.
+      return NextResponse.json({ user: null }, { headers: { "Cache-Control": "no-store" } });
+    }
     return NextResponse.json(
       { user },
       { headers: { "Cache-Control": "no-store" } },
@@ -22,6 +26,8 @@ export async function GET() {
           id: session.userId,
           username: session.username,
           email: session.email,
+          role: session.role,
+          status: "active",
         },
       },
       { headers: { "Cache-Control": "no-store" } },

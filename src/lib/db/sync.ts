@@ -5,6 +5,7 @@ import { getRules } from "@/lib/domain/rules";
 import { replay } from "@/lib/domain/engine";
 import type { Database } from "./client";
 import {
+  clubs,
   matchEvents,
   matchPlayers,
   matches,
@@ -21,6 +22,8 @@ export interface SyncTeam {
   name: string;
   category: string;
   season: string;
+  coach?: string;
+  assistant?: string;
   createdAt: string;
 }
 
@@ -41,6 +44,15 @@ export interface SyncOpponent {
   createdAt: string;
 }
 
+export interface SyncClub {
+  id: string;
+  name: string;
+  logo?: string;
+  locality?: string;
+  venue?: string;
+  createdAt?: string;
+}
+
 export interface SyncMatch {
   id: string;
   teamId: string;
@@ -59,6 +71,7 @@ export interface SyncMatch {
 
 export interface SyncPayload {
   deviceId: string;
+  club?: SyncClub | null;
   teams: SyncTeam[];
   players: SyncPlayer[];
   opponents: SyncOpponent[];
@@ -70,9 +83,36 @@ export interface SyncPayload {
  * Se puede llamar tantas veces como haga falta sin duplicar nada.
  */
 export async function syncAll(db: Database, payload: SyncPayload, userId: string) {
-  const result = { teams: 0, players: 0, opponents: 0, matches: 0, events: 0 };
+  const result = { club: 0, teams: 0, players: 0, opponents: 0, matches: 0, events: 0 };
   const ownedTeams = new Set(payload.teams.map((t) => t.id));
   const ownedOpponents = new Set(payload.opponents.map((o) => o.id));
+
+  if (payload.club) {
+    const club = payload.club;
+    await db
+      .insert(clubs)
+      .values({
+        id: club.id,
+        userId,
+        name: club.name,
+        logo: club.logo ?? null,
+        locality: club.locality ?? null,
+        venue: club.venue ?? null,
+        createdAt: club.createdAt ? new Date(club.createdAt) : new Date(),
+        updatedAt: new Date(),
+      })
+      .onConflictDoUpdate({
+        target: clubs.userId,
+        set: {
+          name: club.name,
+          logo: club.logo ?? null,
+          locality: club.locality ?? null,
+          venue: club.venue ?? null,
+          updatedAt: new Date(),
+        },
+      });
+    result.club = 1;
+  }
 
   for (const team of payload.teams) {
     await db
@@ -83,12 +123,21 @@ export async function syncAll(db: Database, payload: SyncPayload, userId: string
         name: team.name,
         category: team.category,
         season: team.season,
+        coach: team.coach ?? null,
+        assistant: team.assistant ?? null,
         createdAt: new Date(team.createdAt),
         updatedAt: new Date(team.createdAt),
       })
       .onConflictDoUpdate({
         target: teams.id,
-        set: { userId, name: team.name, category: team.category, season: team.season },
+        set: {
+          userId,
+          name: team.name,
+          category: team.category,
+          season: team.season,
+          coach: team.coach ?? null,
+          assistant: team.assistant ?? null,
+        },
       });
     result.teams += 1;
   }

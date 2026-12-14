@@ -77,25 +77,45 @@ describe("marcador", () => {
     expect(checkSetWon(rule, { us: 27, them: 25 }, "us")).toBe(true);
   });
 
-  it("gana el partido a 3 sets", () => {
+  it("no cierra el set solo al llegar a 25 con 2 de ventaja", () => {
+    const { state: base, events } = startedMatch();
+    let state = base;
+    const all = [...events];
+    for (let i = 0; i < 25; i++) {
+      const rally = ev({ type: "rally", rally: { winner: "us", cause: "attack" } });
+      all.push(rally);
+      state = applyEvent(state, rally, rules);
+    }
+    expect(state.score.us).toBe(25);
+    expect(state.status).toBe("live");
+    expect(state.history).toHaveLength(0);
+    expect(checkSetWon(rules.sets[0], state.score, "us")).toBe(true);
+  });
+
+  it("gana el partido a 3 sets (cierre manual de cada set)", () => {
     let state = startedMatch().state;
-    const events: MatchEvent[] = [];
     for (let set = 1; set <= 3; set++) {
       if (set > 1) {
-        const start = ev({
-          type: "set.start",
-          number: set,
-          lineupUs: lineupOf(roster),
-          serving: "us",
-        });
-        events.push(start);
-        state = applyEvent(state, start, rules);
+        state = applyEvent(
+          state,
+          ev({
+            type: "set.start",
+            number: set,
+            lineupUs: lineupOf(roster),
+            serving: "us",
+          }),
+          rules,
+        );
       }
       for (let i = 0; i < 25; i++) {
-        const rally = ev({ type: "rally", rally: { winner: "us", cause: "attack" } });
-        events.push(rally);
-        state = applyEvent(state, rally, rules);
+        state = applyEvent(
+          state,
+          ev({ type: "rally", rally: { winner: "us", cause: "attack" } }),
+          rules,
+        );
       }
+      // La mesa confirma el fin del set.
+      state = applyEvent(state, ev({ type: "set.end" }), rules);
     }
     expect(state.setsWon.us).toBe(3);
     expect(state.status).toBe("finished");
@@ -111,13 +131,16 @@ describe("marcador", () => {
     );
     let setNumber = 1;
     while (state.status !== "finished" && setNumber <= 3) {
-      const start = ev({
-        type: "set.start",
-        number: setNumber,
-        lineupUs: lineupOf(roster),
-        serving: "us",
-      });
-      state = applyEvent(state, start, alevin);
+      state = applyEvent(
+        state,
+        ev({
+          type: "set.start",
+          number: setNumber,
+          lineupUs: lineupOf(roster),
+          serving: "us",
+        }),
+        alevin,
+      );
       for (let i = 0; i < 25; i++) {
         state = applyEvent(
           state,
@@ -125,6 +148,7 @@ describe("marcador", () => {
           alevin,
         );
       }
+      state = applyEvent(state, ev({ type: "set.end" }), alevin);
       setNumber += 1;
     }
     expect(state.history).toHaveLength(3);
@@ -262,6 +286,23 @@ describe("saques", () => {
     });
     expect(serve.quality).toBe("good");
     expect(serve.ace).toBe(true);
+  });
+
+  it("atribuye el error de saque a la jugadora que saca", () => {
+    const { events } = startedMatch();
+    const rally = ev({
+      type: "rally",
+      rally: {
+        winner: "them",
+        cause: "serve-error",
+        serve: buildServe({ server: "us", playerId: "a", tap: { kind: "out", side: "them" } }),
+      },
+    });
+    const stats = computeStats([...events, rally], rules, T0 + 5000);
+    const server = stats.players.find((p) => p.playerId === "a");
+    expect(server?.servesTotal).toBe(1);
+    expect(server?.servesBad).toBe(1);
+    expect(server?.servesGood).toBe(0);
   });
 
   it("clasifica saque malo si sale fuera de la pista contraria", () => {

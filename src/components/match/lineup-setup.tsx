@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Lineup, Side, Zone } from "@/lib/domain/types";
 import { ZONES } from "@/lib/domain/types";
 import type { RosterPlayer } from "@/lib/domain/roster";
@@ -20,6 +20,8 @@ interface LineupSetupProps {
   startLabel?: string;
   selected: string | null;
   onSelect: (id: string | null) => void;
+  /** Pista rápida: abre el modal para completar la plantilla. */
+  onAddPlayers?: () => void;
 }
 
 export function LineupSetup({
@@ -36,6 +38,7 @@ export function LineupSetup({
   startLabel = "Empezar set",
   selected,
   onSelect,
+  onAddPlayers,
 }: LineupSetupProps) {
   const onCourt = useMemo(
     () => new Set(Object.values(lineup).filter(Boolean) as string[]),
@@ -44,6 +47,72 @@ export function LineupSetup({
   const bench = roster.filter((p) => !onCourt.has(p.id));
   const filled = onCourt.size;
   const playerOf = (id: string | null) => roster.find((p) => p.id === id);
+
+  const [drag, setDrag] = useState<{ id: string; x: number; y: number } | null>(null);
+  const startRef = useRef<{ id: string; x: number; y: number } | null>(null);
+  const movedRef = useRef(false);
+  const hoverRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    return () => document.body.classList.remove("dragging-lineup");
+  }, []);
+
+  function zoneUnder(x: number, y: number): HTMLElement | null {
+    const el = document.elementFromPoint(x, y) as HTMLElement | null;
+    return el?.closest<HTMLElement>("[data-lineup-zone]") ?? null;
+  }
+
+  function highlight(el: HTMLElement | null) {
+    if (hoverRef.current === el) return;
+    hoverRef.current?.classList.remove("drop-hover");
+    el?.classList.add("drop-hover");
+    hoverRef.current = el;
+  }
+
+  function clearDrag() {
+    highlight(null);
+    document.body.classList.remove("dragging-lineup");
+    startRef.current = null;
+    setDrag(null);
+  }
+
+  function benchDown(event: React.PointerEvent, id: string) {
+    startRef.current = { id, x: event.clientX, y: event.clientY };
+    movedRef.current = false;
+    try {
+      (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
+    } catch {
+      // punteros sintéticos o no activos
+    }
+  }
+
+  function benchMove(event: React.PointerEvent) {
+    const start = startRef.current;
+    if (!start) return;
+    if (!drag && Math.hypot(event.clientX - start.x, event.clientY - start.y) < 8) return;
+    movedRef.current = true;
+    document.body.classList.add("dragging-lineup");
+    setDrag({ id: start.id, x: event.clientX, y: event.clientY });
+    highlight(zoneUnder(event.clientX, event.clientY));
+  }
+
+  function benchUp(event: React.PointerEvent) {
+    const start = startRef.current;
+    if (start && movedRef.current) {
+      const target = zoneUnder(event.clientX, event.clientY);
+      const zone = Number(target?.dataset.lineupZone);
+      if (zone >= 1 && zone <= 6) onSet(zone as Zone, start.id);
+    }
+    clearDrag();
+  }
+
+  function benchClick(id: string) {
+    if (movedRef.current) {
+      movedRef.current = false;
+      return;
+    }
+    onSelect(selected === id ? null : id);
+  }
 
   function pickZone(zone: Zone) {
     if (!selected) return;
@@ -88,6 +157,7 @@ export function LineupSetup({
             <button
               key={zone}
               type="button"
+              data-lineup-zone={zone}
               onClick={() => (lineup[zone] ? onSet(zone, null) : pickZone(zone))}
               className={cn(
                 "flex flex-col items-center gap-1 rounded-md border p-1.5 transition-colors",
@@ -119,9 +189,14 @@ export function LineupSetup({
             <button
               key={p.id}
               type="button"
-              onClick={() => onSelect(selected === p.id ? null : p.id)}
+              onPointerDown={(e) => benchDown(e, p.id)}
+              onPointerMove={benchMove}
+              onPointerUp={benchUp}
+              onPointerCancel={clearDrag}
+              onClick={() => benchClick(p.id)}
+              style={{ touchAction: "none" }}
               className={cn(
-                "flex items-center gap-1.5 rounded-md border px-2 py-1.5 transition-colors",
+                "flex cursor-grab items-center gap-1.5 rounded-md border px-2 py-1.5 transition-colors active:cursor-grabbing",
                 selected === p.id
                   ? "border-plum bg-plum-soft"
                   : "border-line bg-surface-2 hover:bg-surface-3",
@@ -131,8 +206,24 @@ export function LineupSetup({
               <span className="text-[11px] text-ink">{p.name}</span>
             </button>
           ))}
-          {bench.length === 0 && <p className="text-[11px] text-muted">Todas en pista.</p>}
+          {bench.length === 0 && roster.length > 0 && (
+            <p className="text-[11px] text-muted">Todas en pista.</p>
+          )}
         </div>
+        {onAddPlayers && (
+          <button
+            type="button"
+            onClick={onAddPlayers}
+            className="mt-2 flex w-full items-center justify-center gap-2 rounded-md border border-dashed border-plum/40 bg-plum-soft/40 px-3 py-3 text-[12px] font-semibold text-plum-ink transition-colors hover:bg-plum-soft"
+          >
+            <PlusIcon /> Completar equipo y abrir la pista
+          </button>
+        )}
+        {bench.length > 0 && (
+          <p className="mt-1.5 text-[10px] leading-snug text-muted">
+            Arrastra una jugadora a su posición (pista o rejilla) o toca jugadora y zona.
+          </p>
+        )}
         {selected && (
           <p className="mt-2 animate-rise text-[11px] text-plum">
             Toca una zona para colocar a {playerOf(selected)?.name}.
@@ -181,6 +272,27 @@ export function LineupSetup({
           {filled === 6 ? startLabel : `Faltan ${6 - filled} jugadoras`}
         </button>
       </div>
+
+      {drag && (
+        <div
+          className="pointer-events-none fixed z-[60] -translate-x-1/2 -translate-y-1/2"
+          style={{ left: drag.x, top: drag.y }}
+          aria-hidden
+        >
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-plum px-3 py-1.5 text-[12px] font-semibold text-white shadow-xl ring-2 ring-plum-soft">
+            <span className="font-mono">{playerOf(drag.id)?.number}</span>
+            {playerOf(drag.id)?.name}
+          </span>
+        </div>
+      )}
     </div>
+  );
+}
+
+function PlusIcon() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden>
+      <path d="M12 5v14M5 12h14" />
+    </svg>
   );
 }

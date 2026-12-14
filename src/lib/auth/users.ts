@@ -1,12 +1,20 @@
-import { eq, or, sql } from "drizzle-orm";
+import { asc, desc, eq, or, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
-import { users } from "@/lib/db/schema";
+import { users, type UserRole, type UserStatus } from "@/lib/db/schema";
 import { hashPassword, verifyPassword } from "./password";
 
 export interface PublicUser {
   id: string;
   username: string;
   email: string;
+  role: UserRole;
+  status: UserStatus;
+}
+
+/** Usuario del panel de administración: añade fechas de alta y revisión. */
+export interface AdminUser extends PublicUser {
+  createdAt: string;
+  reviewedAt: string | null;
 }
 
 export class AuthError extends Error {
@@ -29,6 +37,8 @@ const publicColumns = {
   id: users.id,
   username: users.username,
   email: users.email,
+  role: users.role,
+  status: users.status,
 };
 
 export function normalizeEmail(email: string): string {
@@ -84,7 +94,13 @@ export async function createUser(input: {
 
   const [created] = await database
     .insert(users)
-    .values({ username, email, passwordHash: hashPassword(password) })
+    .values({
+      username,
+      email,
+      passwordHash: hashPassword(password),
+      role: "member",
+      status: "pending",
+    })
     .returning(publicColumns);
 
   return created;
@@ -110,7 +126,23 @@ export async function authenticate(
     throw new AuthError("Credenciales incorrectas.", 401);
   }
 
-  return { id: found.id, username: found.username, email: found.email };
+  if (found.status === "pending") {
+    throw new AuthError(
+      "La administración está gestionando el alta. Te avisaremos cuando tu cuenta esté aprobada.",
+      403,
+    );
+  }
+  if (found.status === "rejected") {
+    throw new AuthError("Tu solicitud de alta no ha sido aceptada.", 403);
+  }
+
+  return {
+    id: found.id,
+    username: found.username,
+    email: found.email,
+    role: found.role,
+    status: found.status,
+  };
 }
 
 export async function findPublicUser(id: string): Promise<PublicUser | null> {
@@ -121,4 +153,68 @@ export async function findPublicUser(id: string): Promise<PublicUser | null> {
     .where(eq(users.id, id))
     .limit(1);
   return found ?? null;
+}
+
+/** ¿El usuario existe y sigue siendo superadministrador activo? */
+export async function isSuperadmin(userId: string): Promise<boolean> {
+  const database = db();
+  const [found] = await database
+    .select({ role: users.role, status: users.status })
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
+  return found?.role === "superadmin" && found.status === "active";
+}
+
+/**
+ * Lista de cuentas para el panel de administración.
+ * Primero las solicitudes pendientes, de la más reciente a la más antigua.
+ */
+export async function listUsers(): Promise<AdminUser[]> {
+  const database = db();
+  const rows = await database
+    .select({
+      ...publicColumns,
+      createdAt: users.createdAt,
+      reviewedAt: users.reviewedAt,
+    })
+    .from(users)
+    .orderBy(
+      sql`case when ${users.status} = 'pending' then 0 else 1 end`,
+      desc(users.createdAt),
+      asc(users.username),
+    );
+
+  return rows.map((row) => ({
+    id: row.id,
+    username: row.username,
+    email: row.email,
+    role: row.role,
+    status: row.status,
+    createdAt: row.createdAt.toISOString(),
+    reviewedAt: row.reviewedAt?.toISOString() ?? null,
+  }));
+}
+
+/** Aprueba o rechaza un alta. El superadministrador no puede resolverse a sí mismo. */
+export async function reviewUser(
+  targetId: string,
+  status: Exclude<UserStatus, "pending">,
+  actorId: string,
+): Promise<PublicUser> {
+  if (targetId === actorId) {
+    throw new AuthError("No puedes cambiar el estado de tu propia cuenta.", 409);
+  }
+
+  const database = db();
+  const [updated] = await database
+    .update(users)
+    .set({ status, reviewedAt: new Date(), updatedAt: new Date() })
+    .where(eq(users.id, targetId))
+    .returning(publicColumns);
+
+  if (!updated) {
+    throw new AuthError("Esa cuenta ya no existe.", 404);
+  }
+  return updated;
 }

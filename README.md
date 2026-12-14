@@ -10,6 +10,8 @@ pista interactiva, rotaciones, cambios, marcador, tiempos y estadísticas.
 - Interfaz **portada de las maquetas** de `sketchup/` (sistema VAO Ontinyent)
 
 El diseño completo, el modelo de datos y el roadmap están en [`PLAN.md`](./PLAN.md).
+El catálogo de estadísticas por partido, jugadora y equipo está en
+[`ESTADISTICAS.md`](./ESTADISTICAS.md).
 
 ---
 
@@ -55,6 +57,8 @@ npm run dev            # http://localhost:3000
 | `npm run db:generate` | Genera migración |
 | `npm run db:migrate` | Aplica migraciones |
 | `npm run db:studio` | Drizzle Studio |
+| `npm run db:seed:admin` | Crea/restablece el superadministrador |
+| `npm run db:seed:test` | Crea/restablece la cuenta de prueba |
 
 ---
 
@@ -63,13 +67,18 @@ npm run dev            # http://localhost:3000
 Todo el panel cuelga de una cuenta:
 
 - **Registro** (`/login` → «Crear usuario»): usuario, correo y contraseña.
-- **Login**: correo o usuario + contraseña.
+  El alta queda **pendiente**: no inicia sesión y avisa de que «la administración
+  está gestionando el alta».
+- **Login**: correo o usuario + contraseña. Las cuentas pendientes o rechazadas
+  no pueden entrar (mensaje explicativo, sin sesión).
+- **Superadministrador**: única cuenta con acceso a `/admin`, donde aprueba o
+  rechaza las altas y revisa el resto de cuentas.
 - La contraseña se guarda con **scrypt** (sal aleatoria) y la sesión viaja en un
   **JWT HS256** dentro de una cookie **HttpOnly** (7 días si marcas «recordar»).
 - Rutas del API: `/api/auth/register`, `/api/auth/login`, `/api/auth/logout`,
-  `/api/auth/me`.
-- El guard `RequireAuth` redirige a `/login?next=…` y, al entrar, vuelve a la
-  pantalla solicitada.
+  `/api/auth/me`, `/api/admin/users` y `/api/admin/users/[id]`.
+- El guard `RequireAuth` redirige a `/login?next=…`, bloquea cuentas sin aprobar
+  y, al entrar, vuelve a la pantalla solicitada.
 - Cada cuenta tiene **su propio almacén local** (`voley.db.v1.<userId>`) y su
   equipo inicial. Los datos sincronizados llevan `user_id` y el servidor los
   asigna desde la sesión, nunca desde el cliente.
@@ -81,22 +90,126 @@ Necesita `AUTH_SECRET` (mínimo 32 caracteres) en `.env`:
 node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 ```
 
+### Superadministrador
+
+```bash
+npm run db:seed:admin
+```
+
+| Usuario | Correo | Contraseña |
+| --- | --- | --- |
+| `admin` | `admin@vaoontinyent.es` | `voleycat2026` |
+
+El comando crea la cuenta con `role = superadmin` y `status = active`, o la
+restablece si ya existe. Personalízala con `ADMIN_USERNAME`, `ADMIN_EMAIL` y
+`ADMIN_PASSWORD`:
+
+```bash
+ADMIN_USERNAME=yo ADMIN_EMAIL=yo@correo.es ADMIN_PASSWORD=… npm run db:seed:admin
+```
+
+En producción, define esas variables (o crea la cuenta desde el propio comando)
+y cambia la contraseña por defecto. El panel queda en `/admin` y solo aparece en
+la navegación para el superadministrador.
+
+### Cuenta de prueba
+
+```bash
+npm run db:seed:test
+```
+
+| Usuario | Correo | Contraseña |
+| --- | --- | --- |
+| `demo` | `demo@vaoontinyent.es` | `voleycat2026` |
+
+El comando crea la cuenta activa o **restablece su contraseña** si ya existe. Se
+puede personalizar con `TEST_USER`, `TEST_EMAIL` y `TEST_PASSWORD`. Al entrar por
+primera vez, esa cuenta recibe su propio equipo local.
+
+## Pista rápida pública (sin cuenta)
+
+`/pista` abre directamente la pista, sin registro ni pantalla intermedia,
+enlazado desde la home como **Acceso a pista**:
+
+- **Rival**: se escribe en el propio marcador, en el hueco del equipo visitante.
+- **Plantilla**: desde el hueco de jugadoras («Disponibles») hay un botón
+  **Añadir jugadoras** que abre el modal para completar el equipo (nombre, dorsal
+  y posición). Al aceptar, las jugadoras aparecen disponibles para colocarlas en
+  el sexteto. La plantilla y el nombre del rival se guardan en el dispositivo.
+- **Seguimiento completo**: la misma pista, rotaciones, cambios, marcador,
+  estadísticas y aviso de set finalizado que en el panel.
+- **No guarda nada** en la cuenta ni en PostgreSQL: el partido solo vive en el
+  navegador y puede retomarse tras refrescar. Mientras hay un partido en curso,
+  el navegador pide confirmación antes de recargar o cerrar la pestaña; lo mismo
+  se aplica a la pista de una cuenta.
+- Al finalizar, **Exportar a Excel** descarga un `.xlsx` con las hojas Resumen,
+  Plantilla, Sets y Eventos.
+
+### Importar el Excel en el historial
+
+Dentro de una cuenta, en `/partidos` → **Importar Excel**, se sube ese mismo
+archivo:
+
+- Se añade al historial del **equipo activo** con marcador, sets y estadísticas.
+- El rival se reutiliza por nombre o se da de alta.
+- Las jugadoras se reutilizan por nombre; las que no existan se añaden a la
+  plantilla (si el dorsal está ocupado se asigna el siguiente libre y se avisa).
+- El partido queda marcado como `Importado desde Pista rápida` y se sincroniza
+  con PostgreSQL como cualquier otro.
+
+El formato es propio (`voleycat-pista-v1`): solo se aceptan libros exportados
+por VoleyCat.
+
+## Centro de estadísticas
+
+`/estadisticas` organiza los partidos finalizados en cuatro pestañas:
+
+- **Por partido**: resultado, parciales, duración, puntos, cambios de liderato,
+  efectividad de saque, causas de punto, errores/correcciones y sextetos usados.
+- **Por jugadora**: participación, saques (buenos, errores, directos, racha),
+  puntos atribuidos e impacto; selector de jugadora.
+- **Por equipo / temporada**: balance, sets, puntos, medias, local/visitante,
+  rankings de plantilla y comparativa con el rival más jugado.
+- **Por set**: marcador, duración, rotaciones, cambios, tabla de saques/puntos por
+  jugadora, parciales y últimos puntos.
+
+Las métricas que necesitan saber quién toca el balón (ataque, recepción, bloqueo,
+defensa y colocación) aparecen señaladas: requieren activar el registro por toque.
+El catálogo completo está en [`ESTADISTICAS.md`](./ESTADISTICAS.md).
+
+## Club y equipos
+
+En `/club` cada cuenta administra su club:
+
+- **Logo** (PNG/JPG, se recorta a 256 px y se guarda como data URL) y datos del
+  club: nombre, localidad y sede.
+- **Equipos por categoría**: se dan de alta con nombre + desplegable de
+  categoría (Benjamín, Alevín, Infantil, Cadete, Juvenil, Sénior).
+- **Jugadoras por equipo**: alta, edición en línea y baja dentro de la ficha de
+  cada equipo.
+- **Equipo activo**: el que usan Partido en vivo, Alta de partido, Equipos y
+  Estadísticas. Se cambia con «Activar».
+- El logo aparece en la cabecera y el nombre del club en el subtítulo.
+
 ## Estructura
 
 ```
 src/
-├─ app/                     Rutas: home, login, partidos, alta, equipos, estadísticas, /api
+├─ app/                     Rutas: home, pista rápida, login, club, partidos, admin, /api
 ├─ components/
 │  ├─ auth/                 Provider de sesión, login con balón y guard de rutas
+│  ├─ guest/                Pista rápida pública y modal de plantilla
+│  ├─ club/                 Editor de jugadoras por equipo
 │  ├─ home/                 Home: HUD del partido en curso
 │  ├─ match/                Pista, marcador, banquillo, historial y resumen
-│  ├─ app-shell.tsx         Cabecera con escudo, navegación, usuario y sync
+│  ├─ app-shell.tsx         Cabecera con logo del club, navegación, usuario y sync
 │  └─ sync-badge.tsx        Estado de sincronización
 ├─ hooks/                   Motor local del partido y reloj
 └─ lib/
    ├─ auth/                 Contraseñas (scrypt), JWT y sesión
    ├─ domain/               Reglamento, motor de eventos, estadísticas, pista
-   ├─ local/                Almacén del dispositivo (por usuario) y sync
+   ├─ export/               Excel de pista rápida (exportar e importar)
+   ├─ local/                Almacén del dispositivo (club, equipos, jugadoras) y sync
    └─ db/                   Esquema Drizzle, cliente y consolidación server-side
 sketchup/                   Maquetas de referencia del diseño (HTML)
 ```

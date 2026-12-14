@@ -5,7 +5,7 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/auth-provider";
 import { RequireAuth } from "@/components/auth/require-auth";
-import { useDb } from "@/lib/local/store";
+import { useDb, getActiveTeam } from "@/lib/local/store";
 import { SyncBadge } from "@/components/sync-badge";
 import { cn } from "@/lib/utils";
 
@@ -13,6 +13,7 @@ const LINKS = [
   { href: "/partidos", label: "Partido en vivo", icon: BallIcon },
   { href: "/partidos/nuevo", label: "Alta de partido", icon: NoteIcon },
   { href: "/equipo", label: "Equipos", icon: GroupsIcon },
+  { href: "/club", label: "Club", icon: ClubIcon },
   { href: "/estadisticas", label: "Estadísticas", icon: ChartIcon },
 ];
 
@@ -20,16 +21,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const db = useDb();
-  const team = db.teams[0];
+  const team = getActiveTeam(db);
   const { user, logout } = useAuth();
+
+  // El panel de altas solo existe para el superadministrador.
+  const links =
+    user?.role === "superadmin"
+      ? [...LINKS, { href: "/admin", label: "Altas", icon: ShieldIcon }]
+      : LINKS;
 
   // La landing, el login y la pista en vivo van a pantalla completa.
   const isLanding = pathname === "/";
   const isLogin = pathname?.startsWith("/login");
+  const isPublicPista = pathname?.startsWith("/pista");
   const isLiveMatch =
     pathname?.startsWith("/partidos/") && pathname !== "/partidos/nuevo";
 
-  if (isLanding || isLogin) {
+  if (isLanding || isLogin || isPublicPista) {
     return <>{children}</>;
   }
 
@@ -50,23 +58,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-h-dvh flex-col">
         <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
           <div className="mx-auto flex h-16 w-full max-w-[1280px] items-center justify-between gap-4 px-4 lg:px-6">
-            <Link href="/partidos" className="flex items-center gap-3">
-              <Crest />
-              <div className="leading-tight">
-                <p className="font-display text-[17px] font-semibold text-ink">
+            <Link href="/partidos" className="flex min-w-0 items-center gap-3">
+              <Crest logo={db.club?.logo} />
+              <div className="min-w-0 leading-tight">
+                <p className="truncate font-display text-[17px] font-semibold text-ink">
                   {team?.name ?? "Mi equipo"}
                 </p>
-                <p className="text-[12px] text-muted">
-                  VAO Ontinyent · Control de banquillo
+                <p className="truncate text-[12px] text-muted">
+                  {db.club?.name ?? "VAO Ontinyent"} · Control de banquillo
                 </p>
               </div>
             </Link>
 
             <nav
               aria-label="Navegación principal"
-              className="hidden items-center gap-1 rounded-md border border-line bg-surface-3 p-1 lg:flex"
+              className="hidden shrink-0 items-center gap-1 rounded-md border border-line bg-surface-3 p-1 lg:flex"
             >
-            {LINKS.map((link) => {
+            {links.map((link) => {
               const active = isActive(link.href);
               const Icon = link.icon;
               return (
@@ -75,7 +83,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   href={link.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex min-h-10 items-center gap-2 rounded-[6px] px-4 text-[14px] font-semibold transition-colors",
+                    "flex min-h-10 items-center gap-2 whitespace-nowrap rounded-[6px] px-3 text-[13px] font-semibold transition-colors",
                     active
                       ? "bg-plum text-white"
                       : "text-muted hover:bg-surface-4 hover:text-ink",
@@ -124,7 +132,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         <ul className="mx-auto flex max-w-xl items-stretch justify-around">
-          {LINKS.map((link) => {
+          {links.map((link) => {
             const active = isActive(link.href);
             const Icon = link.icon;
             return (
@@ -156,12 +164,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** Escudo del club (imagen real). */
-function Crest() {
+/** Escudo del club: logo propio si existe, si no el del VAO. */
+function Crest({ logo }: { logo?: string }) {
+  if (logo) {
+    return (
+      <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full border border-line bg-white">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={logo} alt="Logo del club" className="h-full w-full object-contain" />
+      </span>
+    );
+  }
   return (
     <span className="relative h-10 w-10 shrink-0">
       <Image src="/img/crest.png" alt="Escudo del Club Voleibol Ontinyent" fill sizes="40px" className="object-contain" />
     </span>
+  );
+}
+
+function ClubIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M4 21V8l8-5 8 5v13" />
+      <path d="M4 21h16M9 21v-6a3 3 0 0 1 6 0v6" />
+    </svg>
   );
 }
 
@@ -203,6 +228,14 @@ function ChartIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden>
       <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+    </svg>
+  );
+}
+function ShieldIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M12 3l7 3v6c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6l7-3z" />
+      <path d="M9 12.5l2 2 4-4.5" />
     </svg>
   );
 }

@@ -50,8 +50,26 @@ export function Bench({
   const subsUsed = tracker?.count ?? 0;
 
   const selectedOnCourt = selectedId ? onCourt.has(selectedId) : false;
-  const pendingOut = selectedOnCourt ? selectedId : null;
-  const pendingIn = inFirst ?? (selectedId && !selectedOnCourt ? selectedId : null);
+
+  /** Pareja de un cambio previo en el set: solo esa jugadora puede entrar/salir. */
+  const forcedPartner = (id: string | null): string | null => {
+    if (!id) return null;
+    const pair = tracker?.pairs.find((p) => p.outId === id || p.inId === id);
+    if (!pair) return null;
+    const other = pair.outId === id ? pair.inId : pair.outId;
+    const onCourtNow = onCourt.has(id);
+    if (onCourtNow && !onCourt.has(other)) return other;
+    if (!onCourtNow && onCourt.has(other)) return other;
+    return null;
+  };
+
+  // Si se toca una jugadora con cambio previo, la pareja queda fijada por reglamento.
+  const forcedIn = selectedOnCourt ? forcedPartner(selectedId) : null;
+  const forcedOut = !selectedOnCourt && inFirst ? forcedPartner(inFirst) : null;
+
+  const pendingOut = forcedOut ?? (selectedOnCourt ? selectedId : null);
+  const pendingIn =
+    forcedIn ?? inFirst ?? (selectedId && !selectedOnCourt ? selectedId : null);
 
   const bench = roster.filter((p) => !onCourt.has(p.id));
   const player = (id: string | null) => roster.find((p) => p.id === id);
@@ -137,7 +155,7 @@ export function Bench({
           <h2 className="font-display text-[17px] font-semibold text-ink">Banquillo y cambios</h2>
           <p className="text-[11px] text-muted">
             {state.status === "live"
-              ? "Pulsa suplente y luego jugadora en pista"
+              ? "Toca jugadora en pista y suplente (en cualquier orden)"
               : "Inicia el set para poder cambiar"}
           </p>
         </div>
@@ -188,9 +206,10 @@ export function Bench({
       )}
 
       <div className="min-h-0 flex flex-1 flex-col gap-3 overflow-y-auto pr-0.5">
-        <ul className="flex flex-col gap-1.5">
+        {/* Suplentes en dos columnas */}
+        <ul className="grid gap-1.5 sm:grid-cols-2">
           {bench.length === 0 && (
-            <li className="rounded-md border border-dashed border-line px-3 py-4 text-center text-[12px] text-muted">
+            <li className="rounded-md border border-dashed border-line px-3 py-4 text-center text-[12px] text-muted sm:col-span-2">
               Todo el equipo está en pista.
             </li>
           )}
@@ -204,32 +223,30 @@ export function Bench({
                   type="button"
                   onClick={() => pickBench(p.id)}
                   className={cn(
-                    "flex w-full items-center justify-between gap-2 rounded-md border px-2.5 py-2 text-left transition-colors",
+                    "flex w-full items-center gap-2 rounded-md border px-2 py-1.5 text-left transition-colors",
                     active
                       ? "border-plum bg-plum-soft"
                       : "border-line bg-surface-2 hover:bg-surface-3",
                   )}
                 >
-                  <span className="flex min-w-0 items-center gap-2">
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-plum font-mono text-[13px] font-semibold text-white">
-                      {p.number}
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block truncate text-[13px] font-semibold text-ink">
-                        {p.name}
-                      </span>
-                      <span className="tnum block font-mono text-[11px] text-muted">
-                        Jugado: {formatClock(time)}
-                      </span>
-                    </span>
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-plum font-mono text-[12px] font-semibold text-white">
+                    {p.number}
                   </span>
-                  <span
-                    className={cn(
-                      "badge shrink-0",
-                      partner ? "badge-brick" : "badge-neutral",
-                    )}
-                  >
-                    {partner ? `Solo ↔ #${player(partner)?.number ?? "?"}` : "Disponible"}
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center justify-between gap-1">
+                      <span className="truncate text-[12px] font-semibold text-ink">{p.name}</span>
+                      <span className="tnum shrink-0 font-mono text-[10px] text-muted">
+                        {formatClock(time)}
+                      </span>
+                    </span>
+                    <span
+                      className={cn(
+                        "badge mt-0.5 px-1.5 py-0 text-[9px]",
+                        partner ? "badge-brick" : "badge-neutral",
+                      )}
+                    >
+                      {partner ? `Solo ↔ #${player(partner)?.number ?? "?"}` : "Disponible"}
+                    </span>
                   </span>
                 </button>
               </li>
@@ -237,7 +254,7 @@ export function Bench({
           })}
         </ul>
 
-        {/* Parejas cerradas en el set */}
+        {/* Parejas de cambio cerradas en el set */}
         <div className="rounded-md border border-line bg-surface-2 p-2.5">
           <p className="mb-1.5 text-[11px] font-semibold text-ink">
             Parejas de cambio cerradas (set actual)

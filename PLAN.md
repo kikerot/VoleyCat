@@ -144,13 +144,18 @@ teams ──1:N── players
               ├──1:N── sets           (consolidado por set)
               └──1:N── player_match_stats (calculado)
 opponents ──1:N── matches
-users ──1:N── teams / opponents / matches
+users ──1:N── clubs / teams / opponents / matches
 sync_log (idempotencia de catálogos por dispositivo)
 ```
 
 Decisiones clave:
 - **`users`** autentica con JWT (cookie HttpOnly) y **todo cuelga de `user_id`**:
-  equipos, jugadoras (vía equipo), rivales y partidos.
+  equipos, jugadoras (vía equipo), rivales y partidos. Lleva `role`
+  (`member` \| `superadmin`) y `status` (`pending` \| `active` \| `rejected`):
+  todo registro nace pendiente y solo entra tras la aprobación del
+  superadministrador.
+- **`clubs`** guarda el club de la cuenta (nombre, logo, localidad y sede), uno
+  por usuario.
 - **`match_events`** guarda `seq` único por partido y `reverses_event_id` para
   correcciones. Nunca se borra un evento.
 - **`rules_profile`** (JSONB) congela el reglamento del partido.
@@ -180,7 +185,10 @@ Estados y transiciones:
 
 Reglas automáticas:
 - Punto ganado **sin saque** → rotación automática del equipo.
-- 25 puntos con 2 de ventaja → cierre de set automático.
+- 25 puntos con 2 de ventaja → **aviso de “Set finalizado”**; el set no se cierra
+  solo. La corrección del marcador se prepara en el aviso y se aplica al pulsar
+  “Seguir jugando” o “Cerrar set”, quedando registrada como corrección final de set
+  (también si el total queda por debajo de 25).
 - Set cerrado → cambio de campo y liberación de cambios.
 - Fin del partido → consolida set en juego y lanza la sincronización.
 
@@ -241,6 +249,9 @@ Reglas automáticas:
 | --- | --- |
 | `/` | **Home de acceso**: presentación, partido en curso y accesos a la administración |
 | `/login` | **Acceso**: login JWT y alta de cuenta (usuario, email, contraseña) |
+| `/pista` | **Pista rápida pública**: partido de prueba sin cuenta y exportación a Excel |
+| `/admin` | **Superadministrador**: altas pendientes (aprobar/rechazar) y cuentas |
+| `/club` | **Club**: logo, datos del club, equipos por categoría y jugadoras de cada equipo |
 | `/partidos` | Partidos en curso y registrados, con resultado y acceso a pista |
 | `/partidos/nuevo` | Alta: rival, fecha/hora, local/visitante, reglamento, convocatoria |
 | `/partidos/[id]` | **Partido en directo** y resumen al finalizar |
@@ -294,6 +305,27 @@ Reglas automáticas:
 - [x] Login con JWT en cookie HttpOnly y guard de rutas.
 - [x] Todo el panel y los datos aislados por `user_id`.
 - [x] Login con balón interactivo (imagen real del Molten).
+- [x] Registro pendiente de aprobación y aviso de «la administración está
+      gestionando el alta».
+- [x] Superadministrador único (`db:seed:admin`) con panel `/admin` para
+      aprobar o rechazar altas; el resto de cuentas no lo ve ni puede usarlo.
+
+### Fase 3.6 — Club (hecho)
+- [x] Datos del club y logo (recorte a 256 px, data URL).
+- [x] Equipos por categoría (select) con equipo activo.
+- [x] Jugadoras por equipo: alta, edición en línea y baja.
+- [x] El resto del panel usa el equipo activo y el logo en la cabecera.
+
+### Fase 3.7 — Pista rápida pública (hecho)
+- [x] Acceso desde la home (`/pista`) sin cuenta ni registro, con la pista
+      abierta directamente (sin pantalla intermedia).
+- [x] Rival escrito en el marcador y plantilla guardada en el dispositivo con
+      modal «completar equipo» desde el hueco de jugadoras.
+- [x] Seguimiento idéntico al panel (pista, cambios, sets, estadísticas) sin
+      guardar en cuenta ni Postgres.
+- [x] Exportación del partido a Excel (`Resumen`, `Plantilla`, `Sets`, `Eventos`).
+- [x] Importación del Excel en `/partidos` para añadirlo al historial del equipo
+      activo, creando rival y jugadoras que falten.
 
 ### Fase 4 — Persistencia (hecho)
 - [x] Esquema Postgres y migración.

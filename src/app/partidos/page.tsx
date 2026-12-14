@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { deleteMatch, useDb } from "@/lib/local/store";
 import { replay } from "@/lib/domain/engine";
 import { getRules } from "@/lib/domain/rules";
+import { ImportGuestMatch } from "@/components/match/import-guest-match";
 import { formatDate, formatTime } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 
@@ -41,9 +42,12 @@ export default function MatchesPage() {
             Abre un partido para anotar en pista o revisa los resultados guardados.
           </p>
         </div>
-        <Link href="/partidos/nuevo" className="btn btn-primary">
-          <PlusIcon /> Alta de partido
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <ImportGuestMatch />
+          <Link href="/partidos/nuevo" className="btn btn-primary">
+            <PlusIcon /> Alta de partido
+          </Link>
+        </div>
       </header>
 
       {live.length > 0 && (

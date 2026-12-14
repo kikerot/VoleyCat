@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { createMatch, teamPlayers, useDb } from "@/lib/local/store";
-import { DEFAULT_RULES_ID, RULES_PROFILES } from "@/lib/domain/rules";
-import type { Venue } from "@/lib/domain/types";
+import { createMatch, getActiveTeam, teamPlayers, useDb } from "@/lib/local/store";
+import { DEFAULT_RULES_ID, RULES_PROFILES } from "@/lib/domain/rules";import type { Venue } from "@/lib/domain/types";
 import { replay } from "@/lib/domain/engine";
 import { getRules } from "@/lib/domain/rules";
 import { formatDate, formatTime } from "@/lib/utils";
@@ -26,7 +25,7 @@ function nowInput() {
 export default function NewMatchPage() {
   const router = useRouter();
   const db = useDb();
-  const team = db.teams[0];
+  const team = getActiveTeam(db);
   const players = useMemo(() => (team ? teamPlayers(db, team.id) : []), [db, team]);
 
   const [opponentId, setOpponentId] = useState<string | null>(null);
@@ -41,6 +40,10 @@ export default function NewMatchPage() {
   const [error, setError] = useState<string | null>(null);
 
   const profile = RULES_PROFILES[rulesId] ?? RULES_PROFILES[DEFAULT_RULES_ID];
+  const rosterMin = profile.roster.min;
+  const rosterMax = profile.roster.max;
+  const countOk = selected.length >= rosterMin && selected.length <= rosterMax;
+  const missing = Math.max(0, rosterMin - selected.length);
 
   const recent = useMemo(
     () =>
@@ -65,9 +68,12 @@ export default function NewMatchPage() {
     setError(null);
     if (!team) return setError("No hay equipo.");
     if (!rivalId) return setError("Selecciona un rival.");
-    if (selected.length < 6) return setError("Convoca al menos 6 jugadoras.");
-    if (selected.length > profile.roster.max) {
-      return setError(`Este reglamento permite un máximo de ${profile.roster.max} en acta.`);
+    if (!countOk) {
+      return setError(
+        selected.length < rosterMin
+          ? `Convoca al menos ${rosterMin} jugadoras.`
+          : `Este reglamento permite un máximo de ${rosterMax} en acta.`,
+      );
     }
     const match = createMatch({
       teamId: team.id,
@@ -195,10 +201,10 @@ export default function NewMatchPage() {
                 Convocatoria de jugadoras
               </h2>
               <p className="text-[11px] text-muted">
-                Máximo {profile.roster.max} en acta · mínimo {profile.roster.min}.
+                Mínimo {rosterMin} · máximo {rosterMax} en acta.
               </p>
             </div>
-            <span className="badge badge-plum">
+            <span className={countOk ? "badge badge-green" : "badge badge-brick"}>
               {selected.length} / {players.length} convocadas
             </span>
           </div>
@@ -265,8 +271,24 @@ export default function NewMatchPage() {
           <Link href="/partidos" className="btn btn-outline">
             Ver partidos
           </Link>
-          <button type="submit" className="btn btn-primary">
-            <CheckIcon checked /> Crear y abrir pista
+          <button
+            type="submit"
+            className="btn btn-primary"
+            disabled={!countOk}
+            title={
+              countOk
+                ? "Crear el partido y abrir la pista"
+                : selected.length < rosterMin
+                  ? `Convoca al menos ${rosterMin} jugadoras`
+                  : `Máximo ${rosterMax} jugadoras en acta`
+            }
+          >
+            <CheckIcon checked />
+            {countOk
+              ? "Crear y abrir pista"
+              : selected.length < rosterMin
+                ? `Falta${missing === 1 ? "" : "n"} ${missing} jugadora${missing === 1 ? "" : "s"}`
+                : `Máximo ${rosterMax} en acta`}
           </button>
         </footer>
       </form>

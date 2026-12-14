@@ -39,6 +39,7 @@ export async function pushToServer(): Promise<SyncResult> {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         deviceId: deviceId(),
+        club: db.club ?? null,
         teams: db.teams,
         players: db.players,
         opponents: db.opponents,

@@ -1,0 +1,551 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estadísticas Avanzadas — VAO Ontinyent Voley</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'vao-plum': '#5A0852',
+        'vao-green': '#1B8A2F',
+        'vao-red': '#B5230E',
+        'court-wood': '#E8C38E',
+        'court-zone': '#D98245',
+        'court-out': '#F4ECEF',
+        'light-primary': '#5A0852',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFD7F1',
+        'light-on-primary-container': '#390034',
+        'light-secondary': '#006E1E',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C8FFC1',
+        'light-on-secondary-container': '#00390B',
+        'light-tertiary': '#B5230E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDAD4',
+        'light-on-tertiary-container': '#3F0300',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#410002',
+        'light-background': '#FFF7F9',
+        'light-on-background': '#21191E',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E4D6DD',
+        'light-surface-bright': '#FFF7F9',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FEF0F7',
+        'light-surface-container': '#F9EAF1',
+        'light-surface-container-high': '#F3E4EB',
+        'light-surface-container-highest': '#EDDFE5',
+        'light-on-surface': '#21191E',
+        'light-surface-variant': '#F2DDE9',
+        'light-on-surface-variant': '#51434C',
+        'light-outline': '#83727D',
+        'light-outline-variant': '#D5C1CD',
+        'light-inverse-surface': '#362E33',
+        'light-inverse-on-surface': '#FBEDF4',
+        'light-inverse-primary': '#FFACEB',
+        'dark-primary': '#FFACEB',
+        'dark-on-primary': '#5A0852',
+        'dark-primary-container': '#5A0852',
+        'dark-on-primary-container': '#FFD7F1',
+        'dark-secondary': '#74DD76',
+        'dark-on-secondary': '#00390B',
+        'dark-secondary-container': '#005315',
+        'dark-on-secondary-container': '#C8FFC1',
+        'dark-tertiary': '#FFB4A6',
+        'dark-on-tertiary': '#660700',
+        'dark-tertiary-container': '#660700',
+        'dark-on-tertiary-container': '#FFDAD4',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#181116',
+        'dark-on-background': '#EDDFE5',
+        'dark-surface': '#21191E',
+        'dark-surface-dim': '#181116',
+        'dark-surface-bright': '#3F373C',
+        'dark-surface-container-lowest': '#130C11',
+        'dark-surface-container-low': '#21191E',
+        'dark-surface-container': '#251D22',
+        'dark-surface-container-high': '#30282D',
+        'dark-surface-container-highest': '#3B3238',
+        'dark-on-surface': '#EDDFE5',
+        'dark-surface-variant': '#51434C',
+        'dark-on-surface-variant': '#D5C1CD',
+        'dark-outline': '#9E8C97',
+        'dark-outline-variant': '#51434C',
+        'dark-inverse-surface': '#EDDFE5',
+        'dark-inverse-on-surface': '#362E33',
+        'dark-inverse-primary': '#923E84',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Lexend"', 'sans-serif'],
+        'headline': ['"Lexend"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-lg': ['24px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Lexend:wght@500;600;700&amp;family=Red+Hat+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Shared App Shell Header -->
+  <header class="bg-light-surface border-b border-light-outline-variant px-page-margin py-gutter-sm sticky top-0 z-30">
+    <div class="max-w-[1280px] mx-auto flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrBMIZDQiIcLnHkiAqQx8jU8RQQ6TycTopwAg32m01ZwMtwf7trmiGJNvq6OCrBFe0mmCNvOV-cJW32d05875QLkKBJVbDDHt7377JERb-qSkpA9H-5zodwotgWOG1rI6XB4KXJf-vdXqgSuvx8PNLU5J_IgBxeZ0vaX1p7-1-KaleWomcgs1wC4RpqW5knFVjciBzsNSm90aTNh-C2uQOG50FO4qWdvDNmd8kFxKJXczWLqroayTrzwUtMT" alt="Escudo Club VAO Ontinyent" class="w-10 h-10 object-contain">
+        <div>
+          <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface leading-tight">VAO Ontinyent Voley</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Alevín Femenino · Control de banquillo</p>
+        </div>
+      </div>
+
+      <nav aria-label="Navegación principal" class="flex items-center gap-gutter-xs bg-light-surface-container p-gutter-xs rounded-md border border-light-outline-variant">
+        <a href="../partido-en-vivo/PartidoEnVivo.html" class="inline-flex items-center gap-gutter-xs min-h-10 px-gutter-md rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">sports_volleyball</span>
+          <span data-design-text-token="label-lg">Partido en vivo</span>
+        </a>
+        <a href="../alta-partido/AltaPartido.html" class="inline-flex items-center gap-gutter-xs min-h-10 px-gutter-md rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">event_note</span>
+          <span data-design-text-token="label-lg">Alta de partido</span>
+        </a>
+        <a href="../gestion-equipos/GestionEquipos.html" class="inline-flex items-center gap-gutter-xs min-h-10 px-gutter-md rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">groups</span>
+          <span data-design-text-token="label-lg">Equipos</span>
+        </a>
+        <a href="../estadisticas/Estadisticas.html" aria-current="page" class="inline-flex items-center gap-gutter-xs min-h-10 px-gutter-md rounded-sm bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">analytics</span>
+          <span data-design-text-token="label-lg">Estadísticas</span>
+        </a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-sm">
+        <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-md">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">emoji_events</span>
+          <span data-design-text-token="label-md">12 partidos · 44 sets</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-[1280px] w-full mx-auto px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+
+    <!-- Page Title + 4-Dimension Tab Switcher -->
+    <section aria-label="Selector de estadísticas" class="flex flex-wrap items-center justify-between gap-gutter-md">
+      <div>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Centro de estadísticas</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Análisis completo por partido, por jugadora, por equipo o temporada y por set.</p>
+      </div>
+
+      <div role="tablist" aria-label="Dimensiones estadísticas" class="inline-flex flex-wrap items-center gap-gutter-xs bg-light-surface-container p-gutter-xs rounded-md border border-light-outline-variant">
+        <button type="button" role="tab" aria-selected="true" data-tab="partido" onclick="switchStatsTab(&#39;partido&#39;, this)" class="stats-tab inline-flex items-center gap-gutter-xs min-h-10 px-gutter-md rounded-sm bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">scoreboard</span>
+          <span data-design-text-token="label-lg">Por partido</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="jugadora" onclick="switchStatsTab(&#39;jugadora&#39;, this)" class="stats-tab inline-flex items-center gap-gutter-xs min-h-10 px-gutter-md rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person</span>
+          <span data-design-text-token="label-lg">Por jugadora</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="temporada" onclick="switchStatsTab(&#39;temporada&#39;, this)" class="stats-tab inline-flex items-center gap-gutter-xs min-h-10 px-gutter-md rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">leaderboard</span>
+          <span data-design-text-token="label-lg">Por equipo / temporada</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="set" onclick="switchStatsTab(&#39;set&#39;, this)" class="stats-tab inline-flex items-center gap-gutter-xs min-h-10 px-gutter-md rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">view_timeline</span>
+          <span data-design-text-token="label-lg">Por set</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PANEL 1: POR PARTIDO                                      -->
+    <!-- ========================================================= -->
+    <section id="panel-partido" role="tabpanel" aria-label="Estadísticas por partido" class="flex flex-col gap-gutter-lg">
+
+      <!-- Match Context Bar -->
+      <div class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <span data-design-text-token="label-md" class="font-label text-label-md px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container">Victoria Local</span>
+          <div>
+            <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">VAO Ontinyent 3 – 1 CV Xàtiva A</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Jornada 12 · 14/12/2026 · Parciales: 25–19, 22–25, 25–17, 25–21</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-gutter-lg">
+          <div class="text-right">
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Duración total</p>
+            <p data-design-text-token="mono-lg" class="font-mono text-mono-lg tabular-nums text-light-primary">01:28:40</p>
+          </div>
+          <div class="text-right">
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Por set</p>
+            <p data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-light-on-surface">21:10 · 23:45 · 20:15 · 23:30</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Match KPI Cards -->
+      <div class="grid grid-cols-4 gap-gutter-md items-stretch">
+        <article class="h-full bg-light-surface border border-light-outline-variant rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Puntos a favor / en contra</span>
+          <p data-design-text-token="mono-lg" class="font-mono text-mono-lg tabular-nums text-light-on-surface">97 – 82</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary">Diferencia +15 · Mejor racha 7–0</p>
+        </article>
+        <article class="h-full bg-light-surface border border-light-outline-variant rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Cambios de liderato</span>
+          <p data-design-text-token="mono-lg" class="font-mono text-mono-lg tabular-nums text-light-primary">11</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Máxima ventaja +8 (Set 3)</p>
+        </article>
+        <article class="h-full bg-light-surface border border-light-outline-variant rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Efectividad de saque</span>
+          <p data-design-text-token="mono-lg" class="font-mono text-mono-lg tabular-nums text-light-secondary">88,3%</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">94 totales · 68 buenos · 15 directos · 11 malos (11,7% err.)</p>
+        </article>
+        <article class="h-full bg-light-surface border border-light-outline-variant rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Control táctico y acta</span>
+          <p data-design-text-token="mono-lg" class="font-mono text-mono-lg tabular-nums text-light-on-surface">28 rot.</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">10 cambios · 4 TM · 3 sextetos · 2 corr. · 1 anulada</p>
+        </article>
+      </div>
+
+      <!-- 3-Column Match Breakdown -->
+      <div class="grid grid-cols-12 gap-gutter-lg items-stretch">
+        <section class="col-span-4 bg-light-surface border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Puntos por causa</h2>
+          <ul class="flex flex-col gap-gutter-sm">
+            <li class="flex items-center justify-between"><span data-design-text-token="body-md" class="font-body text-body-md">Ataque / remate en pista</span><span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-light-secondary">44 (45,4%)</span></li>
+            <li class="flex items-center justify-between"><span data-design-text-token="body-md" class="font-body text-body-md">Error no forzado rival</span><span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-light-on-surface">31 (32,0%)</span></li>
+            <li class="flex items-center justify-between"><span data-design-text-token="body-md" class="font-body text-body-md">Saque directo (Ace)</span><span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-light-primary">15 (15,5%)</span></li>
+            <li class="flex items-center justify-between"><span data-design-text-token="body-md" class="font-body text-body-md">Bloqueo directo</span><span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-light-on-surface">7 (7,2%)</span></li>
+          </ul>
+        </section>
+
+        <section class="col-span-4 bg-light-surface border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Errores por tipo</h2>
+          <ul class="flex flex-col gap-gutter-sm">
+            <li class="flex items-center justify-between"><span data-design-text-token="body-md" class="font-body text-body-md">Saque malo (red / fuera)</span><span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-light-tertiary">11</span></li>
+            <li class="flex items-center justify-between"><span data-design-text-token="body-md" class="font-body text-body-md">Balón fuera en juego</span><span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-light-tertiary">9</span></li>
+            <li class="flex items-center justify-between"><span data-design-text-token="body-md" class="font-body text-body-md">Red / invasión</span><span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-light-tertiary">4</span></li>
+            <li class="flex items-center justify-between"><span data-design-text-token="body-md" class="font-body text-body-md">Falta de rotación / doble</span><span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-light-tertiary">2</span></li>
+          </ul>
+        </section>
+
+        <section class="col-span-4 bg-light-surface border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Sextetos usados y control</h2>
+          <ul class="flex flex-col gap-gutter-sm">
+            <li class="flex items-center justify-between"><span data-design-text-token="body-md" class="font-body text-body-md">Sexteto A (#4·#7·#9·#11·#14·#18)</span><span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-light-primary">Sets 1, 3, 4</span></li>
+            <li class="flex items-center justify-between"><span data-design-text-token="body-md" class="font-body text-body-md">Sexteto B (#4·#7·#3·#11·#10·#18)</span><span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant">Set 2</span></li>
+            <li class="flex items-center justify-between"><span data-design-text-token="body-md" class="font-body text-body-md">Correcciones de marcador</span><span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-light-on-surface">2</span></li>
+            <li class="flex items-center justify-between"><span data-design-text-token="body-md" class="font-body text-body-md">Acciones anuladas</span><span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-light-on-surface">1</span></li>
+          </ul>
+        </section>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PANEL 2: POR JUGADORA                                     -->
+    <!-- ========================================================= -->
+    <section id="panel-jugadora" role="tabpanel" aria-label="Estadísticas por jugadora" hidden class="flex flex-col gap-gutter-lg">
+
+      <!-- Player Selector Bar -->
+      <div class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <span class="w-11 h-11 rounded-full bg-light-primary text-light-on-primary font-mono text-mono-md flex items-center justify-center">#07</span>
+          <div>
+            <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Lucía Ferrero · Capitana</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Zonas: Z1, Z2, Z3, Z4, Z5, Z6 · Sextetos: A (10 sets), B (4 sets)</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <span data-design-text-token="label-md" class="font-label text-label-md px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container">Impacto +29</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container text-light-on-primary-container">14/14 titular</span>
+        </div>
+      </div>
+
+      <!-- 4 Player Metric Groups -->
+      <div class="grid grid-cols-12 gap-gutter-lg items-stretch">
+        <article class="col-span-3 bg-light-surface border border-light-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Participación</h2>
+          <div class="flex justify-between"><span class="font-body text-body-sm text-light-on-surface-variant">Sets jugados</span><span class="font-mono text-mono-sm tabular-nums">14</span></div>
+          <div class="flex justify-between"><span class="font-body text-body-sm text-light-on-surface-variant">Titularidades</span><span class="font-mono text-mono-sm tabular-nums">14 (100%)</span></div>
+          <div class="flex justify-between"><span class="font-body text-body-sm text-light-on-surface-variant">Tiempo en pista</span><span class="font-mono text-mono-sm tabular-nums">184:20</span></div>
+          <div class="flex justify-between"><span class="font-body text-body-sm text-light-on-surface-variant">Entradas / Salidas</span><span class="font-mono text-mono-sm tabular-nums">2 / 2</span></div>
+          <div class="flex justify-between"><span class="font-body text-body-sm text-light-on-surface-variant">Zonas y sextetos</span><span class="font-mono text-mono-sm tabular-nums">Z1–Z6 · 2</span></div>
+        </article>
+
+        <article class="col-span-3 bg-light-surface border border-light-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Saque</h2>
+          <div class="flex justify-between"><span class="font-body text-body-sm text-light-on-surface-variant">Totales / Buenos</span><span class="font-mono text-mono-sm tabular-nums">46 / 32</span></div>
+          <div class="flex justify-between"><span class="font-body text-body-sm text-light-on-surface-variant">Directos (Aces)</span><span class="font-mono text-mono-sm tabular-nums text-light-primary">10</span></div>
+          <div class="flex justify-between"><span class="font-body text-body-sm text-light-on-surface-variant">Errores (% error)</span><span class="font-mono text-mono-sm tabular-nums text-light-tertiary">4 (8,7%)</span></div>
+          <div class="flex justify-between"><span class="font-body text-body-sm text-light-on-surface-variant">Efectividad</span><span class="font-mono text-mono-sm tabular-nums text-light-secondary">91,3%</span></div>
+          <div class="flex justify-between"><span class="font-body text-body-sm text-light-on-surface-variant">Mejor racha saque</span><span class="font-mono text-mono-sm tabular-nums">6 seguidos</span></div>
+        </article>
+
+        <article class="col-span-3 bg-light-surface border border-light-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Puntos</h2>
+          <div class="flex justify-between"><span class="font-body text-body-sm text-light-on-surface-variant">Totales / Por set</span><span class="font-mono text-mono-sm tabular-nums">58 / 4,1</span></div>
+          <div class="flex justify-between"><span class="font-body text-body-sm text-light-on-surface-variant">% del equipo</span><span class="font-mono text-mono-sm tabular-nums">22,4%</span></div>
+          <div class="flex justify-between"><span class="font-body text-body-sm text-light-on-surface-variant">Por causa</span><span class="font-mono text-mono-sm tabular-nums">42 atq · 10 ace · 6 blq</span></div>
+          <div class="flex justify-between"><span class="font-body text-body-sm text-light-on-surface-variant">En zona 20+</span><span class="font-mono text-mono-sm tabular-nums text-light-primary">14 pts</span></div>
+          <div class="flex justify-between"><span class="font-body text-body-sm text-light-on-surface-variant">En Set Point</span><span class="font-mono text-mono-sm tabular-nums text-light-secondary">5 pts</span></div>
+        </article>
+
+        <article class="col-span-3 bg-light-surface border border-light-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Impacto</h2>
+          <div class="flex justify-between"><span class="font-body text-body-sm text-light-on-surface-variant">Balance +/−</span><span class="font-mono text-mono-sm tabular-nums text-light-secondary">+29</span></div>
+          <div class="flex justify-between"><span class="font-body text-body-sm text-light-on-surface-variant">Rendimiento por set</span><span class="font-mono text-mono-sm tabular-nums">+2,1 / set</span></div>
+          <div class="flex justify-between"><span class="font-body text-body-sm text-light-on-surface-variant">Como titular</span><span class="font-mono text-mono-sm tabular-nums">+27 (14 sets)</span></div>
+          <div class="flex justify-between"><span class="font-body text-body-sm text-light-on-surface-variant">Como suplente</span><span class="font-mono text-mono-sm tabular-nums">+2 (2 entr.)</span></div>
+          <div class="flex justify-between"><span class="font-body text-body-sm text-light-on-surface-variant">Por pareja (#07↔#10)</span><span class="font-mono text-mono-sm tabular-nums text-light-primary">+8</span></div>
+        </article>
+      </div>
+
+      <!-- Touch-Dependent Actions Card -->
+      <section aria-label="Acciones técnicas por toque" class="bg-light-surface-container-low border border-light-outline-variant rounded-lg p-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-start gap-gutter-md max-w-2xl">
+          <span class="material-symbols-outlined text-light-primary text-[28px]" aria-hidden="true">touch_app</span>
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Ataque, recepción, bloqueo, defensa y colocación</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Estas métricas avanzadas se calculan automáticamente cuando se activa el modo de registro por toque y resultado en pista.</p>
+          </div>
+        </div>
+        <span data-design-text-token="label-md" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-md">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add_circle</span>
+          <span>Requieren registrar el toque y su resultado</span>
+        </span>
+      </section>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PANEL 3: POR EQUIPO / TEMPORADA                           -->
+    <!-- ========================================================= -->
+    <section id="panel-temporada" role="tabpanel" aria-label="Estadísticas por equipo y temporada" hidden class="flex flex-col gap-gutter-lg">
+
+      <!-- Season Balance KPIs -->
+      <div class="grid grid-cols-4 gap-gutter-md items-stretch">
+        <article class="h-full bg-light-surface border border-light-outline-variant rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Balance temporada</span>
+          <p data-design-text-token="mono-lg" class="font-mono text-mono-lg tabular-nums text-light-secondary">9V – 3D (75%)</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">12 partidos · Racha actual: 4V</p>
+        </article>
+        <article class="h-full bg-light-surface border border-light-outline-variant rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Sets y puntos</span>
+          <p data-design-text-token="mono-lg" class="font-mono text-mono-lg tabular-nums text-light-on-surface">30–14 sets</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">1.042 a favor · 918 en contra (+124)</p>
+        </article>
+        <article class="h-full bg-light-surface border border-light-outline-variant rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Medias (partido / set)</span>
+          <p data-design-text-token="mono-lg" class="font-mono text-mono-lg tabular-nums text-light-primary">86,8 / 23,7</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Puntos medios · Evolución positiva J1–J12</p>
+        </article>
+        <article class="h-full bg-light-surface border border-light-outline-variant rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Local / Visitante &amp; Regl.</span>
+          <p data-design-text-token="mono-lg" class="font-mono text-mono-lg tabular-nums text-light-on-surface">6–1 / 3–2</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Alevín 2,10 m (8–2) · Copa (1–1)</p>
+        </article>
+      </div>
+
+      <!-- Rankings + Rival Comparison + Squad by Position -->
+      <div class="grid grid-cols-12 gap-gutter-lg items-stretch">
+        <section class="col-span-6 bg-light-surface border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Rankings de plantilla</h2>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <div class="p-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant">
+              <p class="font-label text-label-sm text-light-on-surface-variant">Puntos totales</p>
+              <p class="font-body text-body-md text-light-on-surface">#7 Lucía · <span class="font-mono tabular-nums text-light-primary">142</span></p>
+            </div>
+            <div class="p-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant">
+              <p class="font-label text-label-sm text-light-on-surface-variant">Aces (Saques directos)</p>
+              <p class="font-body text-body-md text-light-on-surface">#7 Lucía · <span class="font-mono tabular-nums text-light-secondary">28</span></p>
+            </div>
+            <div class="p-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant">
+              <p class="font-label text-label-sm text-light-on-surface-variant">Saques buenos</p>
+              <p class="font-body text-body-md text-light-on-surface">#4 Paula · <span class="font-mono tabular-nums text-light-on-surface">118</span></p>
+            </div>
+            <div class="p-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant">
+              <p class="font-label text-label-sm text-light-on-surface-variant">Minutos en pista</p>
+              <p class="font-body text-body-md text-light-on-surface">#7 Lucía · <span class="font-mono tabular-nums text-light-on-surface">512:40</span></p>
+            </div>
+            <div class="p-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant">
+              <p class="font-label text-label-sm text-light-on-surface-variant">Titularidades</p>
+              <p class="font-body text-body-md text-light-on-surface">#7 Lucía · <span class="font-mono tabular-nums text-light-on-surface">42/44</span></p>
+            </div>
+            <div class="p-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant">
+              <p class="font-label text-label-sm text-light-on-surface-variant">Menos errores</p>
+              <p class="font-body text-body-md text-light-on-surface">#18 Clara · <span class="font-mono tabular-nums text-light-secondary">6</span></p>
+            </div>
+          </div>
+        </section>
+
+        <section class="col-span-6 bg-light-surface border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Comparativa vs Rival · CV Xàtiva A</h2>
+            <span data-design-text-token="label-md" class="font-label text-label-md px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container">2–0 H2H</span>
+          </div>
+          <ul class="flex flex-col gap-gutter-sm">
+            <li class="flex items-center justify-between"><span class="font-body text-body-md">Puntos por set (VAO vs Rival)</span><span class="font-mono text-mono-md tabular-nums">24,1 vs 20,4</span></li>
+            <li class="flex items-center justify-between"><span class="font-body text-body-md">Efectividad de saque</span><span class="font-mono text-mono-md tabular-nums text-light-secondary">87,2% vs 79,5%</span></li>
+            <li class="flex items-center justify-between"><span class="font-body text-body-md">Aportación por posición (Z4 / Z2 / Z3)</span><span class="font-mono text-mono-sm tabular-nums text-light-primary">42% · 34% · 24%</span></li>
+            <li class="flex items-center justify-between"><span class="font-body text-body-md">Evolución individual media (J1 → J12)</span><span class="font-mono text-mono-md tabular-nums text-light-secondary">+14,8%</span></li>
+          </ul>
+        </section>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PANEL 4: POR SET                                          -->
+    <!-- ========================================================= -->
+    <section id="panel-set" role="tabpanel" aria-label="Estadísticas por set" hidden class="flex flex-col gap-gutter-lg">
+
+      <!-- Set Selector + Summary -->
+      <div class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-xs">
+          <button type="button" onclick="selectSetView(1, this)" class="set-btn px-gutter-md py-gutter-xs rounded-md bg-light-primary text-light-on-primary font-label text-label-md">Set 1 (25–19)</button>
+          <button type="button" onclick="selectSetView(2, this)" class="set-btn px-gutter-md py-gutter-xs rounded-md bg-light-surface-container text-light-on-surface-variant font-label text-label-md">Set 2 (22–25)</button>
+          <button type="button" onclick="selectSetView(3, this)" class="set-btn px-gutter-md py-gutter-xs rounded-md bg-light-surface-container text-light-on-surface-variant font-label text-label-md">Set 3 (25–17)</button>
+          <button type="button" onclick="selectSetView(4, this)" class="set-btn px-gutter-md py-gutter-xs rounded-md bg-light-surface-container text-light-on-surface-variant font-label text-label-md">Set 4 (25–21)</button>
+        </div>
+        <div class="flex items-center gap-gutter-md">
+          <span id="set-winner-badge" class="font-label text-label-md px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container">Ganador: VAO Ontinyent</span>
+          <span id="set-meta-text" class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant">Duración 21:10 · 7 rotaciones · 2 cambios</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-12 gap-gutter-lg items-stretch">
+        <section class="col-span-7 bg-light-surface border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Saques y puntos por jugadora en el set</h2>
+          <p id="set-sexteto-text" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Sexteto inicial: #4 Paula · #7 Lucía · #9 Martina · #11 Vega · #14 Valeria · #18 Clara</p>
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+              <tr>
+                <th scope="col" class="py-gutter-xs px-gutter-sm font-label text-label-md text-light-on-surface-variant">Jugadora</th>
+                <th scope="col" class="py-gutter-xs px-gutter-sm font-label text-label-md text-light-on-surface-variant text-right">Saques</th>
+                <th scope="col" class="py-gutter-xs px-gutter-sm font-label text-label-md text-light-on-surface-variant text-right">Aces</th>
+                <th scope="col" class="py-gutter-xs px-gutter-sm font-label text-label-md text-light-on-surface-variant text-right">Puntos</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant">
+              <tr><td class="py-gutter-xs px-gutter-sm font-body text-body-md">#07 Lucía Ferrero</td><td class="py-gutter-xs px-gutter-sm font-mono text-mono-sm tabular-nums text-right">6 (5/1)</td><td class="py-gutter-xs px-gutter-sm font-mono text-mono-sm tabular-nums text-right text-light-primary">2</td><td class="py-gutter-xs px-gutter-sm font-mono text-mono-sm tabular-nums text-right text-light-secondary">7</td></tr>
+              <tr><td class="py-gutter-xs px-gutter-sm font-body text-body-md">#04 Paula Revert</td><td class="py-gutter-xs px-gutter-sm font-mono text-mono-sm tabular-nums text-right">5 (5/0)</td><td class="py-gutter-xs px-gutter-sm font-mono text-mono-sm tabular-nums text-right text-light-primary">1</td><td class="py-gutter-xs px-gutter-sm font-mono text-mono-sm tabular-nums text-right text-light-secondary">5</td></tr>
+              <tr><td class="py-gutter-xs px-gutter-sm font-body text-body-md">#11 Vega Torró</td><td class="py-gutter-xs px-gutter-sm font-mono text-mono-sm tabular-nums text-right">4 (3/1)</td><td class="py-gutter-xs px-gutter-sm font-mono text-mono-sm tabular-nums text-right text-light-primary">1</td><td class="py-gutter-xs px-gutter-sm font-mono text-mono-sm tabular-nums text-right text-light-secondary">4</td></tr>
+              <tr><td class="py-gutter-xs px-gutter-sm font-body text-body-md">#09 Martina Sanchis</td><td class="py-gutter-xs px-gutter-sm font-mono text-mono-sm tabular-nums text-right">4 (4/0)</td><td class="py-gutter-xs px-gutter-sm font-mono text-mono-sm tabular-nums text-right text-light-primary">0</td><td class="py-gutter-xs px-gutter-sm font-mono text-mono-sm tabular-nums text-right text-light-secondary">4</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="col-span-5 bg-light-surface border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Parciales y últimos puntos del set</h2>
+          <p id="set-partials-text" class="font-mono text-mono-sm tabular-nums text-light-primary bg-light-primary-container px-gutter-sm py-gutter-xs rounded-md">Parciales: 5–3 · 10–7 · 15–11 · 20–16 · 25–19</p>
+          <ul class="flex flex-col gap-gutter-xs">
+            <li class="flex items-center justify-between"><span class="font-mono text-mono-sm tabular-nums">22–17</span><span class="font-body text-body-sm">Remate Z4 · #7 Lucía Ferrero</span></li>
+            <li class="flex items-center justify-between"><span class="font-mono text-mono-sm tabular-nums">23–18</span><span class="font-body text-body-sm">Error saque rival</span></li>
+            <li class="flex items-center justify-between"><span class="font-mono text-mono-sm tabular-nums">24–19</span><span class="font-body text-body-sm">Bloqueo Z3 · #11 Vega Torró</span></li>
+            <li class="flex items-center justify-between"><span class="font-mono text-mono-sm tabular-nums text-light-secondary">25–19</span><span class="font-body text-body-sm font-semibold text-light-secondary">Saque directo (Set Point) · #4 Paula Revert</span></li>
+          </ul>
+        </section>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    function switchStatsTab(tabId, btn) {
+      const panels = ['partido', 'jugadora', 'temporada', 'set'];
+      panels.forEach((id) => {
+        document.getElementById('panel-' + id).hidden = id !== tabId;
+      });
+      document.querySelectorAll('.stats-tab').forEach((el) => {
+        const active = el === btn;
+        el.setAttribute('aria-selected', active ? 'true' : 'false');
+        el.className = active
+          ? 'stats-tab inline-flex items-center gap-gutter-xs min-h-10 px-gutter-md rounded-sm bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change'
+          : 'stats-tab inline-flex items-center gap-gutter-xs min-h-10 px-gutter-md rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-high font-label text-label-lg transition-colors duration-state-change';
+      });
+    }
+
+    const setDetails = {
+      1: { winner: 'Ganador: VAO Ontinyent', meta: 'Duración 21:10 · 7 rotaciones · 2 cambios', partials: 'Parciales: 5–3 · 10–7 · 15–11 · 20–16 · 25–19' },
+      2: { winner: 'Ganador: CV Xàtiva A', meta: 'Duración 23:45 · 8 rotaciones · 3 cambios', partials: 'Parciales: 4–5 · 9–10 · 14–16 · 18–20 · 22–25' },
+      3: { winner: 'Ganador: VAO Ontinyent', meta: 'Duración 20:15 · 6 rotaciones · 2 cambios', partials: 'Parciales: 5–2 · 10–5 · 15–9 · 20–13 · 25–17' },
+      4: { winner: 'Ganador: VAO Ontinyent', meta: 'Duración 23:30 · 7 rotaciones · 3 cambios', partials: 'Parciales: 5–4 · 10–9 · 15–13 · 20–17 · 25–21' }
+    };
+
+    function selectSetView(num, btn) {
+      document.querySelectorAll('.set-btn').forEach((el) => {
+        el.className = 'set-btn px-gutter-md py-gutter-xs rounded-md bg-light-surface-container text-light-on-surface-variant font-label text-label-md';
+      });
+      btn.className = 'set-btn px-gutter-md py-gutter-xs rounded-md bg-light-primary text-light-on-primary font-label text-label-md';
+      const data = setDetails[num];
+      document.getElementById('set-winner-badge').textContent = data.winner;
+      document.getElementById('set-meta-text').textContent = data.meta;
+      document.getElementById('set-partials-text').textContent = data.partials;
+    }
+  </script>
+
+
+</body></html>

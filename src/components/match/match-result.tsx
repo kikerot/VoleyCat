@@ -18,6 +18,12 @@ interface MatchResultProps {
   onExit: () => void;
   onReopen: () => void;
   onReset: () => void;
+  /** Texto del botón de salida (p. ej. "Volver a pista rápida"). */
+  exitLabel?: string;
+  /** Aviso bajo la cabecera (partidos sin cuenta, importados…). */
+  note?: string;
+  /** Exportación a Excel; solo la pista rápida la ofrece. */
+  onExport?: () => void;
 }
 
 export function MatchResult({
@@ -31,6 +37,9 @@ export function MatchResult({
   onExit,
   onReopen,
   onReset,
+  exitLabel = "Volver a partidos",
+  note,
+  onExport,
 }: MatchResultProps) {
   const stats = useMemo(() => computeStats(events, rules, now), [events, rules, now]);
   const byId = useMemo(() => new Map(roster.map((p) => [p.id, p])), [roster]);
@@ -40,17 +49,28 @@ export function MatchResult({
     <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-4 px-4 py-5">
       <div className="flex items-center justify-between">
         <button className="btn btn-outline h-10 px-3 text-[12px]" onClick={onExit}>
-          ← Volver a partidos
+          ← {exitLabel}
         </button>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap justify-end gap-2">
           <button className="btn btn-outline h-10 px-3 text-[12px]" onClick={onReopen}>
             Reabrir
           </button>
+          {onExport && (
+            <button className="btn btn-soft h-10 px-3 text-[12px]" onClick={onExport}>
+              Exportar a Excel
+            </button>
+          )}
           <button className="btn btn-primary h-10 px-3 text-[12px]" onClick={onReset}>
             Nuevo partido
           </button>
         </div>
       </div>
+
+      {note && (
+        <p className="rounded-md border border-plum/30 bg-plum-soft px-3 py-2 text-[12px] leading-snug text-plum-ink">
+          {note}
+        </p>
+      )}
 
       <header className="card overflow-hidden">
         <div className={cn("h-1.5 w-full", won ? "bg-green" : "bg-brick")} />

@@ -6,21 +6,19 @@ import { cn } from "@/lib/utils";
 interface CourtToolbarProps {
   state: MatchState;
   serving: Side;
-  aceMode: boolean;
   stats: { good: number; bad: number; aces: number };
   onRotate: (side: Side) => void;
   onSetServing: (side: Side) => void;
-  onToggleAce: () => void;
+  onAce: () => void;
 }
 
 export function CourtToolbar({
   state,
   serving,
-  aceMode,
   stats,
   onRotate,
   onSetServing,
-  onToggleAce,
+  onAce,
 }: CourtToolbarProps) {
   const live = state.status === "live";
 
@@ -76,16 +74,29 @@ export function CourtToolbar({
 
         <button
           type="button"
-          onClick={onToggleAce}
-          aria-pressed={aceMode}
+          onClick={onAce}
+          disabled={!live}
+          title={
+            serving === "us"
+              ? "Anotar saque directo (ace): punto para nosotras"
+              : "El rival saca directo: punto para el rival"
+          }
           className={cn(
             "btn min-h-10 gap-1.5 px-3 text-[12px]",
-            aceMode
+            serving === "us"
               ? "border-green bg-green-soft text-green-ink"
-              : "btn-outline",
+              : "border-brick bg-brick-soft text-brick-ink",
           )}
         >
-          <BoltIcon /> Saque directo: <strong>{aceMode ? "Sí" : "No"}</strong>
+          <BoltIcon /> Saque directo
+          <span
+            className={cn(
+              "rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider",
+              serving === "us" ? "bg-green text-white" : "bg-brick text-white",
+            )}
+          >
+            +1 {serving === "us" ? "nosotras" : "rival"}
+          </span>
         </button>
       </div>
 

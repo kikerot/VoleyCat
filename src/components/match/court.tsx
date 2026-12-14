@@ -105,7 +105,11 @@ export function Court({
     if (!moveActive) return;
     const p = rel(e.clientX, e.clientY);
     setDrag({ id, from: zone, x: p.x, y: p.y, moved: false });
-    (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+    try {
+      (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+    } catch {
+      // punteros sintéticos o no activos
+    }
   }
 
   function handlePointerMove(e: React.PointerEvent) {
@@ -218,6 +222,7 @@ export function Court({
                 <button
                   key={`empty-${zone}`}
                   type="button"
+                  data-lineup-zone={zone}
                   onClick={(e) => {
                     e.stopPropagation();
                     onEmptyTap?.(zone);
@@ -240,6 +245,7 @@ export function Court({
               <button
                 key={id}
                 type="button"
+                data-lineup-zone={zone}
                 onPointerDown={(e) => handlePointerDown(e, id, zone)}
                 onPointerMove={handlePointerMove}
                 onPointerUp={(e) => handlePointerUp(e, id, zone)}

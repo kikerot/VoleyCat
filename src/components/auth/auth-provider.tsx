@@ -6,6 +6,8 @@ export interface SessionUser {
   id: string;
   username: string;
   email: string;
+  role: "member" | "superadmin";
+  status: "pending" | "active" | "rejected";
 }
 
 interface AuthValue {

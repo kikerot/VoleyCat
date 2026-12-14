@@ -1,8 +1,6 @@
 import {
-  checkSetWon,
   isDecidingSet,
   matchIsOver,
-  setRuleFor,
   type RulesProfile,
 } from "./rules";
 import type {
@@ -190,10 +188,8 @@ export function applyEvent(state: MatchState, event: MatchEvent, rules: RulesPro
         };
       }
 
-      const rule = setRuleFor(rules, state.currentSet);
-      if (checkSetWon(rule, score, rally.winner)) {
-        next = closeSet(next, rules, event.at, rally.winner);
-      }
+      // El set NO se cierra solo al llegar a 25 con 2 de ventaja: la mesa
+      // oficial puede corregir el marcador. Se cierra con `set.end`.
       return next;
     }
 
