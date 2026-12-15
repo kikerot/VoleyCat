@@ -72,7 +72,7 @@ export default function ClubPage() {
 
       <div className="grid grid-cols-12 items-start gap-4">
         {/* Club */}
-        <div className="col-span-12 flex flex-col gap-4 lg:col-span-7">
+        <div className="col-span-12 flex flex-col gap-4 lg:order-2 lg:col-span-5">
           {club ? (
             <ClubForm key={club.id} club={club} onSaved={() => setSavedNote("Club guardado")} />
           ) : (
@@ -83,7 +83,7 @@ export default function ClubPage() {
         {/* Equipos */}
         <section
           aria-label="Equipos del club"
-          className="card col-span-12 flex flex-col gap-4 p-4 lg:col-span-5 lg:p-5"
+          className="card col-span-12 flex flex-col gap-4 p-4 lg:order-1 lg:col-span-7 lg:p-5"
         >
           <header className="flex items-center justify-between gap-2">
             <h2 className="font-display text-[19px] font-semibold text-ink">Equipos del club</h2>
@@ -156,7 +156,11 @@ export default function ClubPage() {
 
                   {expanded && (
                     <div className="border-t border-line p-3">
-                      <SquadEditor teamId={team.id} teamName={team.name} />
+                      <SquadEditor
+                        teamId={team.id}
+                        teamName={team.name}
+                        teamCategory={team.category}
+                      />
                     </div>
                   )}
                 </li>

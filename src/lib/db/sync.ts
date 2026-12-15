@@ -33,6 +33,8 @@ export interface SyncPlayer {
   name: string;
   number: number;
   position: string;
+  categoryYear?: number | null;
+  birthYear?: number | null;
   isLibero: boolean;
   active: boolean;
   createdAt: string;
@@ -152,6 +154,8 @@ export async function syncAll(db: Database, payload: SyncPayload, userId: string
         name: player.name,
         number: player.number,
         position: player.position,
+        categoryYear: player.categoryYear ?? null,
+        birthYear: player.birthYear ?? null,
         isLibero: player.isLibero,
         active: player.active,
         createdAt: new Date(player.createdAt),
@@ -163,6 +167,8 @@ export async function syncAll(db: Database, payload: SyncPayload, userId: string
           name: player.name,
           number: player.number,
           position: player.position,
+          categoryYear: player.categoryYear ?? null,
+          birthYear: player.birthYear ?? null,
           isLibero: player.isLibero,
           active: player.active,
         },

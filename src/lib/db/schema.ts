@@ -102,6 +102,10 @@ export const players = pgTable(
     number: integer("number").notNull(),
     /** polivalente | colocadora | opuesta | central | receptora | libero | null */
     position: text("position"),
+    /** Categorías inferiores: 1 = primer año, 2 = segundo año. */
+    categoryYear: integer("category_year"),
+    /** Sénior: año de nacimiento. */
+    birthYear: integer("birth_year"),
     isLibero: boolean("is_libero").notNull().default(false),
     active: boolean("active").notNull().default(true),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

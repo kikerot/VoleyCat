@@ -30,6 +30,10 @@ export interface Player {
   number: number;
   position: PlayerPosition;
   isLibero: boolean;
+  /** Categorías inferiores: 1 = primer año, 2 = segundo año. */
+  categoryYear?: 1 | 2 | null;
+  /** Senior: año de nacimiento. */
+  birthYear?: number | null;
   active: boolean;
   createdAt: string;
 }
@@ -249,7 +253,13 @@ export function getActiveTeam(db: Db): Team | undefined {
 
 export function addPlayer(
   teamId: string,
-  input: { name: string; number: number; position: PlayerPosition },
+  input: {
+    name: string;
+    number: number;
+    position: PlayerPosition;
+    categoryYear?: 1 | 2 | null;
+    birthYear?: number | null;
+  },
 ): { ok: true; player: Player } | { ok: false; error: string } {
   const db = readDb();
   if (db.players.some((p) => p.teamId === teamId && p.number === input.number)) {
@@ -262,6 +272,8 @@ export function addPlayer(
     number: input.number,
     position: input.position,
     isLibero: input.position === "libero",
+    categoryYear: input.categoryYear ?? null,
+    birthYear: input.birthYear ?? null,
     active: true,
     createdAt: new Date().toISOString(),
   };

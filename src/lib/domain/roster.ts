@@ -25,3 +25,22 @@ export const PLAYER_POSITION_OPTIONS: { id: PlayerPosition; label: string }[] = 
   { id: "receptora", label: "Receptora" },
   { id: "libero", label: "Líbero" },
 ];
+
+export const SENIOR_CATEGORY = "Sénior";
+
+export function isSeniorCategory(category?: string | null): boolean {
+  return category === SENIOR_CATEGORY;
+}
+
+/** Texto corto del año de categoría o año de nacimiento. */
+export function playerYearLabel(
+  player: { categoryYear?: number | null; birthYear?: number | null },
+  category?: string | null,
+): string {
+  if (isSeniorCategory(category)) {
+    return player.birthYear ? String(player.birthYear) : "—";
+  }
+  if (player.categoryYear === 1) return "1.er año";
+  if (player.categoryYear === 2) return "2.º año";
+  return "—";
+}
