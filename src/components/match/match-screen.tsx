@@ -449,7 +449,10 @@ export function MatchScreen({
             }}
           />
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
+          <div
+            data-tour="match-controls"
+            className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2"
+          >
             <div className="flex items-center gap-1.5">
               <button
                 type="button"

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { MatchScreen } from "@/components/match/match-screen";
 import { FloatingLogoMenu } from "@/components/match/floating-logo-menu";
 import { GuestRosterModal } from "@/components/guest/guest-roster-modal";
+import { GuestWalkthrough } from "@/components/guest/guest-walkthrough";
 import { DEFAULT_RULES_ID, getRules } from "@/lib/domain/rules";
 import {
   clearGuestMatch,
@@ -118,6 +119,8 @@ export function GuestMatch() {
           onSave={saveRoster}
         />
       )}
+
+      <GuestWalkthrough />
     </div>
   );
 }

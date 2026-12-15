@@ -23,7 +23,7 @@ export function CourtToolbar({
   const live = state.status === "live";
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className="flex flex-wrap items-center justify-between gap-2" data-tour="toolbar">
       <div className="flex flex-wrap items-center gap-1 sm:gap-2">
         <button
           type="button"
@@ -37,13 +37,17 @@ export function CourtToolbar({
           type="button"
           onClick={onTechnicalFault}
           disabled={!live}
+          data-tour="fault"
           className="btn btn-reset min-h-10 px-1.5 text-[12px] sm:px-3"
           title="Registrar falta técnica"
         >
           <WarningIcon /> Falta<span className="hidden sm:inline"> técnica</span>
         </button>
 
-        <div className="inline-flex items-center gap-0.5 rounded-md border border-line bg-surface-3 p-0.5 sm:gap-1 sm:p-1">
+        <div
+          data-tour="serve"
+          className="inline-flex items-center gap-0.5 rounded-md border border-line bg-surface-3 p-0.5 sm:gap-1 sm:p-1"
+        >
           <button
             type="button"
             onClick={() => onSetServing("us")}
@@ -76,6 +80,7 @@ export function CourtToolbar({
           type="button"
           onClick={onAce}
           disabled={!live}
+          data-tour="ace"
           title={
             serving === "us"
               ? "Anotar saque directo (ace): punto para nosotras"

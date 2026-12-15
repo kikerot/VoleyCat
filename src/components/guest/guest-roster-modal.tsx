@@ -74,7 +74,10 @@ export function GuestRosterModal({ initial, onClose, onSave }: GuestRosterModalP
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-ink/45 p-4 backdrop-blur-sm">
-      <div className="card flex max-h-[90dvh] w-full max-w-2xl flex-col p-4 sm:p-5">
+      <div
+        data-tour="roster-modal"
+        className="card flex max-h-[90dvh] w-full max-w-2xl flex-col p-4 sm:p-5"
+      >
         <header className="flex items-start justify-between gap-3">
           <div>
             <p className="eyebrow">Pista rápida</p>
@@ -185,7 +188,12 @@ export function GuestRosterModal({ initial, onClose, onSave }: GuestRosterModalP
             <button type="button" onClick={onClose} className="btn btn-outline h-10 px-3 text-[12px]">
               Cancelar
             </button>
-            <button type="button" onClick={accept} className="btn btn-primary h-10 px-4 text-[12px]">
+            <button
+              type="button"
+              onClick={accept}
+              data-tour="roster-save"
+              className="btn btn-primary h-10 px-4 text-[12px]"
+            >
               Guardar plantilla
             </button>
           </div>

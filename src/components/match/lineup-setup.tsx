@@ -142,7 +142,7 @@ export function LineupSetup({
   }
 
   return (
-    <div className="flex h-full flex-col gap-3">
+    <div className="flex h-full flex-col gap-3" data-tour="lineup-setup">
       <div className="flex items-start justify-between gap-2">
         <div>
           <h2 className="font-display text-[17px] font-semibold text-ink">{title}</h2>
@@ -239,6 +239,7 @@ export function LineupSetup({
           <button
             type="button"
             onClick={onAddPlayers}
+            data-tour="open-roster"
             className="mt-2 flex w-full items-center justify-center gap-2 rounded-md border border-dashed border-plum/40 bg-plum-soft/40 px-3 py-3 text-[12px] font-semibold text-plum-ink transition-colors hover:bg-plum-soft"
           >
             <PlusIcon /> Completar equipo y abrir la pista
@@ -291,6 +292,7 @@ export function LineupSetup({
         )}
         <button
           type="button"
+          data-tour="lineup-start"
           className="btn btn-primary flex-1"
           disabled={filled !== 6}
           onClick={onStart}

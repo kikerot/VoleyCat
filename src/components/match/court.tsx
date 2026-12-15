@@ -151,7 +151,7 @@ export function Court({
   const ourHalfLabel = ourHalfLeft ? "Campo propio · nosotras" : "Campo propio · nosotras";
 
   return (
-    <div className={cn("flex flex-1 flex-col gap-1.5", className)}>
+    <div className={cn("flex flex-1 flex-col gap-1.5", className)} data-tour="court">
       {/* Bandas superiores */}
       <Bands row="top" leftSide={leftSide} rightSide={rightSide} onTap={onBallTap} enabled={ballActive} />
 
