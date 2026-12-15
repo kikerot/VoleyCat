@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   addPlayer,
   createOpponent,
+  createTeam,
   getActiveTeam,
   removeOpponent,
   removePlayer,
@@ -14,13 +15,19 @@ import {
   updatePlayer,
   updateTeamStaff,
   useDb,
+  TEAM_CATEGORIES,
   type Player,
   type PlayerPosition,
   type Team,
+  type TeamCategory,
 } from "@/lib/local/store";
 import { computeStats } from "@/lib/domain/stats";
 import { getRules } from "@/lib/domain/rules";
-import { PLAYER_POSITION_OPTIONS } from "@/lib/domain/roster";
+import {
+  isSeniorCategory,
+  playerYearLabel,
+  PLAYER_POSITION_OPTIONS,
+} from "@/lib/domain/roster";
 import { formatClock } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 
@@ -40,16 +47,24 @@ export default function TeamPage() {
   const [name, setName] = useState("");
   const [number, setNumber] = useState("");
   const [position, setPosition] = useState<PlayerPosition>("polivalente");
+  const [categoryYear, setCategoryYear] = useState<"" | "1" | "2">("");
+  const [birthYear, setBirthYear] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [editingTeam, setEditingTeam] = useState(false);
   const [teamName, setTeamName] = useState(team?.name ?? "");
+
+  const [newTeamName, setNewTeamName] = useState("");
+  const [newTeamCategory, setNewTeamCategory] = useState<TeamCategory>("Alevín");
+  const [newTeamError, setNewTeamError] = useState<string | null>(null);
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState<{
     name: string;
     number: string;
     position: PlayerPosition;
-  }>({ name: "", number: "", position: "polivalente" });
+    categoryYear: "" | "1" | "2";
+    birthYear: string;
+  }>({ name: "", number: "", position: "polivalente", categoryYear: "", birthYear: "" });
 
   const [rivalName, setRivalName] = useState("");
   const [editingRival, setEditingRival] = useState<string | null>(null);
@@ -85,6 +100,45 @@ export default function TeamPage() {
     return <p className="py-10 text-center text-muted">No hay equipo configurado.</p>;
   }
 
+  const senior = isSeniorCategory(team.category);
+
+  function parseYearFields(
+    catYear: "" | "1" | "2",
+    yearString: string,
+  ):
+    | { ok: true; categoryYear: 1 | 2 | null; birthYear: number | null }
+    | { ok: false; error: string } {
+    if (senior) {
+      const raw = yearString.trim();
+      if (!raw) return { ok: true, categoryYear: null, birthYear: null };
+      const year = Number(raw);
+      if (!Number.isInteger(year) || year < 1900 || year > 2100) {
+        return { ok: false, error: "El año de nacimiento debe ser un número de 4 cifras." };
+      }
+      return { ok: true, categoryYear: null, birthYear: year };
+    }
+    return {
+      ok: true,
+      categoryYear: catYear === "1" ? 1 : catYear === "2" ? 2 : null,
+      birthYear: null,
+    };
+  }
+
+  function submitTeam(e: React.FormEvent) {
+    e.preventDefault();
+    setNewTeamError(null);
+    if (!newTeamName.trim()) return setNewTeamError("Escribe un nombre para el equipo.");
+    if (db.teams.some((t) => t.name.toLowerCase() === newTeamName.trim().toLowerCase())) {
+      return setNewTeamError("Ya existe un equipo con ese nombre.");
+    }
+    const created = createTeam(newTeamName, newTeamCategory);
+    setNewTeamName("");
+    setNewTeamError(null);
+    if (!db.activeTeamId) {
+      setTeamName(created.name);
+    }
+  }
+
   function submitPlayer(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -93,10 +147,20 @@ export default function TeamPage() {
     if (!Number.isInteger(num) || num < 0 || num > 99) {
       return setError("El dorsal debe ser un número entre 0 y 99.");
     }
-    const result = addPlayer(team!.id, { name, number: num, position });
+    const yearFields = parseYearFields(categoryYear, birthYear);
+    if (!yearFields.ok) return setError(yearFields.error);
+    const result = addPlayer(team!.id, {
+      name,
+      number: num,
+      position,
+      categoryYear: yearFields.categoryYear,
+      birthYear: yearFields.birthYear,
+    });
     if (!result.ok) return setError(result.error);
     setName("");
     setNumber("");
+    setCategoryYear("");
+    setBirthYear("");
   }
 
   function submitRival(e: React.FormEvent) {
@@ -109,7 +173,13 @@ export default function TeamPage() {
   function startEdit(p: Player) {
     setError(null);
     setEditingId(p.id);
-    setDraft({ name: p.name, number: String(p.number), position: p.position });
+    setDraft({
+      name: p.name,
+      number: String(p.number),
+      position: p.position,
+      categoryYear: p.categoryYear === 1 ? "1" : p.categoryYear === 2 ? "2" : "",
+      birthYear: p.birthYear ? String(p.birthYear) : "",
+    });
   }
 
   function cancelEdit() {
@@ -129,12 +199,16 @@ export default function TeamPage() {
     if (players.some((x) => x.id !== p.id && x.number === number)) {
       return setError(`El dorsal ${number} ya está ocupado en este equipo.`);
     }
+    const yearFields = parseYearFields(draft.categoryYear, draft.birthYear);
+    if (!yearFields.ok) return setError(yearFields.error);
 
     updatePlayer(p.id, {
       name,
       number,
       position: draft.position,
       isLibero: draft.position === "libero",
+      categoryYear: yearFields.categoryYear,
+      birthYear: yearFields.birthYear,
     });
     setEditingId(null);
   }
@@ -208,7 +282,7 @@ export default function TeamPage() {
           onSubmit={submitPlayer}
           className="grid grid-cols-12 items-end gap-2 rounded-md border border-line bg-surface-2 p-3"
         >
-          <label className="col-span-12 flex flex-col sm:col-span-4">
+          <label className="col-span-12 flex flex-col sm:col-span-3">
             <span className="mb-1 text-[11px] font-semibold text-ink">Nombre de jugadora</span>
             <input
               value={name}
@@ -241,7 +315,34 @@ export default function TeamPage() {
               ))}
             </select>
           </label>
-          <button type="submit" className="btn btn-primary col-span-12 sm:col-span-3">
+          <label className="col-span-12 flex flex-col sm:col-span-2">
+            <span className="mb-1 text-[11px] font-semibold text-ink">
+              {senior ? "Nacimiento" : "Año"}
+            </span>
+            {senior ? (
+              <input
+                value={birthYear}
+                onChange={(e) => setBirthYear(e.target.value.replace(/\D/g, "").slice(0, 4))}
+                inputMode="numeric"
+                maxLength={4}
+                placeholder="2004"
+                aria-label="Año de nacimiento"
+                className="field px-1 text-center font-mono text-[12px]"
+              />
+            ) : (
+              <select
+                value={categoryYear}
+                onChange={(e) => setCategoryYear(e.target.value as "" | "1" | "2")}
+                aria-label="Año de categoría"
+                className="field px-1 text-[12px]"
+              >
+                <option value="">Vacío</option>
+                <option value="1">1.er año</option>
+                <option value="2">2.º año</option>
+              </select>
+            )}
+          </label>
+          <button type="submit" className="btn btn-primary col-span-12 sm:col-span-2">
             Añadir
           </button>
           <p className="col-span-12 text-[10px] leading-snug text-muted">
@@ -261,6 +362,7 @@ export default function TeamPage() {
               <tr>
                 <th>Dorsal</th>
                 <th>Jugadora</th>
+                <th>{senior ? "Nacimiento" : "Año"}</th>
                 <th className="text-right">Sets</th>
                 <th className="text-right">Minutos</th>
                 <th aria-label="Acciones" />
@@ -328,6 +430,48 @@ export default function TeamPage() {
                       )}
                     </td>
 
+                    <td className="w-28">
+                      {editing ? (
+                        senior ? (
+                          <input
+                            value={draft.birthYear}
+                            onChange={(e) =>
+                              setDraft((d) => ({
+                                ...d,
+                                birthYear: e.target.value.replace(/\D/g, "").slice(0, 4),
+                              }))
+                            }
+                            onKeyDown={(e) => rowKeys(e, p)}
+                            inputMode="numeric"
+                            maxLength={4}
+                            placeholder="Vacío"
+                            aria-label={`Año de nacimiento de ${p.name}`}
+                            className="field h-9 w-20 min-h-0 px-1 text-center font-mono text-[11px]"
+                          />
+                        ) : (
+                          <select
+                            value={draft.categoryYear}
+                            onChange={(e) =>
+                              setDraft((d) => ({
+                                ...d,
+                                categoryYear: e.target.value as "" | "1" | "2",
+                              }))
+                            }
+                            onKeyDown={(e) => rowKeys(e, p)}
+                            aria-label={`Año de categoría de ${p.name}`}
+                            className="field h-9 min-h-0 w-24 px-1 text-[11px]"
+                          >
+                            <option value="">Vacío</option>
+                            <option value="1">1.er año</option>
+                            <option value="2">2.º año</option>
+                          </select>
+                        )
+                      ) : (
+                        <span className="font-mono text-[11px] text-muted">
+                          {playerYearLabel(p, team.category)}
+                        </span>
+                      )}
+                    </td>
                     <td className="tnum text-right font-mono">{t?.sets ?? 0}</td>
                     <td className="tnum text-right font-mono">{formatClock(t?.ms ?? 0)}</td>
                     <td className="text-right">
@@ -382,7 +526,7 @@ export default function TeamPage() {
               })}
               {players.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="py-8 text-center text-muted">
+                  <td colSpan={6} className="py-8 text-center text-muted">
                     Añade la primera jugadora.
                   </td>
                 </tr>
@@ -392,8 +536,9 @@ export default function TeamPage() {
         </div>
       </section>
 
-      {/* Rivales */}
-      <section aria-label="Equipos rivales" className="card col-span-12 flex flex-col gap-4 p-4 lg:col-span-5 lg:p-5">
+      {/* Rivales y alta de equipos */}
+      <div className="col-span-12 flex flex-col gap-4 lg:col-span-5">
+      <section aria-label="Equipos rivales" className="card flex flex-col gap-4 p-4 lg:p-5">
         <header>
           <h2 className="font-display text-[19px] font-semibold text-ink">Equipos rivales</h2>
           <p className="mt-0.5 text-[12px] text-muted">
@@ -488,6 +633,50 @@ export default function TeamPage() {
           )}
         </ul>
       </section>
+
+      <section aria-label="Añadir equipo" className="card flex flex-col gap-3 p-4 lg:p-5">
+        <header>
+          <h2 className="font-display text-[19px] font-semibold text-ink">Añadir equipo</h2>
+          <p className="mt-0.5 text-[12px] text-muted">
+            Cambia entre equipos desde Club.
+          </p>
+        </header>
+        <form onSubmit={submitTeam} className="grid grid-cols-12 items-end gap-2">
+          <label className="col-span-12 flex flex-col sm:col-span-7">
+            <span className="mb-1 text-[11px] font-semibold text-ink">Nombre</span>
+            <input
+              value={newTeamName}
+              onChange={(e) => {
+                setNewTeamName(e.target.value);
+                setNewTeamError(null);
+              }}
+              placeholder="Ej. VAO Alevín A"
+              className="field h-10 min-h-0 text-[13px]"
+            />
+          </label>
+          <label className="col-span-12 flex flex-col sm:col-span-5">
+            <span className="mb-1 text-[11px] font-semibold text-ink">Categoría</span>
+            <select
+              value={newTeamCategory}
+              onChange={(e) => setNewTeamCategory(e.target.value as TeamCategory)}
+              className="field h-10 min-h-0 px-2 text-[13px]"
+            >
+              {TEAM_CATEGORIES.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </label>
+          {newTeamError && (
+            <p className="col-span-12 text-[11px] text-brick">{newTeamError}</p>
+          )}
+          <button type="submit" className="btn btn-primary col-span-12 h-10 min-h-0 text-[12px]">
+            Añadir equipo
+          </button>
+        </form>
+      </section>
+      </div>
     </div>
   );
 }
