@@ -15,6 +15,7 @@ export default function MatchesPage() {
   const rows = useMemo(
     () =>
       [...db.matches]
+        .filter((m) => !m.deletedAt)
         .sort((a, b) => b.scheduledAt.localeCompare(a.scheduledAt))
         .map((m) => ({
           match: m,
@@ -93,7 +94,11 @@ export default function MatchesPage() {
                     <button
                       type="button"
                       onClick={() => {
-                        if (confirm("¿Eliminar este partido y sus estadísticas?"))
+                        if (
+                          confirm(
+                            "¿Seguro que quieres eliminar este partido? Dejará de mostrarse y de contar en estadísticas. El superadmin podrá recuperarlo.",
+                          )
+                        )
                           deleteMatch(match.id);
                       }}
                       className="btn btn-ghost h-9 px-2 text-[12px]"
@@ -175,7 +180,11 @@ export default function MatchesPage() {
                     <button
                       type="button"
                       onClick={() => {
-                        if (confirm("¿Eliminar este partido y sus estadísticas?"))
+                        if (
+                          confirm(
+                            "¿Seguro que quieres eliminar este partido? Dejará de mostrarse y de contar en estadísticas. El superadmin podrá recuperarlo.",
+                          )
+                        )
                           deleteMatch(match.id);
                       }}
                       className="text-[11px] text-muted hover:text-brick"

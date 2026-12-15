@@ -32,6 +32,7 @@ export default function NewMatchPage() {
   const callups = useMemo(() => {
     const map = new Map<string, number>();
     for (const match of db.matches) {
+      if (match.deletedAt) continue;
       if (team && match.teamId !== team.id) continue;
       for (const id of match.rosterIds) map.set(id, (map.get(id) ?? 0) + 1);
     }
@@ -58,6 +59,7 @@ export default function NewMatchPage() {
   const recent = useMemo(
     () =>
       [...db.matches]
+        .filter((m) => !m.deletedAt)
         .sort((a, b) => b.scheduledAt.localeCompare(a.scheduledAt))
         .slice(0, 4)
         .map((m) => ({

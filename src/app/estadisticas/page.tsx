@@ -61,7 +61,11 @@ export default function StatsPage() {
     () =>
       db.matches
         .filter(
-          (m) => m.teamId === team?.id && m.status === "finished" && m.events.length > 0,
+          (m) =>
+            !m.deletedAt &&
+            m.teamId === team?.id &&
+            m.status === "finished" &&
+            m.events.length > 0,
         )
         .sort((a, b) => b.scheduledAt.localeCompare(a.scheduledAt)),
     [db.matches, team?.id],

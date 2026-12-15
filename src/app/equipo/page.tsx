@@ -99,6 +99,7 @@ export default function TeamPage() {
   const totals = useMemo(() => {
     const acc = new Map<string, { sets: number; ms: number; points: number }>();
     for (const match of db.matches) {
+      if (match.deletedAt) continue;
       if (match.teamId !== team?.id) continue;
       if (match.events.length === 0) continue;
       const stats = computeStats(match.events, getRules(match.rulesId));
@@ -115,7 +116,10 @@ export default function TeamPage() {
 
   const matchesByOpponent = useMemo(() => {
     const acc = new Map<string, number>();
-    for (const m of db.matches) acc.set(m.opponentId, (acc.get(m.opponentId) ?? 0) + 1);
+    for (const m of db.matches) {
+      if (m.deletedAt) continue;
+      acc.set(m.opponentId, (acc.get(m.opponentId) ?? 0) + 1);
+    }
     return acc;
   }, [db.matches]);
 

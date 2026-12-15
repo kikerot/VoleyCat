@@ -91,6 +91,8 @@ export interface MatchRecord {
   finishedAt: string | null;
   /** Última vez que se reseteó la pista; permite limpiar el servidor. */
   clearedAt?: string | null;
+  /** Soft delete: el partido se conserva pero deja de mostrarse y contar. */
+  deletedAt?: string | null;
   notes?: string;
   updatedAt: string;
   syncedAt: string | null;
@@ -434,8 +436,28 @@ export function saveMatchEvents(matchId: string, events: MatchEvent[], status: M
   }));
 }
 
+/** Soft delete: conserva el partido y sus datos, pero lo oculta de listados y estadísticas. */
 export function deleteMatch(id: string) {
-  mutate((db) => ({ ...db, matches: db.matches.filter((m) => m.id !== id) }));
+  const now = new Date().toISOString();
+  mutate((db) => ({
+    ...db,
+    matches: db.matches.map((m) =>
+      m.id === id ? { ...m, deletedAt: now, updatedAt: now, syncedAt: null } : m,
+    ),
+  }));
+}
+
+/** Recupera un partido eliminado (solo lo usa el superadmin). */
+export function restoreMatch(id: string) {
+  const now = new Date().toISOString();
+  mutate((db) => ({
+    ...db,
+    matches: db.matches.map((m) =>
+      m.id === id && m.deletedAt
+        ? { ...m, deletedAt: null, updatedAt: now, syncedAt: null }
+        : m,
+    ),
+  }));
 }
 
 /** Borra el historial de un partido y lo deja listo para volver a empezar. */

@@ -2,7 +2,21 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/components/auth/auth-provider";
+import { restoreMatch } from "@/lib/local/store";
 import { cn } from "@/lib/utils";
+
+interface DeletedMatch {
+  id: string;
+  scheduledAt: string;
+  status: string;
+  deletedAt: string;
+  ourSets: number;
+  theirSets: number;
+  teamName: string | null;
+  opponentName: string | null;
+  username: string | null;
+  email: string | null;
+}
 
 interface AdminUser {
   id: string;
@@ -32,6 +46,8 @@ export function AdminPanel() {
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [deleted, setDeleted] = useState<DeletedMatch[] | null>(null);
+  const [deletedError, setDeletedError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -50,11 +66,55 @@ export function AdminPanel() {
     }
   }, []);
 
+  const loadDeleted = useCallback(async () => {
+    try {
+      const response = await fetch("/api/admin/matches", { cache: "no-store" });
+      const body = (await response.json()) as { matches?: DeletedMatch[]; error?: string };
+      if (!response.ok || !body.matches) {
+        setDeletedError(body.error ?? "No se pudo cargar los partidos eliminados.");
+        setDeleted([]);
+        return;
+      }
+      setDeleted(body.matches);
+      setDeletedError(null);
+    } catch {
+      setDeletedError("Sin conexión con el servidor.");
+      setDeleted([]);
+    }
+  }, []);
+
   useEffect(() => {
     // Carga en respuesta async, no de forma síncrona en el efecto.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
-  }, [load]);
+    void loadDeleted();
+  }, [load, loadDeleted]);
+
+  async function restore(id: string) {
+    setBusyId(id);
+    setNote(null);
+    try {
+      const response = await fetch(`/api/admin/matches/${id}`, {
+        method: "PATCH",
+      });
+      const body = (await response.json()) as { ok?: boolean; error?: string };
+      if (!response.ok || !body.ok) {
+        setDeletedError(body.error ?? "No se pudo recuperar el partido.");
+        setBusyId(null);
+        return;
+      }
+      // Si el partido está en este dispositivo, se recupera también en local
+      // para que se muestre y se vuelva a sincronizar.
+      restoreMatch(id);
+      setNote("Partido recuperado. Volverá a mostrarse y a contar en estadísticas.");
+      setDeletedError(null);
+      await loadDeleted();
+    } catch {
+      setDeletedError("Sin conexión con el servidor.");
+    } finally {
+      setBusyId(null);
+    }
+  }
 
   const pending = useMemo(() => users?.filter((u) => u.status === "pending") ?? [], [users]);
   const resolved = useMemo(() => users?.filter((u) => u.status !== "pending") ?? [], [users]);
@@ -119,7 +179,14 @@ export function AdminPanel() {
                 }`
               : "Todo al día"}
           </span>
-          <button type="button" onClick={() => void load()} className="btn btn-outline min-h-9">
+          <button
+            type="button"
+            onClick={() => {
+              void load();
+              void loadDeleted();
+            }}
+            className="btn btn-outline min-h-9"
+          >
             Actualizar
           </button>
         </div>
@@ -261,6 +328,66 @@ export function AdminPanel() {
                 );
               })}
             </ul>
+          </section>
+
+          <section className="card p-4">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h2 className="font-display text-[16px] font-semibold text-ink">
+                  Partidos eliminados
+                </h2>
+                <p className="text-[11px] text-muted">
+                  Eliminados con soft delete: no cuentan en estadísticas y pueden recuperarse.
+                </p>
+              </div>
+              <span className="badge badge-neutral">{deleted?.length ?? 0}</span>
+            </div>
+            {deletedError && (
+              <p className="mt-3 rounded-md border border-brick bg-brick-soft px-3 py-2 text-[12px] text-brick-ink">
+                {deletedError}
+              </p>
+            )}
+            {deleted === null ? (
+              <p className="mt-3 text-center text-[12px] text-muted">Cargando partidos…</p>
+            ) : deleted.length === 0 ? (
+              <p className="mt-3 rounded-md border border-dashed border-line px-3 py-6 text-center text-[12px] text-muted">
+                No hay partidos eliminados.
+              </p>
+            ) : (
+              <ul className="mt-3 flex flex-col">
+                {deleted.map((m) => {
+                  const busy = busyId === m.id;
+                  return (
+                    <li
+                      key={m.id}
+                      className="flex flex-wrap items-center gap-3 border-b border-line/60 py-2.5 last:border-0"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[13px] font-semibold text-ink">
+                          {m.opponentName ?? "Rival"} · {m.ourSets}-{m.theirSets}
+                        </p>
+                        <p className="truncate text-[11px] text-muted">
+                          {m.teamName ?? "Equipo"} · {formatDate(m.scheduledAt)}
+                        </p>
+                        <p className="truncate font-mono text-[10px] text-fog">
+                          {m.username ?? "—"}
+                          {m.email ? ` · ${m.email}` : ""} · Eliminado el{" "}
+                          {formatDate(m.deletedAt)}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => void restore(m.id)}
+                        disabled={busy}
+                        className="btn btn-primary min-h-9 shrink-0 px-3 text-[12px]"
+                      >
+                        {busy ? "Recuperando…" : "Recuperar"}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </section>
         </>
       )}

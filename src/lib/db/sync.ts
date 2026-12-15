@@ -69,6 +69,7 @@ export interface SyncMatch {
   events: MatchEvent[];
   startedAt: string | null;
   finishedAt: string | null;
+  deletedAt?: string | null;
   clearedAt?: string | null;
   notes?: string;
   updatedAt: string;
@@ -222,6 +223,7 @@ export async function syncAll(db: Database, payload: SyncPayload, userId: string
         theirSets: state.setsWon.them,
         startedAt: match.startedAt ? new Date(match.startedAt) : null,
         finishedAt: match.finishedAt ? new Date(match.finishedAt) : null,
+        deletedAt: match.deletedAt ? new Date(match.deletedAt) : null,
         notes: match.notes ?? null,
         updatedAt: new Date(match.updatedAt),
       })
@@ -235,6 +237,7 @@ export async function syncAll(db: Database, payload: SyncPayload, userId: string
           theirSets: state.setsWon.them,
           startedAt: match.startedAt ? new Date(match.startedAt) : null,
           finishedAt: match.finishedAt ? new Date(match.finishedAt) : null,
+          deletedAt: match.deletedAt ? new Date(match.deletedAt) : null,
           updatedAt: new Date(match.updatedAt),
         },
       });
