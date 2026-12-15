@@ -5,7 +5,9 @@ pista interactiva, rotaciones, cambios, marcador, tiempos y estadísticas.
 
 - **Next.js 16.5** · App Router · Turbopack · Cache Components
 - **PostgreSQL 17** con **Drizzle ORM**
-- **Offline-first**: el partido vive en el dispositivo y se sincroniza después
+- **Supabase como fuente de verdad** para las cuentas: equipos, jugadoras,
+  rivales (con logo), club, partidos y cada acción de la pista se guardan en
+  Postgres al momento. Solo la Pista rápida pública vive en el dispositivo
 - Reglamento **configurable por partido** (FIVB, alevín federado, alevín JEEB)
 - Interfaz **portada de las maquetas** de `sketchup/` (sistema VAO Ontinyent)
 
@@ -99,10 +101,18 @@ Todo el panel cuelga de una cuenta:
   sesión, almacenamiento local y proveedores).
 - El guard `RequireAuth` redirige a `/login?next=…`, bloquea cuentas sin aprobar
   y, al entrar, vuelve a la pantalla solicitada.
-- Cada cuenta tiene **su propio almacén local** (`voley.db.v1.<userId>`) y su
-  equipo inicial. Los datos sincronizados llevan `user_id` y el servidor los
-  asigna desde la sesión, nunca desde el cliente.
-- `/api/sync` exige sesión válida; sin cookie responde `401`.
+- Los datos de cada cuenta se leen de Postgres al iniciar sesión
+  (`GET /api/sync`) y cada cambio se sube enseguida (`POST /api/sync`). El
+  equipo inicial solo se crea si la cuenta no tiene ningún equipo guardado.
+- En el dispositivo solo queda la **cola de cambios pendientes**
+  (`voley.outbox.v1.<userId>`) mientras no hay conexión; se reintenta sola y se
+  vacía al subirse. Los datos que versiones anteriores guardaban solo en el
+  navegador (`voley.db.v1.<userId>`) se suben a Postgres la primera vez que se
+  entra con esta versión.
+- Los datos sincronizados llevan `user_id` y el servidor los asigna desde la
+  sesión, nunca desde el cliente; no se puede sobrescribir un equipo, rival o
+  partido de otra cuenta.
+- `/api/sync` exige sesión válida para subir; sin cookie responde `401`.
 
 Necesita `AUTH_SECRET` (mínimo 32 caracteres) en `.env`:
 

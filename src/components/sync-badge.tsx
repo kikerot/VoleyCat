@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { pushToServer } from "@/lib/local/sync";
-import { useDb } from "@/lib/local/store";
+import { outboxSize, useDb, useDbStatus } from "@/lib/local/store";
 import { cn } from "@/lib/utils";
 
 /** Estado de red del navegador, sin setState en efectos. */
@@ -21,24 +21,15 @@ function useOnline(): boolean {
   );
 }
 
-/** Estado de sincronización con Postgres, sin bloquear nunca la UI. */
+/** Estado de sincronización con Supabase, sin bloquear nunca la UI. */
 export function SyncBadge() {
-  const db = useDb();
-  const pending = db.matches.filter((m) => !m.syncedAt).length;
+  // Se vuelve a pintar con cada cambio del almacén (la cola cambia con él).
+  useDb();
+  const status = useDbStatus();
+  const pending = outboxSize();
   const online = useOnline();
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!online) return;
-    let cancelled = false;
-    void pushToServer().then((r) => {
-      if (!cancelled && r.ok && r.synced) setNote(`${r.synced} partido(s) sincronizados`);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [online, pending]);
 
   async function syncNow() {
     setBusy(true);
@@ -46,32 +37,32 @@ export function SyncBadge() {
     setNote(
       result.ok
         ? result.synced
-          ? `Subido a Postgres (${result.synced})`
-          : "Todo al día"
+          ? `Guardado en la nube (${result.synced})`
+          : "Todo guardado"
         : result.reason === "no-database"
-          ? "Postgres no configurado"
+          ? "Base de datos no configurada"
           : "Sin conexión al servidor",
     );
     setBusy(false);
   }
 
   const label = busy
-    ? "Sincronizando…"
-    : !online
+    ? "Guardando…"
+    : !online || status === "offline"
       ? "Sin conexión"
       : pending > 0
-        ? `${pending} por subir`
-        : "Todo al día";
+        ? `${pending} por guardar`
+        : "Todo guardado";
 
   return (
     <button
       type="button"
       onClick={syncNow}
       disabled={busy}
-      title={note ?? "Sincronizar con la base de datos"}
+      title={note ?? "Guardar ahora en la nube"}
       className={cn(
         "badge min-h-8",
-        !online ? "badge-brick" : pending > 0 ? "badge-neutral" : "badge-plum",
+        !online || status === "offline" ? "badge-brick" : pending > 0 ? "badge-neutral" : "badge-plum",
       )}
     >
       <SyncIcon />
