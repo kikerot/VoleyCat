@@ -63,8 +63,8 @@ export default function NewMatchPage() {
     setPicked(base.includes(id) ? base.filter((x) => x !== id) : [...base, id]);
   }
 
-  function submit(e: React.FormEvent) {
-    e.preventDefault();
+  function submit(e?: React.FormEvent, openCourt = true) {
+    e?.preventDefault();
     setError(null);
     if (!team) return setError("No hay equipo.");
     if (!rivalId) return setError("Selecciona un rival.");
@@ -83,7 +83,7 @@ export default function NewMatchPage() {
       rulesId,
       rosterIds: selected,
     });
-    router.push(`/partidos/${match.id}`);
+    router.push(openCourt ? `/partidos/${match.id}` : "/partidos");
   }
 
   return (
@@ -271,6 +271,21 @@ export default function NewMatchPage() {
           <Link href="/partidos" className="btn btn-outline">
             Ver partidos
           </Link>
+          <button
+            type="button"
+            onClick={() => submit(undefined, false)}
+            className="btn btn-outline"
+            disabled={!countOk}
+            title={
+              countOk
+                ? "Crear el partido y volver a Partido en vivo sin abrir la pista"
+                : selected.length < rosterMin
+                  ? `Convoca al menos ${rosterMin} jugadoras`
+                  : `Máximo ${rosterMax} jugadoras en acta`
+            }
+          >
+            Crear sin ir a la pista
+          </button>
           <button
             type="submit"
             className="btn btn-primary"
