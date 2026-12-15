@@ -31,7 +31,8 @@ interface MatchScreenProps {
   rivalLogo?: string;
   roster: RosterPlayer[];
   rulesId: string;
-  storageKey: string;
+  /** Solo pista pública; los partidos de cuenta pasan null (se guardan en Supabase). */
+  storageKey: string | null;
   matchId?: string;
   initialEvents?: MatchEvent[];
   venue?: "home" | "away";
@@ -112,7 +113,8 @@ export function MatchScreen({
     state.status === "live" &&
     (alertOpen || (setWonNow && dismissedSetScore !== setScoreKey));
 
-  // Persistencia offline: cada evento se guarda en el almacén local.
+  // Cada acción de la pista se guarda en el almacén de la cuenta, que la sube
+  // a Supabase al momento (y la reintenta si no hay red).
   useEffect(() => {
     if (!matchId || !hydrated) return;
     const status =
@@ -120,7 +122,7 @@ export function MatchScreen({
     saveMatchEvents(matchId, events, status);
   }, [matchId, events, hydrated, state.status]);
 
-  // Al cerrar un partido de cuenta, se intenta subir a Postgres en segundo plano.
+  // Al cerrar un partido de cuenta se fuerza la subida sin esperar.
   useEffect(() => {
     if (!matchId || state.status !== "finished" || !hydrated) return;
     void pushToServer();

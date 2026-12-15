@@ -9,7 +9,11 @@ type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K>
 export type NewMatchEvent = DistributiveOmit<MatchEvent, "id" | "seq" | "at"> & { at?: number };
 
 export interface UseMatchOptions {
-  storageKey?: string;
+  /**
+   * Clave de localStorage. Solo la usa la pista pública; los partidos de una
+   * cuenta pasan `null` porque se guardan en Supabase (ver lib/local/store).
+   */
+  storageKey?: string | null;
   rules: RulesProfile;
   /** Eventos ya guardados (al reabrir un partido). */
   initialEvents?: MatchEvent[];
@@ -33,6 +37,7 @@ export function useMatch({ storageKey = "voley.match.v1", rules, initialEvents }
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setEvents(() => {
       if (initialEvents && initialEvents.length > 0) return initialEvents;
+      if (!storageKey) return [];
       try {
         const raw = window.localStorage.getItem(storageKey);
         if (raw) return JSON.parse(raw) as MatchEvent[];
@@ -47,7 +52,7 @@ export function useMatch({ storageKey = "voley.match.v1", rules, initialEvents }
   }, []);
 
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || !storageKey) return;
     try {
       window.localStorage.setItem(storageKey, JSON.stringify(events));
     } catch {

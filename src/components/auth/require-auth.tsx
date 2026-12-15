@@ -3,10 +3,12 @@
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "./auth-provider";
+import { useDbStatus } from "@/lib/local/store";
 
 /** Protege el panel: sin sesión se vuelve al login y sin alta aprobada no se entra. */
 export function RequireAuth({ children }: { children: React.ReactNode }) {
   const { user, loading, logout } = useAuth();
+  const dbStatus = useDbStatus();
   const router = useRouter();
   const pathname = usePathname();
 
@@ -55,6 +57,18 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
             Volver al acceso
           </button>
         </section>
+      </div>
+    );
+  }
+
+  // Los datos de la cuenta vienen de Supabase: se espera a tenerlos.
+  if (dbStatus === "loading" || dbStatus === "idle") {
+    return (
+      <div className="grid min-h-dvh place-items-center bg-canvas">
+        <span className="flex items-center gap-3 text-muted">
+          <span className="h-2 w-2 animate-pulse rounded-full bg-plum" />
+          Cargando tus datos…
+        </span>
       </div>
     );
   }

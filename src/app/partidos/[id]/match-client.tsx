@@ -61,7 +61,7 @@ export function MatchClient() {
         rivalLogo={opponent?.logo}
         roster={roster}
         rulesId={match.rulesId}
-        storageKey={`voley.match.${match.id}`}
+        storageKey={null}
         matchId={match.id}
         initialEvents={match.events}
         venue={match.venue}

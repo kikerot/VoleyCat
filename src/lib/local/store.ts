@@ -108,17 +108,115 @@ export interface Db {
   matches: MatchRecord[];
 }
 
-const KEY_PREFIX = "voley.db.v1";
+/* -------------------------------------------------------------------------- */
+/*  Persistencia                                                              */
+/* -------------------------------------------------------------------------- */
+/*
+ * Con sesión iniciada la fuente de verdad es Postgres (Supabase):
+ *  - Al entrar se descargan todos los datos de la cuenta (`hydrateFromServer`).
+ *  - Cada cambio se apunta en una cola de salida y se sube enseguida
+ *    (ver src/lib/local/sync.ts), incluidas las acciones de la pista.
+ *  - En el dispositivo solo se guarda esa cola mientras no se ha podido subir
+ *    (sin red en el pabellón, servidor caído…). Al subirse, se vacía.
+ *
+ * Solo si el servidor no tiene base de datos configurada (desarrollo sin
+ * Postgres) se guarda el almacén completo en el dispositivo, como antes.
+ * La pista pública no usa este almacén: va en src/lib/local/guest.ts.
+ */
+
+/** Almacén completo antiguo (o modo sin servidor). */
+const LEGACY_PREFIX = "voley.db.v1";
+/** Cambios pendientes de subir al servidor. */
+const OUTBOX_PREFIX = "voley.outbox.v1";
+/** Preferencia de interfaz: equipo seleccionado. */
+const ACTIVE_TEAM_PREFIX = "voley.activeTeam.v1";
 const EVENT = "voley:db";
 
 const EMPTY: Db = { version: 1, teams: [], players: [], opponents: [], matches: [] };
 
-let cache: Db | null = null;
-/** Cada cuenta tiene su propio almacén en el dispositivo. */
-let activeUserId: string | null = null;
+/** idle: sin sesión · loading: descargando · ready: datos del servidor · offline: sin servidor. */
+export type DbStatus = "idle" | "loading" | "ready" | "offline";
 
-function storageKey(): string | null {
-  return activeUserId ? `${KEY_PREFIX}.${activeUserId}` : null;
+type SyncedKind = "teams" | "players" | "opponents" | "matches";
+type DeletableKind = "teams" | "players" | "opponents";
+
+export interface Outbox {
+  club: Club | null;
+  teams: Record<string, Team>;
+  players: Record<string, Player>;
+  opponents: Record<string, Opponent>;
+  matches: Record<string, MatchRecord>;
+  deleted: Record<DeletableKind, string[]>;
+}
+
+function emptyOutbox(): Outbox {
+  return {
+    club: null,
+    teams: {},
+    players: {},
+    opponents: {},
+    matches: {},
+    deleted: { teams: [], players: [], opponents: [] },
+  };
+}
+
+let cache: Db | null = null;
+/** Cada cuenta tiene su propio almacén. */
+let activeUserId: string | null = null;
+let status: DbStatus = "idle";
+/** "local" solo cuando el servidor no tiene base de datos configurada. */
+let mode: "server" | "local" = "server";
+let outbox: Outbox = emptyOutbox();
+let changeListener: (() => void) | null = null;
+
+function key(prefix: string): string | null {
+  return activeUserId ? `${prefix}.${activeUserId}` : null;
+}
+
+function readJson<T>(storageKey: string | null): T | null {
+  if (!storageKey || typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(storageKey);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeJson(storageKey: string | null, value: unknown) {
+  if (!storageKey || typeof window === "undefined") return;
+  try {
+    if (value === null) window.localStorage.removeItem(storageKey);
+    else window.localStorage.setItem(storageKey, JSON.stringify(value));
+  } catch {
+    // sin persistencia local: el cambio sigue en memoria y en la cola
+  }
+}
+
+function notify() {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(EVENT));
+}
+
+export function outboxSize(box: Outbox = outbox): number {
+  return (
+    (box.club ? 1 : 0) +
+    Object.keys(box.teams).length +
+    Object.keys(box.players).length +
+    Object.keys(box.opponents).length +
+    Object.keys(box.matches).length +
+    box.deleted.teams.length +
+    box.deleted.players.length +
+    box.deleted.opponents.length
+  );
+}
+
+function persistOutbox() {
+  writeJson(key(OUTBOX_PREFIX), outboxSize() > 0 ? outbox : null);
+}
+
+/** Se llama tras cada cambio local (la sincronización se engancha aquí). */
+export function setChangeListener(listener: (() => void) | null) {
+  changeListener = listener;
 }
 
 /** Cambia el usuario activo (al entrar o salir). Reinicia la caché. */
@@ -126,55 +224,270 @@ export function setActiveUser(userId: string | null) {
   if (activeUserId === userId) return;
   activeUserId = userId;
   cache = null;
-  if (typeof window !== "undefined") window.dispatchEvent(new Event(EVENT));
+  mode = "server";
+  status = userId ? "loading" : "idle";
+  outbox = (userId ? readJson<Outbox>(key(OUTBOX_PREFIX)) : null) ?? emptyOutbox();
+  notify();
 }
 
 export function getActiveUser(): string | null {
   return activeUserId;
 }
 
-export function readDb(): Db {
-  if (cache) return cache;
-  if (typeof window === "undefined") return EMPTY;
-  const key = storageKey();
-  if (!key) return EMPTY;
-  try {
-    const raw = window.localStorage.getItem(key);
-    cache = raw ? (JSON.parse(raw) as Db) : EMPTY;
-  } catch {
-    cache = EMPTY;
-  }
-  return cache!;
+export function getDbStatus(): DbStatus {
+  return status;
 }
 
-function writeDb(next: Db) {
-  const key = storageKey();
-  if (!key) return;
-  cache = next;
-  try {
-    window.localStorage.setItem(key, JSON.stringify(next));
-  } catch {
-    // sin persistencia
+export function readDb(): Db {
+  return cache ?? EMPTY;
+}
+
+/** Registra en la cola de salida lo que cambia entre dos versiones del almacén. */
+function trackChanges(prev: Db, next: Db) {
+  if (next.club && next.club !== prev.club) outbox.club = next.club;
+
+  const kinds: SyncedKind[] = ["teams", "players", "opponents", "matches"];
+  for (const kind of kinds) {
+    const before = new Map<string, unknown>(prev[kind].map((item) => [item.id, item]));
+    const pending = outbox[kind] as Record<string, unknown>;
+    for (const item of next[kind]) {
+      if (before.get(item.id) !== item) {
+        pending[item.id] = item;
+        if (kind !== "matches") {
+          outbox.deleted[kind] = outbox.deleted[kind].filter((id) => id !== item.id);
+        }
+      }
+      before.delete(item.id);
+    }
+    // Lo que ya no está se ha borrado (los partidos usan soft delete).
+    for (const id of before.keys()) {
+      delete pending[id];
+      if (kind !== "matches" && !outbox.deleted[kind].includes(id)) {
+        outbox.deleted[kind].push(id);
+      }
+    }
   }
-  window.dispatchEvent(new Event(EVENT));
+}
+
+function writeDb(next: Db, options: { track?: boolean } = {}) {
+  if (!activeUserId) return;
+  const prev = readDb();
+  cache = next;
+  if (next.activeTeamId !== prev.activeTeamId) {
+    writeJson(key(ACTIVE_TEAM_PREFIX), next.activeTeamId ?? null);
+  }
+  if (mode === "local") {
+    writeJson(key(LEGACY_PREFIX), next);
+  } else if (options.track !== false) {
+    trackChanges(prev, next);
+    persistOutbox();
+    changeListener?.();
+  }
+  notify();
 }
 
 export function mutate(fn: (db: Db) => Db) {
   writeDb(fn(readDb()));
 }
 
+/** Copia de lo pendiente de subir, para enviarla al servidor. */
+export function takeOutbox(): Outbox {
+  return {
+    club: outbox.club,
+    teams: { ...outbox.teams },
+    players: { ...outbox.players },
+    opponents: { ...outbox.opponents },
+    matches: { ...outbox.matches },
+    deleted: {
+      teams: [...outbox.deleted.teams],
+      players: [...outbox.deleted.players],
+      opponents: [...outbox.deleted.opponents],
+    },
+  };
+}
+
+export interface OutboxFailures {
+  club: boolean;
+  teams: string[];
+  players: string[];
+  opponents: string[];
+  matches: string[];
+}
+
+/**
+ * El servidor ha guardado `sent`: se quita de la cola salvo lo que haya
+ * cambiado mientras tanto o lo que el servidor haya rechazado.
+ */
+export function acknowledgeOutbox(sent: Outbox, failed: OutboxFailures) {
+  if (sent.club && !failed.club && outbox.club === sent.club) outbox.club = null;
+
+  const kinds: SyncedKind[] = ["teams", "players", "opponents", "matches"];
+  for (const kind of kinds) {
+    const pending = outbox[kind] as Record<string, unknown>;
+    const done = sent[kind] as Record<string, unknown>;
+    const rejected = new Set(failed[kind]);
+    for (const [id, item] of Object.entries(done)) {
+      if (!rejected.has(id) && pending[id] === item) delete pending[id];
+    }
+  }
+  const deletable: DeletableKind[] = ["teams", "players", "opponents"];
+  for (const kind of deletable) {
+    const done = new Set(sent.deleted[kind]);
+    outbox.deleted[kind] = outbox.deleted[kind].filter((id) => !done.has(id));
+  }
+  persistOutbox();
+
+  // Marca los partidos como guardados sin volver a encolarlos.
+  const now = new Date().toISOString();
+  const syncedIds = new Set(
+    Object.keys(sent.matches).filter((id) => !failed.matches.includes(id) && !outbox.matches[id]),
+  );
+  if (syncedIds.size > 0 && cache) {
+    writeDb(
+      {
+        ...cache,
+        matches: cache.matches.map((m) =>
+          syncedIds.has(m.id) ? { ...m, syncedAt: now, clearedAt: null } : m,
+        ),
+      },
+      { track: false },
+    );
+  } else {
+    notify();
+  }
+}
+
+/** Datos de la cuenta tal y como los devuelve GET /api/sync. */
+export interface ServerSnapshot {
+  club: Club | null;
+  teams: Team[];
+  players: Player[];
+  opponents: Opponent[];
+  matches: Omit<MatchRecord, "syncedAt" | "clearedAt">[];
+}
+
+function mergeById<T extends { id: string }>(
+  base: T[],
+  pending: Record<string, T>,
+  deleted: string[] = [],
+): T[] {
+  const removed = new Set(deleted);
+  const seen = new Set<string>();
+  const merged = base
+    .filter((item) => !removed.has(item.id))
+    .map((item) => {
+      seen.add(item.id);
+      return pending[item.id] ?? item;
+    });
+  for (const item of Object.values(pending)) {
+    if (!seen.has(item.id) && !removed.has(item.id)) merged.push(item);
+  }
+  return merged;
+}
+
+/**
+ * Datos antiguos guardados solo en este navegador (versiones anteriores de la
+ * app). Se pasan a la cola de salida para subirlos a Supabase y se borran.
+ */
+function adoptLegacyStore(snapshot: ServerSnapshot) {
+  const legacy = readJson<Db>(key(LEGACY_PREFIX));
+  if (!legacy) return;
+
+  const has = <T extends { id: string }>(list: T[]) => new Set(list.map((i) => i.id));
+  const serverTeams = has(snapshot.teams);
+  const serverPlayers = has(snapshot.players);
+  const serverOpponents = has(snapshot.opponents);
+  const serverMatches = new Map(snapshot.matches.map((m) => [m.id, m]));
+
+  if (legacy.club && !snapshot.club) outbox.club = legacy.club;
+  for (const team of legacy.teams ?? []) {
+    if (!serverTeams.has(team.id)) outbox.teams[team.id] = team;
+  }
+  for (const player of legacy.players ?? []) {
+    if (!serverPlayers.has(player.id)) outbox.players[player.id] = player;
+  }
+  for (const opponent of legacy.opponents ?? []) {
+    if (!serverOpponents.has(opponent.id)) outbox.opponents[opponent.id] = opponent;
+  }
+  for (const match of legacy.matches ?? []) {
+    const remote = serverMatches.get(match.id);
+    if (!remote || remote.events.length < match.events.length) {
+      outbox.matches[match.id] = match;
+    }
+  }
+  persistOutbox();
+  writeJson(key(LEGACY_PREFIX), null);
+}
+
+/** Carga los datos de la cuenta desde el servidor, con lo pendiente encima. */
+export function hydrateFromServer(userId: string, snapshot: ServerSnapshot) {
+  if (activeUserId !== userId) return;
+  mode = "server";
+  adoptLegacyStore(snapshot);
+
+  const matches: MatchRecord[] = snapshot.matches.map((m) => ({
+    ...m,
+    clearedAt: null,
+    syncedAt: m.updatedAt,
+  }));
+  const teams = mergeById(snapshot.teams, outbox.teams, outbox.deleted.teams);
+  const preferred = readJson<string>(key(ACTIVE_TEAM_PREFIX));
+
+  cache = {
+    version: 1,
+    club: outbox.club ?? snapshot.club,
+    activeTeamId: teams.some((t) => t.id === preferred) ? preferred : (teams[0]?.id ?? null),
+    teams,
+    players: mergeById(snapshot.players, outbox.players, outbox.deleted.players),
+    opponents: mergeById(snapshot.opponents, outbox.opponents, outbox.deleted.opponents),
+    matches: mergeById(matches, outbox.matches),
+  };
+  status = "ready";
+  notify();
+  if (outboxSize() > 0) changeListener?.();
+}
+
+/**
+ * El servidor no responde: se trabaja con lo pendiente en este dispositivo y
+ * se reintenta la descarga más tarde.
+ */
+export function markServerUnavailable(userId: string) {
+  if (activeUserId !== userId) return;
+  if (status === "ready") return;
+  cache = {
+    version: 1,
+    club: outbox.club,
+    activeTeamId: Object.keys(outbox.teams)[0] ?? null,
+    teams: Object.values(outbox.teams),
+    players: Object.values(outbox.players),
+    opponents: Object.values(outbox.opponents),
+    matches: Object.values(outbox.matches),
+  };
+  status = "offline";
+  notify();
+}
+
+/** Sin base de datos en el servidor: todo vive en el dispositivo, como antes. */
+export function enableLocalOnlyStore(userId: string) {
+  if (activeUserId !== userId) return;
+  mode = "local";
+  cache = readJson<Db>(key(LEGACY_PREFIX)) ?? EMPTY;
+  status = "ready";
+  notify();
+}
+
 function subscribe(onChange: () => void) {
   if (typeof window === "undefined") return () => {};
   window.addEventListener(EVENT, onChange);
-  window.addEventListener("storage", onChange);
-  return () => {
-    window.removeEventListener(EVENT, onChange);
-    window.removeEventListener("storage", onChange);
-  };
+  return () => window.removeEventListener(EVENT, onChange);
 }
 
 export function useDb(): Db {
   return useSyncExternalStore(subscribe, readDb, () => EMPTY);
+}
+
+export function useDbStatus(): DbStatus {
+  return useSyncExternalStore(subscribe, getDbStatus, () => "idle" as DbStatus);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -418,6 +731,16 @@ export function createMatch(input: {
 }
 
 export function saveMatchEvents(matchId: string, events: MatchEvent[], status: MatchStatus) {
+  const current = readDb().matches.find((m) => m.id === matchId);
+  // Sin cambios reales (p. ej. al abrir la pista) no se vuelve a subir nada.
+  if (
+    current &&
+    current.status === status &&
+    current.events.length === events.length &&
+    current.events[current.events.length - 1]?.id === events[events.length - 1]?.id
+  ) {
+    return;
+  }
   mutate((db) => ({
     ...db,
     matches: db.matches.map((m) =>
@@ -709,6 +1032,9 @@ export function teamPlayers(db: Db, teamId: string) {
  * su propio club, un equipo y sin plantilla ni rivales.
  */
 export function seedIfEmpty(ownerName?: string) {
+  // Solo con los datos del servidor ya cargados: así nunca se crea un equipo
+  // de ejemplo encima de una cuenta que ya tiene datos.
+  if (status !== "ready") return;
   const db = readDb();
   if (db.teams.length > 0) return;
 
@@ -726,13 +1052,10 @@ export function seedIfEmpty(ownerName?: string) {
     createdAt: now,
   };
 
-  writeDb({
-    version: 1,
-    club,
+  mutate((current) => ({
+    ...current,
+    club: current.club ?? club,
     activeTeamId: team.id,
     teams: [team],
-    players: [],
-    opponents: [],
-    matches: [],
-  });
+  }));
 }
