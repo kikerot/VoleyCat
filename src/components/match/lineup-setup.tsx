@@ -52,6 +52,8 @@ export function LineupSetup({
   const startRef = useRef<{ id: string; x: number; y: number } | null>(null);
   const movedRef = useRef(false);
   const hoverRef = useRef<HTMLElement | null>(null);
+  const lastTapRef = useRef<{ id: string; at: number } | null>(null);
+  const lastPlacedRef = useRef<{ id: string; at: number } | null>(null);
 
   useEffect(() => {
     return () => document.body.classList.remove("dragging-lineup");
@@ -106,11 +108,30 @@ export function LineupSetup({
     clearDrag();
   }
 
-  function benchClick(id: string) {
+  /** Coloca a la jugadora en la primera zona libre del sexteto. */
+  function placeNext(id: string, at: number) {
+    // Evita que el click doble y el evento dblclick coloquen dos veces seguidas.
+    if (lastPlacedRef.current?.id === id && at - lastPlacedRef.current.at < 500) return;
+    if (Object.values(lineup).includes(id)) return;
+    const freeZone = ZONES.find((z) => !lineup[z]);
+    if (!freeZone) return;
+    lastPlacedRef.current = { id, at };
+    onSet(freeZone, id);
+    onSelect(null);
+    lastTapRef.current = null;
+  }
+
+  function benchClick(id: string, at: number) {
     if (movedRef.current) {
       movedRef.current = false;
       return;
     }
+    // Doble pulsación (ratón o táctil): coloca directamente en la siguiente zona.
+    if (lastTapRef.current?.id === id && at - lastTapRef.current.at < 450) {
+      placeNext(id, at);
+      return;
+    }
+    lastTapRef.current = { id, at };
     onSelect(selected === id ? null : id);
   }
 
@@ -193,7 +214,11 @@ export function LineupSetup({
               onPointerMove={benchMove}
               onPointerUp={benchUp}
               onPointerCancel={clearDrag}
-              onClick={() => benchClick(p.id)}
+              onClick={(event) => benchClick(p.id, event.timeStamp)}
+              onDoubleClick={(event) => {
+                event.preventDefault();
+                placeNext(p.id, event.timeStamp);
+              }}
               style={{ touchAction: "none" }}
               className={cn(
                 "flex cursor-grab items-center gap-1.5 rounded-md border px-2 py-1.5 transition-colors active:cursor-grabbing",
@@ -221,7 +246,8 @@ export function LineupSetup({
         )}
         {bench.length > 0 && (
           <p className="mt-1.5 text-[10px] leading-snug text-muted">
-            Arrastra una jugadora a su posición (pista o rejilla) o toca jugadora y zona.
+            Arrastra una jugadora a su posición, toca jugadora y zona, o doble pulsa para colocarla
+            en la siguiente zona libre.
           </p>
         )}
         {selected && (
