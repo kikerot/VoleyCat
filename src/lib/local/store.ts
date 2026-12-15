@@ -41,6 +41,8 @@ export interface Player {
 export interface Opponent {
   id: string;
   name: string;
+  /** Logo en data URL (recortado en cliente a 256 px). */
+  logo?: string;
   createdAt: string;
 }
 
@@ -309,14 +311,24 @@ export function removePlayer(id: string) {
   mutate((db) => ({ ...db, players: db.players.filter((p) => p.id !== id) }));
 }
 
-export function createOpponent(name: string): Opponent {
+export function createOpponent(name: string, logo?: string): Opponent {
   const opponent: Opponent = {
     id: crypto.randomUUID(),
     name: name.trim(),
+    ...(logo ? { logo } : {}),
     createdAt: new Date().toISOString(),
   };
   mutate((db) => ({ ...db, opponents: [...db.opponents, opponent] }));
   return opponent;
+}
+
+export function setOpponentLogo(id: string, logo: string | null) {
+  mutate((db) => ({
+    ...db,
+    opponents: db.opponents.map((o) =>
+      o.id === id ? { ...o, logo: logo ?? undefined } : o,
+    ),
+  }));
 }
 
 export function renameOpponent(id: string, name: string) {

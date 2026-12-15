@@ -43,6 +43,13 @@
       "when": 1797321550310,
       "tag": "0005_player_year",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797324187805,
+      "tag": "0006_opponent_logo",
+      "breakpoints": true
     }
   ]
 }

@@ -12,6 +12,8 @@ interface ScoreboardProps {
   now: number;
   ourName: string;
   theirName: string;
+  /** Logo del equipo rival (data URL). */
+  rivalLogo?: string;
   venue?: "home" | "away";
   onAdjust: (side: Side, delta: 1 | -1) => void;
   onEndSet: () => void;
@@ -29,6 +31,7 @@ export function Scoreboard({
   now,
   ourName,
   theirName,
+  rivalLogo,
   venue = "home",
   onAdjust,
   onEndSet,
@@ -166,8 +169,18 @@ export function Scoreboard({
               className="mt-1 w-full min-w-0 rounded border border-line bg-surface px-2 py-1 text-center font-display text-[14px] font-semibold text-ink outline-none transition-colors placeholder:font-normal placeholder:text-muted focus:border-plum md:max-w-52 md:text-right md:text-[15px]"
             />
           ) : (
-            <span className="mt-1 max-w-full truncate font-display text-[14px] font-semibold text-ink md:text-[15px]">
-              {theirName}
+            <span className="mt-1 flex max-w-full items-center justify-center gap-1.5 md:justify-end">
+              {rivalLogo && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={rivalLogo}
+                  alt={`Logo de ${theirName}`}
+                  className="h-8 w-8 shrink-0 object-contain"
+                />
+              )}
+              <span className="max-w-full truncate font-display text-[14px] font-semibold text-ink md:text-[15px]">
+                {theirName}
+              </span>
             </span>
           )}
         </div>

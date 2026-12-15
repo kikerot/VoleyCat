@@ -58,6 +58,7 @@ export function MatchClient() {
       <MatchScreen
         teamName={team?.name ?? "Nosotras"}
         rivalName={opponent?.name ?? "Rival"}
+        rivalLogo={opponent?.logo}
         roster={roster}
         rulesId={match.rulesId}
         storageKey={`voley.match.${match.id}`}

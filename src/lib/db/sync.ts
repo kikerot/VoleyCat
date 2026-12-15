@@ -43,6 +43,7 @@ export interface SyncPlayer {
 export interface SyncOpponent {
   id: string;
   name: string;
+  logo?: string;
   createdAt: string;
 }
 
@@ -183,10 +184,14 @@ export async function syncAll(db: Database, payload: SyncPayload, userId: string
         id: opponent.id,
         userId,
         name: opponent.name,
+        logo: opponent.logo ?? null,
         createdAt: new Date(opponent.createdAt),
         updatedAt: new Date(opponent.createdAt),
       })
-      .onConflictDoUpdate({ target: opponents.id, set: { userId, name: opponent.name } });
+      .onConflictDoUpdate({
+        target: opponents.id,
+        set: { userId, name: opponent.name, logo: opponent.logo ?? null },
+      });
     result.opponents += 1;
   }
 

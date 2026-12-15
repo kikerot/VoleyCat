@@ -57,14 +57,24 @@ export default function MatchesPage() {
             {live.map(({ match, state, opponent, convocadas }) => (
               <article key={match.id} className="card flex flex-col gap-3 p-4">
                 <header className="flex items-start justify-between gap-3">
-                  <div>
-                    <h3 className="font-display text-[17px] font-semibold text-ink">
-                      vs {opponent?.name ?? "Rival"}
-                    </h3>
-                    <p className="text-[12px] text-muted">
-                      {formatDate(match.scheduledAt)} · {formatTime(match.scheduledAt)} ·{" "}
-                      {match.venue === "home" ? "Local" : "Visitante"}
-                    </p>
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    {opponent?.logo && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={opponent.logo}
+                        alt=""
+                        className="h-9 w-9 shrink-0 object-contain"
+                      />
+                    )}
+                    <div className="min-w-0">
+                      <h3 className="font-display text-[17px] font-semibold text-ink">
+                        vs {opponent?.name ?? "Rival"}
+                      </h3>
+                      <p className="text-[12px] text-muted">
+                        {formatDate(match.scheduledAt)} · {formatTime(match.scheduledAt)} ·{" "}
+                        {match.venue === "home" ? "Local" : "Visitante"}
+                      </p>
+                    </div>
                   </div>
                   <span className={cn("badge", match.status === "live" ? "badge-green" : "badge-plum")}>
                     {match.status === "live" ? "En juego" : "Sin empezar"}
@@ -129,14 +139,24 @@ export default function MatchesPage() {
               return (
                 <article key={match.id} className="card flex flex-col gap-3 p-4">
                   <header className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <h3 className="truncate font-display text-[16px] font-semibold text-ink">
-                        vs {opponent?.name ?? "Rival"}
-                      </h3>
-                      <p className="text-[11px] text-muted">
-                        {formatDate(match.scheduledAt)} · {formatTime(match.scheduledAt)} ·{" "}
-                        {match.venue === "home" ? "Local" : "Visitante"}
-                      </p>
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      {opponent?.logo && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={opponent.logo}
+                          alt=""
+                          className="h-9 w-9 shrink-0 object-contain"
+                        />
+                      )}
+                      <div className="min-w-0">
+                        <h3 className="truncate font-display text-[16px] font-semibold text-ink">
+                          vs {opponent?.name ?? "Rival"}
+                        </h3>
+                        <p className="text-[11px] text-muted">
+                          {formatDate(match.scheduledAt)} · {formatTime(match.scheduledAt)} ·{" "}
+                          {match.venue === "home" ? "Local" : "Visitante"}
+                        </p>
+                      </div>
                     </div>
                     <span className={cn("badge", won ? "badge-green" : "badge-brick")}>
                       {won ? "Victoria" : "Derrota"}

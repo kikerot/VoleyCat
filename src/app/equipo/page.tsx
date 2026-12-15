@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   addPlayer,
@@ -11,6 +11,7 @@ import {
   removePlayer,
   renameOpponent,
   renameTeam,
+  setOpponentLogo,
   teamPlayers,
   updatePlayer,
   updateTeamStaff,
@@ -30,6 +31,7 @@ import {
 } from "@/lib/domain/roster";
 import { formatClock } from "@/lib/utils";
 import { cn } from "@/lib/utils";
+import { resizeLogo } from "@/lib/image";
 
 const POSITIONS = PLAYER_POSITION_OPTIONS;
 
@@ -69,6 +71,27 @@ export default function TeamPage() {
   const [rivalName, setRivalName] = useState("");
   const [editingRival, setEditingRival] = useState<string | null>(null);
   const [rivalDraft, setRivalDraft] = useState("");
+  const [rivalError, setRivalError] = useState<string | null>(null);
+  const [logoRivalId, setLogoRivalId] = useState<string | null>(null);
+  const logoInputRef = useRef<HTMLInputElement>(null);
+
+  async function onRivalLogoFile(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    const targetId = logoRivalId;
+    event.target.value = "";
+    setLogoRivalId(null);
+    if (!file || !targetId) return;
+    setRivalError(null);
+    if (!file.type.startsWith("image/")) {
+      setRivalError("El logo debe ser una imagen (PNG, JPG, SVG…).");
+      return;
+    }
+    try {
+      setOpponentLogo(targetId, await resizeLogo(file));
+    } catch {
+      setRivalError("No se pudo leer la imagen.");
+    }
+  }
 
   /** Totales de temporada por jugadora. */
   const totals = useMemo(() => {
@@ -569,6 +592,20 @@ export default function TeamPage() {
           </button>
         </form>
 
+        <input
+          ref={logoInputRef}
+          type="file"
+          accept="image/*"
+          onChange={onRivalLogoFile}
+          className="hidden"
+          aria-label="Subir logo del equipo rival"
+        />
+        {rivalError && (
+          <p className="rounded-md border border-brick bg-brick-soft px-3 py-2 text-[11px] text-brick-ink">
+            {rivalError}
+          </p>
+        )}
+
         <ul className="flex flex-col gap-2">
           {sortedRivals.map((o) => {
             const count = matchesByOpponent.get(o.id) ?? 0;
@@ -599,13 +636,60 @@ export default function TeamPage() {
                 ) : (
                   <>
                     <span className="flex min-w-0 items-center gap-2">
-                      <ShieldIcon />
-                      <span className="truncate text-[14px] font-medium text-ink">{o.name}</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setLogoRivalId(o.id);
+                          logoInputRef.current?.click();
+                        }}
+                        title={o.logo ? "Cambiar logo" : "Subir logo"}
+                        aria-label={
+                          o.logo
+                            ? `Cambiar logo de ${o.name}`
+                            : `Subir logo de ${o.name}`
+                        }
+                        className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-md border border-line bg-surface p-1 text-muted transition-colors hover:border-plum hover:text-plum"
+                      >
+                        {o.logo ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={o.logo}
+                            alt={`Logo de ${o.name}`}
+                            className="h-full w-full object-contain"
+                          />
+                        ) : (
+                          <ShieldIcon />
+                        )}
+                      </button>
+                      <span className="min-w-0">
+                        <span className="block truncate text-[14px] font-medium text-ink">
+                          {o.name}
+                        </span>
+                        <span className="text-[11px] text-muted">
+                          {count} {count === 1 ? "partido" : "partidos"}
+                        </span>
+                      </span>
                     </span>
                     <span className="flex shrink-0 items-center gap-2">
-                      <span className="text-[11px] text-muted">
-                        {count} {count === 1 ? "partido" : "partidos"}
-                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setLogoRivalId(o.id);
+                          logoInputRef.current?.click();
+                        }}
+                        className="text-[11px] text-muted hover:text-plum"
+                      >
+                        {o.logo ? "Cambiar logo" : "Logo"}
+                      </button>
+                      {o.logo && (
+                        <button
+                          type="button"
+                          onClick={() => setOpponentLogo(o.id, null)}
+                          className="text-[11px] text-muted hover:text-brick"
+                        >
+                          Quitar logo
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => {

@@ -28,6 +28,7 @@ import type { TechnicalFault } from "@/lib/domain/faults";
 interface MatchScreenProps {
   teamName: string;
   rivalName: string;
+  rivalLogo?: string;
   roster: RosterPlayer[];
   rulesId: string;
   storageKey: string;
@@ -52,6 +53,7 @@ interface MatchScreenProps {
 export function MatchScreen({
   teamName,
   rivalName,
+  rivalLogo,
   roster,
   rulesId,
   storageKey,
@@ -403,6 +405,7 @@ export function MatchScreen({
         now={now}
         ourName={teamName}
         theirName={rivalName}
+        rivalLogo={rivalLogo}
         venue={venue}
         onAdjust={(side, delta) => append({ type: "score.adjust", side, delta })}
         onEndSet={() => append({ type: "set.end" })}
