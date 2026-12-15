@@ -315,7 +315,7 @@ export function Court({
                   transition: isDragging ? "none" : "left 150ms ease, top 150ms ease",
                 }}
                 className={cn(
-                  "court-token absolute z-10 flex w-[18%] max-w-[120px] -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-0.5 rounded-md border-2 bg-surface p-1 text-center shadow-sm",
+                  "court-token absolute z-10 flex w-[18%] max-w-[120px] -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-0.5 rounded-md border-2 bg-surface p-1 text-center shadow-sm md:w-[15%] md:max-w-[150px] md:flex-row md:items-center md:gap-1.5 md:text-left",
                   selected
                     ? "border-green ring-2 ring-green-soft"
                     : highlighted
@@ -328,20 +328,22 @@ export function Court({
                 <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-plum font-mono text-[12px] font-semibold text-white">
                   {player?.number ?? "?"}
                 </span>
-                <span className="w-full truncate text-[10px] font-semibold leading-tight text-ink">
-                  {shortName(player?.name ?? "")}
-                </span>
-                <span className="flex items-center justify-center gap-1">
-                  {isServer ? (
-                    <span className="rounded bg-green-soft px-1 text-[8px] font-semibold uppercase text-green-ink">
-                      Saque
-                    </span>
-                  ) : (
-                    <span className="tnum font-mono text-[8px] text-muted">
-                      {formatShort(playerTime[id] ?? 0)}
-                    </span>
-                  )}
-                  <span className="font-mono text-[8px] text-muted">Z{zone}</span>
+                <span className="flex w-full min-w-0 flex-col items-center md:w-auto md:flex-1 md:items-start">
+                  <span className="w-full truncate text-[10px] font-semibold leading-tight text-ink md:text-[11px]">
+                    {shortName(player?.name ?? "")}
+                  </span>
+                  <span className="flex items-center justify-center gap-1 md:justify-start">
+                    {isServer ? (
+                      <span className="rounded bg-green-soft px-1 text-[8px] font-semibold uppercase text-green-ink">
+                        Saque
+                      </span>
+                    ) : (
+                      <span className="tnum font-mono text-[8px] text-muted md:text-[9px]">
+                        {formatShort(playerTime[id] ?? 0)}
+                      </span>
+                    )}
+                    <span className="font-mono text-[8px] text-muted md:text-[9px]">Z{zone}</span>
+                  </span>
                 </span>
               </button>
             );
