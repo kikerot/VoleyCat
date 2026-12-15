@@ -57,15 +57,12 @@ export default function MatchesPage() {
             {live.map(({ match, state, opponent, convocadas }) => (
               <article key={match.id} className="card flex flex-col gap-3 p-4">
                 <header className="flex items-start justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    {opponent?.logo && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={opponent.logo}
-                        alt=""
-                        className="h-9 w-9 shrink-0 object-contain"
-                      />
-                    )}
+                  <div className="flex min-w-0 flex-col gap-1.5">
+                    <MatchLogos
+                      clubLogo={db.club?.logo}
+                      rivalLogo={opponent?.logo}
+                      rivalName={opponent?.name ?? "Rival"}
+                    />
                     <div className="min-w-0">
                       <h3 className="font-display text-[17px] font-semibold text-ink">
                         vs {opponent?.name ?? "Rival"}
@@ -139,15 +136,12 @@ export default function MatchesPage() {
               return (
                 <article key={match.id} className="card flex flex-col gap-3 p-4">
                   <header className="flex items-start justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      {opponent?.logo && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={opponent.logo}
-                          alt=""
-                          className="h-9 w-9 shrink-0 object-contain"
-                        />
-                      )}
+                    <div className="flex min-w-0 flex-col gap-1.5">
+                      <MatchLogos
+                        clubLogo={db.club?.logo}
+                        rivalLogo={opponent?.logo}
+                        rivalName={opponent?.name ?? "Rival"}
+                      />
                       <div className="min-w-0">
                         <h3 className="truncate font-display text-[16px] font-semibold text-ink">
                           vs {opponent?.name ?? "Rival"}
@@ -202,6 +196,41 @@ export default function MatchesPage() {
         )}
       </section>
     </div>
+  );
+}
+
+/** Logo del club propietario VS logo del rival (si existe). */
+function MatchLogos({
+  clubLogo,
+  rivalLogo,
+  rivalName,
+}: {
+  clubLogo?: string;
+  rivalLogo?: string;
+  rivalName: string;
+}) {
+  return (
+    <span className="flex items-center gap-1.5">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={clubLogo || "/img/crest.png"}
+        alt="Logo de nuestro equipo"
+        className="h-8 w-8 shrink-0 object-contain"
+      />
+      {rivalLogo && (
+        <>
+          <span className="font-mono text-[10px] font-bold uppercase tracking-wide text-muted">
+            VS
+          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={rivalLogo}
+            alt={`Logo de ${rivalName}`}
+            className="h-8 w-8 shrink-0 object-contain"
+          />
+        </>
+      )}
+    </span>
   );
 }
 
