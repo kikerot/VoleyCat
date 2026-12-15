@@ -5,19 +5,9 @@ import { useEffect, useState } from "react";
 import { MatchScreen } from "@/components/match/match-screen";
 import { FloatingLogoMenu } from "@/components/match/floating-logo-menu";
 import { GuestRosterModal } from "@/components/guest/guest-roster-modal";
-import {
-  GUEST_SIM_KEY,
-  GUEST_SIM_STORAGE_KEY,
-  SIM_RIVAL_NAME,
-  SIM_ROSTER,
-  SimulationGuide,
-  makeSimEvents,
-} from "@/components/guest/guest-simulation";
-import type { MatchEvent } from "@/lib/domain/types";
 import { DEFAULT_RULES_ID, getRules } from "@/lib/domain/rules";
 import {
   clearGuestMatch,
-  readGuestEvents,
   readGuestRival,
   readGuestRoster,
   saveGuestRival,
@@ -41,47 +31,14 @@ export function GuestMatch() {
   const [rival, setRival] = useState("");
   const [players, setPlayers] = useState<GuestPlayer[]>([]);
   const [modalOpen, setModalOpen] = useState(false);
-  const [simActive, setSimActive] = useState(false);
-  const [simInstance, setSimInstance] = useState(0);
-  const [simEvents, setSimEvents] = useState<MatchEvent[]>([]);
 
   useEffect(() => {
     // El almacenamiento solo existe en cliente; se hidrata tras el montaje.
-    const stored = readGuestRoster();
-    const rivalStored = readGuestRival();
-    // Primera visita sin datos: simulación interactiva sobre la propia pantalla.
-    const simSeen = window.localStorage.getItem(GUEST_SIM_KEY);
-    const hasData = stored.length > 0 || readGuestEvents().length > 0;
-    const startSim = !simSeen && !hasData;
-    /* eslint-disable react-hooks/set-state-in-effect */
-    setPlayers(stored);
-    setRival(rivalStored);
-    if (startSim) {
-      setSimEvents(makeSimEvents());
-      setSimActive(true);
-    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setPlayers(readGuestRoster());
+    setRival(readGuestRival());
     setHydrated(true);
-    /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
-
-  function startSimulation() {
-    window.localStorage.removeItem(GUEST_SIM_STORAGE_KEY);
-    setSimEvents(makeSimEvents());
-    setSimInstance((n) => n + 1);
-    setSimActive(true);
-  }
-
-  function restartSimulation() {
-    window.localStorage.removeItem(GUEST_SIM_STORAGE_KEY);
-    setSimEvents(makeSimEvents());
-    setSimInstance((n) => n + 1);
-  }
-
-  function exitSimulation() {
-    window.localStorage.setItem(GUEST_SIM_KEY, "seen");
-    window.localStorage.removeItem(GUEST_SIM_STORAGE_KEY);
-    setSimActive(false);
-  }
 
   function renameRival(name: string) {
     setRival(name);
@@ -116,47 +73,12 @@ export function GuestMatch() {
     );
   }
 
-  if (simActive) {
-    return (
-      <div className="min-h-dvh bg-canvas">
-        <FloatingLogoMenu
-          title="Simulación · Pista rápida"
-          subtitle="Ejemplo interactivo · no se guarda"
-          items={[
-            { label: "Empezar con mi equipo", onClick: exitSimulation },
-            { label: "Reiniciar ejemplo", onClick: restartSimulation },
-            { label: "Inicio", href: "/" },
-            { label: "Entrar en mi cuenta", href: "/login" },
-          ]}
-        />
-        <div className="mx-auto w-full max-w-[1320px] pl-16 pr-3 pt-3 md:pr-4">
-          <SimulationGuide onExit={exitSimulation} onRestart={restartSimulation} />
-        </div>
-        <MatchScreen
-          key={`sim-${simInstance}`}
-          teamName="Mi equipo"
-          rivalName={SIM_RIVAL_NAME}
-          roster={SIM_ROSTER}
-          rulesId={DEFAULT_RULES_ID}
-          storageKey={GUEST_SIM_STORAGE_KEY}
-          initialEvents={simEvents}
-          onExit={exitSimulation}
-          onNewMatch={restartSimulation}
-          exitLabel="Empezar con mi equipo"
-          reserveBrandSpace
-          simulation
-        />
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-dvh bg-canvas">
       <FloatingLogoMenu
         title="Pista rápida"
         subtitle="Sin cuenta · no se guarda"
         items={[
-          { label: "Ver simulación de ejemplo", onClick: startSimulation },
           { label: "Inicio", href: "/" },
           { label: "Entrar en mi cuenta", href: "/login" },
           { label: "Salir de la pista", onClick: () => router.push("/") },
@@ -164,7 +86,7 @@ export function GuestMatch() {
       />
 
       <MatchScreen
-        key={`guest-${instance}`}
+        key={instance}
         teamName={TEAM_NAME}
         rivalName={rival}
         roster={players}
