@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { formatClock } from "@/lib/utils";
 import type { MatchState, Side } from "@/lib/domain/types";
 import { isDecidingSet, setRuleFor, type RulesProfile } from "@/lib/domain/rules";
@@ -36,6 +37,17 @@ export function Scoreboard({
   onRivalNameChange,
   reserveBrandSpace,
 }: ScoreboardProps) {
+  const [actionsOpen, setActionsOpen] = useState(false);
+
+  useEffect(() => {
+    if (!actionsOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setActionsOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [actionsOpen]);
+
   const setMs =
     state.status === "live" && state.setStartedAt
       ? now - state.setStartedAt
@@ -67,28 +79,29 @@ export function Scoreboard({
   return (
     <section
       aria-label="Marcador y control de set"
-      className="card grid grid-cols-1 items-center gap-3 p-3 md:grid-cols-12 md:gap-4"
+      className="card grid grid-cols-2 items-stretch gap-3 p-3 md:grid-cols-12 md:items-center md:gap-4"
     >
       {/* Equipo local / nosotras */}
       <div
         className={cn(
-          "order-1 flex items-center justify-between gap-2 rounded-md border border-line bg-surface-2 px-3 py-2 md:col-span-4",
-          reserveBrandSpace && "pl-12",
+          "order-1 flex flex-col items-stretch gap-2 rounded-md border border-line bg-surface-2 py-2 md:col-span-4 md:flex-row md:items-center md:justify-between md:gap-2",
+          reserveBrandSpace ? "pl-9 pr-2 md:pl-12 md:pr-3" : "px-2 md:px-3",
         )}
       >
-        <div className="flex min-w-0 flex-col">
-          <div className="flex items-center gap-1.5">
+        <div className="flex min-w-0 flex-col items-center text-center md:items-start md:text-left">
+          <div className="flex flex-wrap items-center justify-center gap-1.5 md:justify-start">
             <span className="badge badge-plum">
               {venue === "home" ? "LOCAL" : "VISITANTE"}
             </span>
             {state.serving === "us" && <span className="badge badge-green">Al saque</span>}
           </div>
-          <span className="mt-1 truncate font-display text-[15px] font-semibold text-ink">
+          <span className="mt-1 max-w-full truncate font-display text-[14px] font-semibold text-ink md:text-[15px]">
             {ourName}
           </span>
-        </div>        <div className="flex shrink-0 items-center gap-1">
+        </div>
+        <div className="flex shrink-0 items-center justify-center gap-1">
           <ScoreButton label={`Restar punto a ${ourName}`} onClick={() => onAdjust("us", -1)} />
-          <span className="tnum min-w-14 text-center font-mono text-[44px] font-bold leading-none text-plum">
+          <span className="tnum min-w-10 text-center font-mono text-[36px] font-bold leading-none text-plum md:min-w-14 md:text-[44px]">
             {state.score.us}
           </span>
           <ScoreButton
@@ -99,10 +112,12 @@ export function Scoreboard({
         </div>
       </div>
 
-      {/* Centro: set, reloj y controles */}
-      <div className="order-3 flex flex-col items-center gap-2 text-center md:order-2 md:col-span-4">
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          <span className="text-[12px] font-semibold text-muted">Inicio: {startAt}</span>
+      {/* Centro: set, reloj y acciones */}
+      <div className="order-3 col-span-2 flex flex-col items-center gap-2 text-center md:order-2 md:col-span-4">
+        <div className="flex flex-wrap items-center justify-center gap-1.5 md:gap-2">
+          <span className="text-[11px] font-semibold text-muted md:text-[12px]">
+            Inicio: {startAt}
+          </span>
           <span className="badge badge-plum">{setLabel}</span>
           <span className="badge badge-neutral">a {rule.points}</span>
           {decisive && switchAt !== null && (
@@ -110,45 +125,34 @@ export function Scoreboard({
               {switchDue ? "Cambio de campo ahora" : `Campo al ${switchAt}`}
             </span>
           )}
-          <span className="tnum font-mono text-[13px] font-semibold text-ink">
+          <span className="tnum font-mono text-[12px] font-semibold text-ink md:text-[13px]">
             {formatClock(setMs)}
           </span>
         </div>
 
-        <div className="flex items-center gap-3 font-mono text-[26px] font-bold leading-none text-ink">
-          <span className="tnum">{state.setsWon.us}</span>
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">sets</span>
-          <span className="tnum">{state.setsWon.them}</span>
-        </div>
-
-        <div className="flex items-center justify-center gap-2">
-          <SquareButton
-            label="Finalizar set"
-            short="FIN SET"
-            onClick={onEndSet}
-            disabled={state.status !== "live"}
-            tone="green"
+        <div className="flex flex-wrap items-center justify-center gap-2 md:gap-3">
+          <div className="flex items-center gap-2 font-mono text-[22px] font-bold leading-none text-ink md:gap-3 md:text-[26px]">
+            <span className="tnum">{state.setsWon.us}</span>
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-muted md:text-[11px]">
+              sets
+            </span>
+            <span className="tnum">{state.setsWon.them}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setActionsOpen(true)}
+            className="btn btn-outline min-h-9 px-3 text-[11px] md:text-[12px]"
+            aria-haspopup="dialog"
           >
-            <StopIcon />
-          </SquareButton>
-          <SquareButton
-            label="Cambiar campo"
-            short={"CAMBIO\nCAMPO"}
-            onClick={onSwitchCourt}
-            tone="neutral"
-          >
-            <SwapIcon />
-          </SquareButton>
-          <SquareButton label="Fin partido" short="FIN" onClick={onEndMatch} tone="brick">
-            <FlagIcon />
-          </SquareButton>
+            <ActionsIcon /> Acciones de partido
+          </button>
         </div>
       </div>
 
       {/* Equipo rival */}
-      <div className="order-2 flex items-center justify-between gap-2 rounded-md border border-line bg-surface-2 px-3 py-2 md:order-3 md:col-span-4 md:flex-row-reverse">
-        <div className="flex min-w-0 flex-col md:items-end">
-          <div className="flex items-center gap-1.5">
+      <div className="order-2 flex flex-col items-stretch gap-2 rounded-md border border-line bg-surface-2 px-2 py-2 md:order-3 md:col-span-4 md:flex-row-reverse md:items-center md:justify-between md:gap-2 md:px-3">
+        <div className="flex min-w-0 flex-col items-center text-center md:items-end md:text-right">
+          <div className="flex flex-wrap items-center justify-center gap-1.5 md:justify-end">
             <span className="badge badge-neutral">{venue === "home" ? "VISITANTE" : "LOCAL"}</span>
             {state.serving === "them" && <span className="badge badge-brick">Al saque</span>}
           </div>
@@ -159,20 +163,20 @@ export function Scoreboard({
               placeholder="Escribe el rival"
               maxLength={60}
               aria-label="Nombre del equipo rival"
-              className="mt-1 w-full min-w-0 rounded border border-line bg-surface px-2 py-1 text-right font-display text-[15px] font-semibold text-ink outline-none transition-colors placeholder:font-normal placeholder:text-muted focus:border-plum md:max-w-52"
+              className="mt-1 w-full min-w-0 rounded border border-line bg-surface px-2 py-1 text-center font-display text-[14px] font-semibold text-ink outline-none transition-colors placeholder:font-normal placeholder:text-muted focus:border-plum md:max-w-52 md:text-right md:text-[15px]"
             />
           ) : (
-            <span className="mt-1 truncate font-display text-[15px] font-semibold text-ink">
+            <span className="mt-1 max-w-full truncate font-display text-[14px] font-semibold text-ink md:text-[15px]">
               {theirName}
             </span>
           )}
         </div>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex shrink-0 items-center justify-center gap-1">
           <ScoreButton
             label={`Restar punto a ${theirName}`}
             onClick={() => onAdjust("them", -1)}
           />
-          <span className="tnum min-w-14 text-center font-mono text-[44px] font-bold leading-none text-brick">
+          <span className="tnum min-w-10 text-center font-mono text-[36px] font-bold leading-none text-brick md:min-w-14 md:text-[44px]">
             {state.score.them}
           </span>
           <ScoreButton
@@ -184,23 +188,101 @@ export function Scoreboard({
       </div>
 
       <span className="sr-only">{rules.name}</span>
+
+      {actionsOpen && (
+        <div
+          className="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4 backdrop-blur-sm"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setActionsOpen(false);
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-label="Acciones de partido"
+            className="card animate-pop w-full max-w-sm p-5"
+          >
+            <header className="flex items-start justify-between gap-3">
+              <div>
+                <p className="eyebrow">Control del partido</p>
+                <h2 className="mt-0.5 font-display text-[19px] font-bold text-ink">
+                  Acciones de partido
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActionsOpen(false)}
+                className="grid h-8 w-8 place-items-center rounded-full text-muted hover:bg-surface-3 hover:text-ink"
+                aria-label="Cerrar"
+              >
+                ✕
+              </button>
+            </header>
+
+            <div className="mt-4 flex flex-col gap-2">
+              <MatchAction
+                label="Finalizar set"
+                description="Cierra el set actual y prepara el siguiente."
+                tone="green"
+                disabled={state.status !== "live"}
+                onClick={() => {
+                  setActionsOpen(false);
+                  onEndSet();
+                }}
+              >
+                <StopIcon />
+              </MatchAction>
+              <MatchAction
+                label="Cambiar campo"
+                description="Invierte la pista para el próximo intercambio."
+                tone="neutral"
+                onClick={() => {
+                  setActionsOpen(false);
+                  onSwitchCourt();
+                }}
+              >
+                <SwapIcon />
+              </MatchAction>
+              <MatchAction
+                label="Fin partido"
+                description="Finaliza el encuentro y muestra el resumen."
+                tone="brick"
+                onClick={() => {
+                  setActionsOpen(false);
+                  onEndMatch();
+                }}
+              >
+                <FlagIcon />
+              </MatchAction>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setActionsOpen(false)}
+              className="btn btn-outline mt-4 w-full"
+            >
+              Cancelar
+            </button>
+          </section>
+        </div>
+      )}
     </section>
   );
 }
 
-function SquareButton({
+function MatchAction({
   label,
-  short,
-  onClick,
-  disabled,
+  description,
   tone,
+  disabled,
+  onClick,
   children,
 }: {
   label: string;
-  short: string;
-  onClick: () => void;
-  disabled?: boolean;
+  description: string;
   tone: "green" | "neutral" | "brick";
+  disabled?: boolean;
+  onClick: () => void;
   children: React.ReactNode;
 }) {
   return (
@@ -208,18 +290,19 @@ function SquareButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      title={label}
-      aria-label={label}
       className={cn(
-        "flex h-11 w-11 flex-col items-center justify-center gap-0.5 rounded-md border transition-colors disabled:cursor-not-allowed disabled:opacity-45",
+        "flex items-center gap-3 rounded-md border px-3 py-2.5 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-45",
         tone === "green" && "border-green bg-green-soft text-green-ink hover:bg-green-soft/80",
-        tone === "neutral" && "border-line bg-surface text-ink hover:bg-surface-3",
+        tone === "neutral" && "border-line bg-surface-2 text-ink hover:bg-surface-3",
         tone === "brick" && "border-brick bg-brick-soft text-brick-ink hover:bg-brick-soft/80",
       )}
     >
-      {children}
-      <span className="whitespace-pre-line text-center text-[8px] font-bold uppercase leading-[0.95] tracking-wide">
-        {short}
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md border border-current/20 bg-surface/40">
+        {children}
+      </span>
+      <span className="min-w-0">
+        <span className="block text-[13px] font-semibold">{label}</span>
+        <span className="block text-[10px] leading-snug opacity-80">{description}</span>
       </span>
     </button>
   );
@@ -240,7 +323,7 @@ function ScoreButton({
       onClick={onClick}
       aria-label={label}
       className={cn(
-        "grid h-9 w-9 place-items-center rounded-[6px] border border-line text-ink transition-colors",
+        "grid h-8 w-8 place-items-center rounded-[6px] border border-line text-ink transition-colors md:h-9 md:w-9",
         plus ? "bg-surface-3 hover:bg-plum-soft" : "bg-surface hover:bg-surface-3",
       )}
     >
@@ -252,9 +335,19 @@ function ScoreButton({
   );
 }
 
+function ActionsIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
+      <path d="M4 7h10M18 7h2M4 17h4M12 17h8M4 12h16" />
+      <circle cx="16" cy="7" r="2" />
+      <circle cx="10" cy="17" r="2" />
+    </svg>
+  );
+}
+
 function StopIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
       <circle cx="12" cy="12" r="9" />
       <rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor" stroke="none" />
     </svg>
@@ -262,7 +355,7 @@ function StopIcon() {
 }
 function SwapIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d="M7 4 3 8l4 4" />
       <path d="M3 8h14a4 4 0 0 1 0 8h-2" />
       <path d="m17 20 4-4-4-4" />
@@ -271,7 +364,7 @@ function SwapIcon() {
 }
 function FlagIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d="M5 21V4M5 4h11l-1.5 3.5L16 11H5" />
     </svg>
   );

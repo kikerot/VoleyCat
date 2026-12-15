@@ -16,6 +16,7 @@ interface BenchProps {
   roster: RosterPlayer[];
   events: MatchEvent[];
   playerStats: Record<string, PlayerStats>;
+  serveStats: { good: number; bad: number; aces: number };
   onSubstitute: (outId: string, inId: string) => void;
   /** Selección compartida con la pista. */
   selectedId: string | null;
@@ -34,6 +35,7 @@ export function Bench({
   roster,
   events,
   playerStats,
+  serveStats,
   onSubstitute,
   selectedId,
   onSelect,
@@ -269,6 +271,22 @@ export function Bench({
                 </span>
               ))
             )}
+          </div>
+        </div>
+
+        {/* Resumen de saques del partido */}
+        <div className="rounded-md border border-line bg-surface-2 p-2.5">
+          <p className="mb-1.5 text-[11px] font-semibold text-ink">Resumen de saques</p>
+          <div className="flex flex-wrap gap-1.5">
+            <span className="badge badge-green">
+              Buenos: <span className="tnum font-mono">{serveStats.good}</span>
+            </span>
+            <span className="badge badge-brick">
+              Malos: <span className="tnum font-mono">{serveStats.bad}</span>
+            </span>
+            <span className="badge badge-plum">
+              Directos: <span className="tnum font-mono">{serveStats.aces}</span>
+            </span>
           </div>
         </div>
 

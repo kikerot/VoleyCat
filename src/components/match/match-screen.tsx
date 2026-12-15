@@ -420,11 +420,6 @@ export function MatchScreen({
         >          <CourtToolbar
             state={state}
             serving={state.serving}
-            stats={{
-              good: stats.servesGood,
-              bad: stats.servesBad,
-              aces: stats.aces,
-            }}
             onRotate={(side) => append({ type: "rotation", side })}
             onSetServing={(side) => append({ type: "serve.set", side })}
             onAce={recordAce}
@@ -517,6 +512,11 @@ export function MatchScreen({
               roster={roster}
               events={events}
               playerStats={playerStats}
+              serveStats={{
+                good: stats.servesGood,
+                bad: stats.servesBad,
+                aces: stats.aces,
+              }}
               selectedId={selectedId}
               onSelect={setSelectedId}
               onSubstitute={substitute}

@@ -6,7 +6,6 @@ import { cn } from "@/lib/utils";
 interface CourtToolbarProps {
   state: MatchState;
   serving: Side;
-  stats: { good: number; bad: number; aces: number };
   onRotate: (side: Side) => void;
   onSetServing: (side: Side) => void;
   onAce: () => void;
@@ -16,7 +15,6 @@ interface CourtToolbarProps {
 export function CourtToolbar({
   state,
   serving,
-  stats,
   onRotate,
   onSetServing,
   onAce,
@@ -33,16 +31,16 @@ export function CourtToolbar({
           disabled={!live}
           className="btn btn-soft min-h-10 px-3 text-[13px]"
         >
-          <RotateIcon /> Rotar equipo
+          <RotateIcon /> Rotar<span className="hidden sm:inline"> equipo</span>
         </button>
         <button
           type="button"
           onClick={onTechnicalFault}
           disabled={!live}
-          className="btn min-h-10 border-brick bg-transparent px-3 text-[12px] text-brick-ink hover:bg-brick-soft"
-          title="Registrar una falta técnica del equipo o del rival"
+          className="btn btn-reset min-h-10 px-3 text-[12px]"
+          title="Registrar falta técnica"
         >
-          <WarningIcon /> Falta técnica
+          <WarningIcon /> Falta<span className="hidden sm:inline"> técnica</span>
         </button>
 
         <div className="inline-flex items-center gap-1 rounded-md border border-line bg-surface-3 p-1">
@@ -97,21 +95,9 @@ export function CourtToolbar({
               serving === "us" ? "bg-green text-white" : "bg-brick text-white",
             )}
           >
-            +1 {serving === "us" ? "nosotras" : "rival"}
+            +1<span className="hidden sm:inline"> {serving === "us" ? "nosotras" : "rival"}</span>
           </span>
         </button>
-      </div>
-
-      <div className="flex items-center gap-1.5">
-        <span className="badge badge-green">
-          Buenos: <span className="tnum font-mono">{stats.good}</span>
-        </span>
-        <span className="badge badge-brick">
-          Malos: <span className="tnum font-mono">{stats.bad}</span>
-        </span>
-        <span className="badge badge-plum">
-          Directos: <span className="tnum font-mono">{stats.aces}</span>
-        </span>
       </div>
     </div>
   );

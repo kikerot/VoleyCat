@@ -142,7 +142,7 @@ export function Court({
       return;
     }
     // Solo se puede soltar en nuestra propia mitad.
-    const targetSide = sideFromFraction(p.x);
+    const targetSide = sideFromFraction(p.x, switched);
     if (targetSide !== "us") return;
     const target = zoneAt(p.x, p.y, "us");
     if (target !== zone) onMove(zone, target);
@@ -161,7 +161,7 @@ export function Court({
           gridTemplateColumns: ourHalfLeft
             ? "26px 26px minmax(0,1fr) 26px"
             : "26px minmax(0,1fr) 26px 26px",
-          minHeight: 320,
+          minHeight: "clamp(360px, 46vh, 560px)",
         }}
       >
         <OutsideBand
@@ -178,8 +178,12 @@ export function Court({
         <div
           ref={surfaceRef}
           data-court
-          className="relative grid grid-cols-2 overflow-hidden rounded-md border-[3px] border-surface shadow-inner"
-          style={{ touchAction: "none", userSelect: "none" }}
+          className="relative grid overflow-hidden rounded-md border-[3px] border-surface shadow-inner"
+          style={{
+            touchAction: "none",
+            userSelect: "none",
+            gridTemplateColumns: ourHalfLeft ? "3fr 2fr" : "2fr 3fr",
+          }}
         >
           {/* Mitad izquierda */}
           {leftSide === "us" ? (
@@ -196,7 +200,10 @@ export function Court({
           )}
 
           {/* Red: mitad superior con faltas propias/rival en paralelo */}
-          <div className="absolute left-1/2 top-0 z-30 flex h-[52%] w-16 -translate-x-1/2 gap-1 p-0.5">
+          <div
+            className="absolute top-0 z-30 flex h-[52%] w-16 -translate-x-1/2 gap-1 p-0.5"
+            style={{ left: ourHalfLeft ? "60%" : "40%" }}
+          >
             <button
               type="button"
               onClick={() => onFault({ kind: "net", side: leftSide })}
@@ -234,7 +241,8 @@ export function Court({
             type="button"
             onClick={() => onBallTap({ kind: "net" })}
             disabled={!ballActive}
-            className="absolute bottom-0 left-1/2 z-20 h-[48%] w-5 -translate-x-1/2 bg-net/90 text-white transition-colors hover:bg-brick disabled:opacity-50"
+            className="absolute bottom-0 z-20 h-[48%] w-5 -translate-x-1/2 bg-net/90 text-white transition-colors hover:bg-brick disabled:opacity-50"
+            style={{ left: ourHalfLeft ? "60%" : "40%" }}
             aria-label="Balón a la red"
             title="Balón a la red"
           >
@@ -307,7 +315,7 @@ export function Court({
                   transition: isDragging ? "none" : "left 150ms ease, top 150ms ease",
                 }}
                 className={cn(
-                  "court-token absolute z-10 flex w-[15%] max-w-[150px] -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-md border-2 bg-surface p-1 text-left shadow-sm",
+                  "court-token absolute z-10 flex w-[18%] max-w-[120px] -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-0.5 rounded-md border-2 bg-surface p-1 text-center shadow-sm",
                   selected
                     ? "border-green ring-2 ring-green-soft"
                     : highlighted
@@ -320,24 +328,20 @@ export function Court({
                 <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-plum font-mono text-[12px] font-semibold text-white">
                   {player?.number ?? "?"}
                 </span>
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-center justify-between gap-1">
-                    <span className="truncate text-[11px] font-semibold leading-tight text-ink">
-                      {shortName(player?.name ?? "")}
+                <span className="w-full truncate text-[10px] font-semibold leading-tight text-ink">
+                  {shortName(player?.name ?? "")}
+                </span>
+                <span className="flex items-center justify-center gap-1">
+                  {isServer ? (
+                    <span className="rounded bg-green-soft px-1 text-[8px] font-semibold uppercase text-green-ink">
+                      Saque
                     </span>
-                    <span className="font-mono text-[9px] text-muted">Z{zone}</span>
-                  </span>
-                  <span className="mt-0.5 flex items-center gap-1">
-                    {isServer ? (
-                      <span className="rounded bg-green-soft px-1 text-[8px] font-semibold uppercase text-green-ink">
-                        Saque
-                      </span>
-                    ) : (
-                      <span className="tnum font-mono text-[9px] text-muted">
-                        {formatShort(playerTime[id] ?? 0)}
-                      </span>
-                    )}
-                  </span>
+                  ) : (
+                    <span className="tnum font-mono text-[8px] text-muted">
+                      {formatShort(playerTime[id] ?? 0)}
+                    </span>
+                  )}
+                  <span className="font-mono text-[8px] text-muted">Z{zone}</span>
                 </span>
               </button>
             );
@@ -474,13 +478,15 @@ function Bands({
 
 function HalfLabels({ zaga }: { zaga: "left" | "right" }) {
   const zagaClass = zaga === "left" ? "left-1" : "right-1";
-  // Las delanteras se separan de la red para no tapar las faltas de red.
-  const delanterasClass = zaga === "left" ? "left-[34%]" : "right-[34%]";
+  // En móvil se apilan en el borde exterior; en escritorio las delanteras se
+  // separan de la red para no tapar las faltas de red.
+  const delanterasClass =
+    zaga === "left" ? "left-1 md:left-[34%]" : "right-1 md:right-[34%]";
   return (
     <>
       <span
         className={cn(
-          "pointer-events-none absolute top-1 rounded bg-surface/90 px-1.5 py-0.5 text-[9px] font-semibold text-ink",
+          "pointer-events-none absolute top-1 rounded bg-surface/90 px-1.5 py-0.5 text-[8px] font-semibold text-ink md:text-[9px]",
           zagaClass,
         )}
       >
@@ -488,7 +494,7 @@ function HalfLabels({ zaga }: { zaga: "left" | "right" }) {
       </span>
       <span
         className={cn(
-          "pointer-events-none absolute top-1 rounded bg-surface/90 px-1.5 py-0.5 text-[9px] font-semibold text-ink",
+          "pointer-events-none absolute top-6 rounded bg-surface/90 px-1.5 py-0.5 text-[8px] font-semibold text-ink md:top-1 md:text-[9px]",
           delanterasClass,
         )}
       >
@@ -515,10 +521,10 @@ function RivalHalf({
       className="relative bg-zone/90 transition-colors hover:bg-zone"
       aria-label="Balón en la pista rival"
     >
-      <span className="pointer-events-none absolute inset-0 grid place-items-center p-3">
-        <span className="rounded-md border border-line bg-surface/90 px-3 py-2 text-center">
-          <span className="block text-[11px] font-semibold text-ink">Suelo pista rival</span>
-          <span className="block text-[10px] text-muted">Punto nuestro · saque bueno</span>
+      <span className="pointer-events-none absolute inset-0 flex items-center justify-center p-2 pl-8 md:p-3 md:pl-10">
+        <span className="rounded-md border border-line bg-surface/90 px-2 py-1.5 text-center md:px-3 md:py-2">
+          <span className="block text-[10px] font-semibold text-ink md:text-[11px]">Suelo pista rival</span>
+          <span className="block text-[9px] text-muted md:text-[10px]">Punto nuestro · saque bueno</span>
         </span>
       </span>
       <span className="sr-only">{oppositeSide(side)}</span>

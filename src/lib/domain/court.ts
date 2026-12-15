@@ -36,10 +36,21 @@ export function oppositeSide(side: Side): Side {
  */
 export function zoneCenter(side: Side, zone: Zone, switched = false): { x: number; y: number } {
   const effective = switched ? oppositeSide(side) : side;
-  return ZONES_PCT[effective][zone];
+  const isLeft = switched ? side === "them" : side === "us";
+  // Nuestra mitad ocupa el 60 % y la rival el 40 %.
+  const width = side === "us" ? 60 : 40;
+  const start = isLeft ? 0 : 100 - width;
+  const delantera = zone === 2 || zone === 3 || zone === 4;
+  const offset = delantera ? (isLeft ? 0.72 : 0.28) : isLeft ? 0.28 : 0.72;
+  return {
+    x: start + offset * width,
+    y: ZONES_PCT[effective][zone].y,
+  };
 }
 
-/** Mitad de pista a partir de la posición horizontal (0–1). */
-export function sideFromFraction(x: number): Side {
-  return x < 0.5 ? "us" : "them";
+/** Mitad de pista a partir de la posición horizontal (0–1) y el cambio de campo. */
+export function sideFromFraction(x: number, switched = false): Side {
+  // Con el equipo propio a la izquierda, su mitad llega hasta el 60 %;
+  // con el campo cambiado, ocupa del 40 % al 100 %.
+  return switched ? (x < 0.4 ? "them" : "us") : x < 0.6 ? "us" : "them";
 }
