@@ -84,6 +84,8 @@ export const teams = pgTable("teams", {
   /** Cuerpo técnico (solo texto). */
   coach: text("coach"),
   assistant: text("assistant"),
+  /** Enlaces útiles del equipo: [{ id, label, url }]. */
+  links: jsonb("links").$type<{ id: string; label: string; url: string }[]>(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),

@@ -50,6 +50,13 @@
       "when": 1797324187805,
       "tag": "0006_opponent_logo",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797325014757,
+      "tag": "0007_team_links",
+      "breakpoints": true
     }
   ]
 }

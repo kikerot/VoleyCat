@@ -4,11 +4,13 @@ import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   addPlayer,
+  addTeamLink,
   createOpponent,
   createTeam,
   getActiveTeam,
   removeOpponent,
   removePlayer,
+  removeTeamLink,
   renameOpponent,
   renameTeam,
   setOpponentLogo,
@@ -564,8 +566,9 @@ export default function TeamPage() {
         </div>
       </section>
 
-      {/* Rivales y alta de equipos */}
+      {/* Enlaces, rivales y alta de equipos */}
       <div className="col-span-12 flex flex-col gap-4 lg:col-span-5">
+      <LinksCard team={team} />
       <section aria-label="Equipos rivales" className="card flex flex-col gap-4 p-4 lg:p-5">
         <header>
           <h2 className="font-display text-[19px] font-semibold text-ink">Equipos rivales</h2>
@@ -767,6 +770,102 @@ export default function TeamPage() {
       </section>
       </div>
     </div>
+  );
+}
+
+function LinksCard({ team }: { team: Team }) {
+  const [label, setLabel] = useState("");
+  const [url, setUrl] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const links = team.links ?? [];
+
+  function submit(event: React.FormEvent) {
+    event.preventDefault();
+    setError(null);
+    const result = addTeamLink(team.id, { label, url });
+    if (!result.ok) return setError(result.error);
+    setLabel("");
+    setUrl("");
+  }
+
+  return (
+    <section aria-label="Enlaces interesantes" className="card flex flex-col gap-3 p-4 lg:p-5">
+      <header>
+        <h2 className="font-display text-[19px] font-semibold text-ink">Enlaces interesantes</h2>
+        <p className="mt-0.5 text-[12px] text-muted">
+          Recursos útiles del equipo: federación, clasificaciones, vídeos…
+        </p>
+      </header>
+
+      <form onSubmit={submit} className="grid grid-cols-12 items-end gap-2">
+        <label className="col-span-12 flex flex-col sm:col-span-5">
+          <span className="mb-1 text-[11px] font-semibold text-ink">Texto</span>
+          <input
+            value={label}
+            onChange={(e) => setLabel(e.target.value)}
+            placeholder="Ej. Clasificación"
+            maxLength={80}
+            className="field h-10 min-h-0 text-[13px]"
+          />
+        </label>
+        <label className="col-span-12 flex flex-col sm:col-span-7">
+          <span className="mb-1 text-[11px] font-semibold text-ink">URL</span>
+          <input
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            placeholder="https://…"
+            inputMode="url"
+            className="field h-10 min-h-0 text-[13px]"
+          />
+        </label>
+        {error && <p className="col-span-12 text-[11px] text-brick">{error}</p>}
+        <button type="submit" className="btn btn-primary col-span-12 h-10 min-h-0 text-[12px]">
+          Añadir enlace
+        </button>
+      </form>
+
+      {links.length > 0 ? (
+        <ul className="flex flex-col gap-2">
+          {links.map((link) => (
+            <li
+              key={link.id}
+              className="flex items-center justify-between gap-2 rounded-md border border-line bg-surface-2 px-3 py-2"
+            >
+              <a
+                href={link.url}
+                target="_blank"
+                rel="noreferrer"
+                className="flex min-w-0 items-center gap-2 text-[13px] font-semibold text-plum underline-offset-2 hover:underline"
+              >
+                <LinkIcon />
+                <span className="truncate">{link.label}</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => removeTeamLink(team.id, link.id)}
+                className="shrink-0 text-[11px] text-muted hover:text-brick"
+                aria-label={`Quitar enlace ${link.label}`}
+              >
+                ✕
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="rounded-md border border-dashed border-line px-3 py-4 text-center text-[12px] text-muted">
+          Todavía no hay enlaces.
+        </p>
+      )}
+    </section>
+  );
+}
+
+function LinkIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0">
+      <path d="M10 13a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1" />
+      <path d="M14 11a5 5 0 0 0-7.1 0l-2 2A5 5 0 0 0 12 20.1l1.1-1.1" />
+    </svg>
   );
 }
 

@@ -11,6 +11,12 @@ export type { PlayerPosition };
 /*  Modelo local                                                              */
 /* -------------------------------------------------------------------------- */
 
+export interface TeamLink {
+  id: string;
+  label: string;
+  url: string;
+}
+
 export interface Team {
   id: string;
   name: string;
@@ -20,6 +26,8 @@ export interface Team {
   coach?: string;
   /** Asistente (solo texto). */
   assistant?: string;
+  /** Enlaces útiles del equipo (texto + URL). */
+  links?: TeamLink[];
   createdAt: string;
 }
 
@@ -191,6 +199,47 @@ export function renameTeam(id: string, name: string) {
   mutate((db) => ({
     ...db,
     teams: db.teams.map((t) => (t.id === id ? { ...t, name } : t)),
+  }));
+}
+
+/** Normaliza una URL: añade https:// si falta el protocolo. */
+export function normalizeLinkUrl(raw: string): string | null {
+  const value = raw.trim();
+  if (!value) return null;
+  const candidate = /^[a-z][a-z0-9+.-]*:\/\//i.test(value) ? value : `https://${value}`;
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
+export function addTeamLink(
+  teamId: string,
+  input: { label: string; url: string },
+): { ok: true; link: TeamLink } | { ok: false; error: string } {
+  const label = input.label.trim();
+  if (!label) return { ok: false, error: "Escribe un texto para el enlace." };
+  const url = normalizeLinkUrl(input.url);
+  if (!url) return { ok: false, error: "Escribe una URL válida (http o https)." };
+  const link: TeamLink = { id: crypto.randomUUID(), label, url };
+  mutate((db) => ({
+    ...db,
+    teams: db.teams.map((t) =>
+      t.id === teamId ? { ...t, links: [...(t.links ?? []), link] } : t,
+    ),
+  }));
+  return { ok: true, link };
+}
+
+export function removeTeamLink(teamId: string, linkId: string) {
+  mutate((db) => ({
+    ...db,
+    teams: db.teams.map((t) =>
+      t.id === teamId ? { ...t, links: (t.links ?? []).filter((l) => l.id !== linkId) } : t,
+    ),
   }));
 }
 

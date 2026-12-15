@@ -24,6 +24,7 @@ export interface SyncTeam {
   season: string;
   coach?: string;
   assistant?: string;
+  links?: { id: string; label: string; url: string }[];
   createdAt: string;
 }
 
@@ -129,6 +130,7 @@ export async function syncAll(db: Database, payload: SyncPayload, userId: string
         season: team.season,
         coach: team.coach ?? null,
         assistant: team.assistant ?? null,
+        links: team.links ?? [],
         createdAt: new Date(team.createdAt),
         updatedAt: new Date(team.createdAt),
       })
@@ -141,6 +143,7 @@ export async function syncAll(db: Database, payload: SyncPayload, userId: string
           season: team.season,
           coach: team.coach ?? null,
           assistant: team.assistant ?? null,
+          links: team.links ?? [],
         },
       });
     result.teams += 1;
