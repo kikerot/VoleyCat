@@ -49,26 +49,28 @@ export function CourtToolbar({
             onClick={() => onSetServing("us")}
             disabled={!live}
             className={cn(
-              "min-h-8 rounded-[6px] px-3 text-[12px] font-semibold transition-colors",
+              "min-h-8 rounded-[6px] px-2 text-[11px] font-semibold transition-colors sm:px-3 sm:text-[12px]",
               serving === "us"
                 ? "bg-plum text-white"
                 : "text-muted hover:bg-surface-4 hover:text-ink",
             )}
           >
-            Saque nuestro
+            <span className="sm:hidden">Nuestro</span>
+            <span className="hidden sm:inline">Saque nuestro</span>
           </button>
           <button
             type="button"
             onClick={() => onSetServing("them")}
             disabled={!live}
             className={cn(
-              "min-h-8 rounded-[6px] px-3 text-[12px] font-semibold transition-colors",
+              "min-h-8 rounded-[6px] px-2 text-[11px] font-semibold transition-colors sm:px-3 sm:text-[12px]",
               serving === "them"
                 ? "bg-brick text-white"
                 : "text-muted hover:bg-surface-4 hover:text-ink",
             )}
           >
-            Saque rival
+            <span className="sm:hidden">Rival</span>
+            <span className="hidden sm:inline">Saque rival</span>
           </button>
         </div>
 
