@@ -48,6 +48,8 @@ interface MatchScreenProps {
   onAddPlayers?: () => void;
   /** Deja espacio al logo flotante del menú. */
   reserveBrandSpace?: boolean;
+  /** Simulación inicial de la pista rápida: no bloquea recargar ni salir. */
+  simulation?: boolean;
 }
 
 export function MatchScreen({
@@ -68,6 +70,7 @@ export function MatchScreen({
   onRivalNameChange,
   onAddPlayers,
   reserveBrandSpace,
+  simulation = false,
 }: MatchScreenProps) {
   const rules = useMemo(() => getRules(rulesId), [rulesId]);
   const { events, state, append, appendMany, undo, reset, lastAction, hydrated } = useMatch({
@@ -94,9 +97,10 @@ export function MatchScreen({
   // Evita recargas accidentales mientras hay un partido con datos en curso.
   // Cubre tanto la pista pública como los partidos de una cuenta.
   usePreventUnload(
-    state.status === "live" ||
-      state.status === "set-break" ||
-      (state.status === "setup" && events.length > 0),
+    !simulation &&
+      (state.status === "live" ||
+        state.status === "set-break" ||
+        (state.status === "setup" && events.length > 0)),
   );
 
   // Aviso de set finalizado (sin cerrarlo): la mesa puede corregir el marcador.
