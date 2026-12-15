@@ -24,12 +24,12 @@ export function CourtToolbar({
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-1 sm:gap-2">
         <button
           type="button"
           onClick={() => onRotate("us")}
           disabled={!live}
-          className="btn btn-soft min-h-10 px-3 text-[13px]"
+          className="btn btn-soft min-h-10 px-1.5 text-[12px] sm:px-3 sm:text-[13px]"
         >
           <RotateIcon /> Rotar<span className="hidden sm:inline"> equipo</span>
         </button>
@@ -37,40 +37,38 @@ export function CourtToolbar({
           type="button"
           onClick={onTechnicalFault}
           disabled={!live}
-          className="btn btn-reset min-h-10 px-3 text-[12px]"
+          className="btn btn-reset min-h-10 px-1.5 text-[12px] sm:px-3"
           title="Registrar falta técnica"
         >
           <WarningIcon /> Falta<span className="hidden sm:inline"> técnica</span>
         </button>
 
-        <div className="inline-flex items-center gap-1 rounded-md border border-line bg-surface-3 p-1">
+        <div className="inline-flex items-center gap-0.5 rounded-md border border-line bg-surface-3 p-0.5 sm:gap-1 sm:p-1">
           <button
             type="button"
             onClick={() => onSetServing("us")}
             disabled={!live}
             className={cn(
-              "min-h-8 rounded-[6px] px-2 text-[11px] font-semibold transition-colors sm:px-3 sm:text-[12px]",
+              "min-h-8 whitespace-nowrap rounded-[6px] px-1 text-[10px] font-semibold transition-colors sm:px-3 sm:text-[12px]",
               serving === "us"
                 ? "bg-plum text-white"
                 : "text-muted hover:bg-surface-4 hover:text-ink",
             )}
           >
-            <span className="sm:hidden">Nuestro</span>
-            <span className="hidden sm:inline">Saque nuestro</span>
+            Saque nuestro
           </button>
           <button
             type="button"
             onClick={() => onSetServing("them")}
             disabled={!live}
             className={cn(
-              "min-h-8 rounded-[6px] px-2 text-[11px] font-semibold transition-colors sm:px-3 sm:text-[12px]",
+              "min-h-8 whitespace-nowrap rounded-[6px] px-1 text-[10px] font-semibold transition-colors sm:px-3 sm:text-[12px]",
               serving === "them"
                 ? "bg-brick text-white"
                 : "text-muted hover:bg-surface-4 hover:text-ink",
             )}
           >
-            <span className="sm:hidden">Rival</span>
-            <span className="hidden sm:inline">Saque rival</span>
+            Saque rival
           </button>
         </div>
 
