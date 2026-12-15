@@ -28,6 +28,16 @@ export default function NewMatchPage() {
   const team = getActiveTeam(db);
   const players = useMemo(() => (team ? teamPlayers(db, team.id) : []), [db, team]);
 
+  /** Convocatorias por jugadora: cuenta todos los partidos del equipo, empezados o no. */
+  const callups = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const match of db.matches) {
+      if (team && match.teamId !== team.id) continue;
+      for (const id of match.rosterIds) map.set(id, (map.get(id) ?? 0) + 1);
+    }
+    return map;
+  }, [db.matches, team]);
+
   const [opponentId, setOpponentId] = useState<string | null>(null);
   const rivalId = opponentId ?? db.opponents[0]?.id ?? "";
   const [date, setDate] = useState(todayInput);
@@ -236,6 +246,15 @@ export default function NewMatchPage() {
                       {p.number}
                     </span>
                     <span className="truncate text-[12px] font-semibold">{p.name}</span>
+                    <span
+                      className={cn(
+                        "shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold",
+                        on ? "bg-plum/10 text-plum-ink" : "bg-surface text-muted",
+                      )}
+                      title={`Convocada en ${callups.get(p.id) ?? 0} ${(callups.get(p.id) ?? 0) === 1 ? "partido" : "partidos"}`}
+                    >
+                      {callups.get(p.id) ?? 0}
+                    </span>
                   </span>
                   <CheckIcon checked={on} />
                 </button>
