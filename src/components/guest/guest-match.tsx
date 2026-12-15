@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { MatchScreen } from "@/components/match/match-screen";
 import { FloatingLogoMenu } from "@/components/match/floating-logo-menu";
 import { GuestRosterModal } from "@/components/guest/guest-roster-modal";
-import { GUEST_ONBOARDING_KEY, GuestOnboarding } from "@/components/guest/guest-onboarding";
+import { GUEST_VIDEO_KEY, GuestVideoModal } from "@/components/guest/guest-video-modal";
 import { DEFAULT_RULES_ID, getRules } from "@/lib/domain/rules";
 import {
   clearGuestMatch,
@@ -32,20 +32,20 @@ export function GuestMatch() {
   const [rival, setRival] = useState("");
   const [players, setPlayers] = useState<GuestPlayer[]>([]);
   const [modalOpen, setModalOpen] = useState(false);
-  const [guideOpen, setGuideOpen] = useState(false);
+  const [videoOpen, setVideoOpen] = useState(false);
 
   useEffect(() => {
     // El almacenamiento solo existe en cliente; se hidrata tras el montaje.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setPlayers(readGuestRoster());
     setRival(readGuestRival());
-    setGuideOpen(!window.localStorage.getItem(GUEST_ONBOARDING_KEY));
+    setVideoOpen(!window.localStorage.getItem(GUEST_VIDEO_KEY));
     setHydrated(true);
   }, []);
 
-  function closeGuide() {
-    window.localStorage.setItem(GUEST_ONBOARDING_KEY, "seen");
-    setGuideOpen(false);
+  function closeVideo() {
+    window.localStorage.setItem(GUEST_VIDEO_KEY, "seen");
+    setVideoOpen(false);
   }
 
   function renameRival(name: string) {
@@ -87,7 +87,7 @@ export function GuestMatch() {
         title="Pista rápida"
         subtitle="Sin cuenta · no se guarda"
         items={[
-          { label: "Ver guía rápida", onClick: () => setGuideOpen(true) },
+          { label: "Ver vídeo de explicación", onClick: () => setVideoOpen(true) },
           { label: "Inicio", href: "/" },
           { label: "Entrar en mi cuenta", href: "/login" },
           { label: "Salir de la pista", onClick: () => router.push("/") },
@@ -128,7 +128,7 @@ export function GuestMatch() {
         />
       )}
 
-      {guideOpen && <GuestOnboarding onClose={closeGuide} />}
+      {videoOpen && <GuestVideoModal onClose={closeVideo} />}
     </div>
   );
 }
