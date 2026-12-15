@@ -255,21 +255,38 @@ export function addPlayer(
   teamId: string,
   input: {
     name: string;
-    number: number;
+    /** Si se omite, se asigna el primer dorsal libre (1–99). */
+    number?: number | null;
     position: PlayerPosition;
     categoryYear?: 1 | 2 | null;
     birthYear?: number | null;
   },
 ): { ok: true; player: Player } | { ok: false; error: string } {
   const db = readDb();
-  if (db.players.some((p) => p.teamId === teamId && p.number === input.number)) {
-    return { ok: false, error: `El dorsal ${input.number} ya está ocupado en este equipo.` };
+  const teamNumbers = db.players.filter((p) => p.teamId === teamId).map((p) => p.number);
+  let assigned: number;
+  if (input.number === undefined || input.number === null) {
+    assigned = 0;
+    for (let n = 1; n <= 99; n += 1) {
+      if (!teamNumbers.includes(n)) {
+        assigned = n;
+        break;
+      }
+    }
+    if (assigned === 0) {
+      return { ok: false, error: "No quedan dorsales libres (1–99) en este equipo." };
+    }
+  } else {
+    if (teamNumbers.includes(input.number)) {
+      return { ok: false, error: `El dorsal ${input.number} ya está ocupado en este equipo.` };
+    }
+    assigned = input.number;
   }
   const player: Player = {
     id: crypto.randomUUID(),
     teamId,
     name: input.name.trim(),
-    number: input.number,
+    number: assigned,
     position: input.position,
     isLibero: input.position === "libero",
     categoryYear: input.categoryYear ?? null,

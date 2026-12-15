@@ -142,10 +142,13 @@ export default function TeamPage() {
   function submitPlayer(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    const num = Number(number);
     if (!name.trim()) return setError("Escribe el nombre de la jugadora.");
-    if (!Number.isInteger(num) || num < 0 || num > 99) {
-      return setError("El dorsal debe ser un número entre 0 y 99.");
+    let num: number | null = null;
+    if (number.trim() !== "") {
+      num = Number(number);
+      if (!Number.isInteger(num) || num < 0 || num > 99) {
+        return setError("El dorsal debe ser un número entre 0 y 99.");
+      }
     }
     const yearFields = parseYearFields(categoryYear, birthYear);
     if (!yearFields.ok) return setError(yearFields.error);
@@ -297,7 +300,8 @@ export default function TeamPage() {
               value={number}
               onChange={(e) => setNumber(e.target.value)}
               inputMode="numeric"
-              placeholder="16"
+              placeholder="Auto"
+              aria-label="Dorsal (vacío para asignar el siguiente libre)"
               className="field text-center font-mono"
             />
           </label>
@@ -346,7 +350,8 @@ export default function TeamPage() {
             Añadir
           </button>
           <p className="col-span-12 text-[10px] leading-snug text-muted">
-            {POSITION_HINT[position] ?? "Especialización orientativa; no condiciona el juego."}
+            {POSITION_HINT[position] ?? "Especialización orientativa; no condiciona el juego."}{" "}
+            Si dejas el dorsal vacío se asigna el siguiente número libre.
           </p>
         </form>
 
