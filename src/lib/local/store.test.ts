@@ -170,6 +170,37 @@ describe("almacén de cuenta respaldado por Supabase", () => {
     expect(store.takeOutbox().teams[team.id].competition?.name).toBe("1ª División Infantil Femenina");
   });
 
+  it("solo se elimina un equipo sin partidos jugados, con sus partidos sin empezar", () => {
+    const user = login();
+    store.hydrateFromServer(user, snapshot());
+    const rival = store.createOpponent("Rival", "Infantil");
+    const newMatch = (teamId: string) =>
+      store.createMatch({
+        teamId,
+        opponentId: rival.id,
+        venue: "home",
+        scheduledAt: "2026-12-15T10:00:00Z",
+        rulesId: "",
+        rosterIds: [],
+      });
+    const played = store.createTeam("Infantil A", "Infantil");
+    const event = { id: "e1", seq: 1, at: 1, type: "void", targetId: "x" } as never;
+    store.saveMatchEvents(newMatch(played.id).id, [event], "live");
+    const unplayed = store.createTeam("Infantil B", "Infantil");
+    const pending = newMatch(unplayed.id);
+
+    expect(store.teamPlayedMatches(store.readDb(), played.id)).toBe(1);
+    expect(store.deleteTeam(played.id)).toBe(false);
+    expect(store.readDb().teams.some((t) => t.id === played.id)).toBe(true);
+
+    expect(store.teamPlayedMatches(store.readDb(), unplayed.id)).toBe(0);
+    expect(store.deleteTeam(unplayed.id)).toBe(true);
+    const db = store.readDb();
+    expect(db.teams.some((t) => t.id === unplayed.id)).toBe(false);
+    expect(db.matches.find((m) => m.id === pending.id)?.deletedAt).toBeTruthy();
+    expect(store.teamOpponents(db, played).map((o) => o.name)).toEqual(["Rival"]);
+  });
+
   it("los cambios sin subir sobreviven a una recarga y se aplican sobre los datos del servidor", () => {
     const user = login();
     store.hydrateFromServer(user, snapshot());
