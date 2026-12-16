@@ -57,6 +57,13 @@
       "when": 1797325014757,
       "tag": "0007_team_links",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797403801456,
+      "tag": "0008_opponent_category",
+      "breakpoints": true
     }
   ]
 }

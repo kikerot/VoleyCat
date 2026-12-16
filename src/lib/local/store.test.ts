@@ -60,7 +60,7 @@ describe("almacén de cuenta respaldado por Supabase", () => {
     const user = login();
     store.hydrateFromServer(user, snapshot());
     const team = store.createTeam("Cadete");
-    const rival = store.createOpponent("Rival", "data:image/png;base64,AAA");
+    const rival = store.createOpponent("Rival", "Alevín", "data:image/png;base64,AAA");
     const added = store.addPlayer(team.id, { name: "Ana", number: 7, position: "central" });
     expect(added.ok).toBe(true);
 
@@ -94,7 +94,7 @@ describe("almacén de cuenta respaldado por Supabase", () => {
     const user = login();
     store.hydrateFromServer(user, snapshot());
     const team = store.createTeam("Alevín");
-    const rival = store.createOpponent("Rival");
+    const rival = store.createOpponent("Rival", "Alevín");
     const match = store.createMatch({
       teamId: team.id,
       opponentId: rival.id,
@@ -111,10 +111,28 @@ describe("almacén de cuenta respaldado por Supabase", () => {
     expect(store.takeOutbox().matches[match.id].events).toHaveLength(1);
   });
 
+  it("cada equipo ve solo los rivales de su categoría", () => {
+    const user = login();
+    store.hydrateFromServer(user, snapshot());
+    const cadeteA = store.createTeam("Cadete A", "Cadete");
+    const cadeteB = store.createTeam("Cadete B", "Cadete");
+    const infantil = store.createTeam("Infantil", "Infantil");
+    store.createOpponent("CV Paterna", "Cadete");
+    store.createOpponent("CV Xàtiva", "Infantil");
+    const db = store.readDb();
+    const names = (team: { category: string }) => store.teamOpponents(db, team).map((o) => o.name);
+
+    expect(names(cadeteA)).toEqual(["CV Paterna"]);
+    expect(names(cadeteB)).toEqual(["CV Paterna"]);
+    expect(names(infantil)).toEqual(["CV Xàtiva"]);
+    // Sin depender de tildes ni mayúsculas.
+    expect(names({ category: "cadete" })).toEqual(["CV Paterna"]);
+  });
+
   it("los cambios sin subir sobreviven a una recarga y se aplican sobre los datos del servidor", () => {
     const user = login();
     store.hydrateFromServer(user, snapshot());
-    const rival = store.createOpponent("Pendiente");
+    const rival = store.createOpponent("Pendiente", "Alevín");
 
     store.setActiveUser(null);
     store.setActiveUser(user);

@@ -49,6 +49,12 @@ export interface Player {
 export interface Opponent {
   id: string;
   name: string;
+  /**
+   * Categoría del equipo al que pertenece el rival (p. ej. "Cadete"). Los
+   * equipos de la misma categoría comparten rivales; el resto no los ve.
+   * Vacía solo en datos antiguos aún sin asignar.
+   */
+  category?: string | null;
   /** Logo en data URL (recortado en cliente a 256 px). */
   logo?: string;
   createdAt: string;
@@ -675,10 +681,42 @@ export function removePlayer(id: string) {
   mutate((db) => ({ ...db, players: db.players.filter((p) => p.id !== id) }));
 }
 
-export function createOpponent(name: string, logo?: string): Opponent {
+/** Clave para comparar categorías sin depender de mayúsculas ni tildes. */
+export function categoryKey(category: string | null | undefined): string {
+  return (category ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLocaleLowerCase("es");
+}
+
+/** ¿El rival pertenece a la categoría del equipo? */
+export function isTeamOpponent(opponent: Opponent, team: Pick<Team, "category">): boolean {
+  return categoryKey(opponent.category) === categoryKey(team.category);
+}
+
+/**
+ * Rivales de un equipo: los de su categoría (compartidos con los demás equipos
+ * de la misma categoría, p. ej. Cadete A y Cadete B).
+ */
+export function teamOpponents(db: Db, team: Pick<Team, "category">): Opponent[] {
+  return db.opponents
+    .filter((o) => isTeamOpponent(o, team))
+    .sort((a, b) => a.name.localeCompare(b.name, "es"));
+}
+
+/** Rivales de datos antiguos que aún no tienen categoría asignada. */
+export function uncategorizedOpponents(db: Db): Opponent[] {
+  return db.opponents
+    .filter((o) => !categoryKey(o.category))
+    .sort((a, b) => a.name.localeCompare(b.name, "es"));
+}
+
+export function createOpponent(name: string, category: string, logo?: string): Opponent {
   const opponent: Opponent = {
     id: crypto.randomUUID(),
     name: name.trim(),
+    category,
     ...(logo ? { logo } : {}),
     createdAt: new Date().toISOString(),
   };
@@ -699,6 +737,13 @@ export function renameOpponent(id: string, name: string) {
   mutate((db) => ({
     ...db,
     opponents: db.opponents.map((o) => (o.id === id ? { ...o, name } : o)),
+  }));
+}
+
+export function setOpponentCategory(id: string, category: string) {
+  mutate((db) => ({
+    ...db,
+    opponents: db.opponents.map((o) => (o.id === id ? { ...o, category } : o)),
   }));
 }
 
@@ -939,12 +984,15 @@ export function importGuestMatch(input: GuestImportInput): GuestImportResult {
   }
 
   const rivalKey = input.opponentName.trim().toLocaleLowerCase("es");
-  let opponent = db.opponents.find((o) => o.name.trim().toLocaleLowerCase("es") === rivalKey);
+  let opponent = db.opponents.find(
+    (o) => isTeamOpponent(o, team) && o.name.trim().toLocaleLowerCase("es") === rivalKey,
+  );
   const newOpponent: Opponent | null = opponent
     ? null
     : {
         id: crypto.randomUUID(),
         name: input.opponentName.trim() || "Rival",
+        category: team.category,
         createdAt: now,
       };
   if (newOpponent) opponent = newOpponent;
