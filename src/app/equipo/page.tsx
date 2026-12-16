@@ -11,7 +11,7 @@ import {
   removePlayer,
   removeTeamLink,
   renameOpponent,
-  renameTeam,
+  updateTeam,
   setActiveTeam,
   setOpponentCategory,
   setOpponentLogo,
@@ -26,8 +26,10 @@ import {
   type Player,
   type PlayerPosition,
   type Team,
-  type TeamCategory,
+  type TeamCategoryInput,
 } from "@/lib/local/store";
+import { describeTeamCategory, genderLabel } from "@/lib/domain/competitions";
+import { CategoryPicker } from "@/components/team/category-picker";
 import { computeStats } from "@/lib/domain/stats";
 import { getRules } from "@/lib/domain/rules";
 import {
@@ -60,9 +62,10 @@ export default function TeamPage() {
   const [error, setError] = useState<string | null>(null);
   const [editingTeam, setEditingTeam] = useState(false);
   const [teamName, setTeamName] = useState(team?.name ?? "");
+  const [teamCategory, setTeamCategory] = useState<TeamCategoryInput>({ category: "Alevín" });
 
   const [newTeamName, setNewTeamName] = useState("");
-  const [newTeamCategory, setNewTeamCategory] = useState<TeamCategory>("Alevín");
+  const [newTeamCategory, setNewTeamCategory] = useState<TeamCategoryInput>({ category: "Alevín" });
   const [newTeamError, setNewTeamError] = useState<string | null>(null);
 
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -187,6 +190,7 @@ export default function TeamPage() {
     }
     const created = createTeam(newTeamName, newTeamCategory);
     setNewTeamName("");
+    setNewTeamCategory({ category: newTeamCategory.category });
     setNewTeamError(null);
     switchTeam(created.id);
   }
@@ -301,7 +305,9 @@ export default function TeamPage() {
                 )}
               >
                 <span className="text-[13px] font-semibold leading-tight">{t.name}</span>
-                <span className="text-[11px] leading-tight">{t.category}</span>
+                <span className="text-[11px] leading-tight">
+                  {[t.category, genderLabel(t.gender)].filter(Boolean).join(" ")}
+                </span>
               </button>
             );
           })}
@@ -313,28 +319,44 @@ export default function TeamPage() {
         <header className="flex items-start justify-between gap-3">
           {editingTeam ? (
             <form
-              className="flex min-w-0 flex-1 items-center gap-2"
+              className="flex min-w-0 flex-1 flex-col gap-3"
               onSubmit={(e) => {
                 e.preventDefault();
-                if (teamName.trim()) renameTeam(team.id, teamName.trim());
+                updateTeam(team.id, { name: teamName, ...teamCategory });
                 setEditingTeam(false);
               }}
             >
-              <input
-                value={teamName}
-                onChange={(e) => setTeamName(e.target.value)}
-                className="field font-display text-[18px] font-semibold"
-                autoFocus
-              />
-              <button type="submit" className="btn btn-primary h-11 px-3 text-[12px]">
-                Guardar
-              </button>
+              <label className="flex flex-col">
+                <span className="label">Nombre del equipo</span>
+                <input
+                  value={teamName}
+                  onChange={(e) => setTeamName(e.target.value)}
+                  className="field font-display text-[18px] font-semibold"
+                  autoFocus
+                />
+              </label>
+              <CategoryPicker value={teamCategory} onChange={setTeamCategory} />
+              <div className="flex gap-2">
+                <button type="submit" className="btn btn-primary h-11 px-3 text-[12px]">
+                  Guardar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditingTeam(false)}
+                  className="btn btn-ghost h-11 px-3 text-[12px]"
+                >
+                  Cancelar
+                </button>
+              </div>
             </form>
           ) : (
             <div>
               <h1 className="font-display text-[24px] font-bold leading-tight text-ink">
                 Mi equipo · {team.name}
               </h1>
+              <p className="mt-0.5 text-[13px] font-semibold text-plum">
+                {describeTeamCategory(team)}
+              </p>
               <p className="mt-0.5 text-[12px] text-muted">
                 Alta de jugadoras con nombre y número de dorsal.
               </p>
@@ -342,11 +364,16 @@ export default function TeamPage() {
                 type="button"
                 onClick={() => {
                   setTeamName(team.name);
+                  setTeamCategory({
+                    category: team.category,
+                    gender: team.gender ?? null,
+                    competition: team.competition ?? null,
+                  });
                   setEditingTeam(true);
                 }}
                 className="mt-1 text-[11px] font-semibold text-plum underline-offset-2 hover:underline"
               >
-                Editar nombre
+                Editar equipo
               </button>
             </div>
           )}
@@ -830,7 +857,7 @@ export default function TeamPage() {
           </p>
         </header>
         <form onSubmit={submitTeam} className="grid grid-cols-12 items-end gap-2">
-          <label className="col-span-12 flex flex-col sm:col-span-7">
+          <label className="col-span-12 flex flex-col">
             <span className="mb-1 text-[11px] font-semibold text-ink">Nombre</span>
             <input
               value={newTeamName}
@@ -842,20 +869,9 @@ export default function TeamPage() {
               className="field h-10 min-h-0 text-[13px]"
             />
           </label>
-          <label className="col-span-12 flex flex-col sm:col-span-5">
-            <span className="mb-1 text-[11px] font-semibold text-ink">Categoría</span>
-            <select
-              value={newTeamCategory}
-              onChange={(e) => setNewTeamCategory(e.target.value as TeamCategory)}
-              className="field h-10 min-h-0 px-2 text-[13px]"
-            >
-              {TEAM_CATEGORIES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="col-span-12">
+            <CategoryPicker value={newTeamCategory} onChange={setNewTeamCategory} />
+          </div>
           {newTeamError && (
             <p className="col-span-12 text-[11px] text-brick">{newTeamError}</p>
           )}

@@ -1,5 +1,6 @@
 import { and, asc, eq, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 import type { MatchEvent } from "@/lib/domain/types";
+import type { TeamCompetition, TeamGender } from "@/lib/domain/competitions";
 import { computeStats } from "@/lib/domain/stats";
 import { getRules } from "@/lib/domain/rules";
 import { replay } from "@/lib/domain/engine";
@@ -21,6 +22,10 @@ export interface SyncTeam {
   id: string;
   name: string;
   category: string;
+  /** Clientes antiguos no lo envían; null lo borra. */
+  gender?: TeamGender | null;
+  /** Clientes antiguos no lo envían; null lo borra. */
+  competition?: TeamCompetition | null;
   season: string;
   coach?: string;
   assistant?: string;
@@ -170,6 +175,8 @@ export async function syncAll(db: Database, payload: SyncPayload, userId: string
           userId,
           name: team.name,
           category: team.category,
+          gender: team.gender ?? null,
+          competition: team.competition ?? null,
           season: team.season,
           coach: team.coach ?? null,
           assistant: team.assistant ?? null,
@@ -183,6 +190,9 @@ export async function syncAll(db: Database, payload: SyncPayload, userId: string
             userId,
             name: team.name,
             category: team.category,
+            // Una versión antigua de la app no envía estos campos: se conservan los guardados.
+            gender: team.gender === undefined ? sql`${teams.gender}` : team.gender,
+            competition: team.competition === undefined ? sql`${teams.competition}` : team.competition,
             season: team.season,
             coach: team.coach ?? null,
             assistant: team.assistant ?? null,
@@ -606,6 +616,8 @@ export async function loadUserData(db: Database, userId: string): Promise<UserSn
       id: t.id,
       name: t.name,
       category: t.category,
+      gender: (t.gender as TeamGender | null) ?? null,
+      competition: t.competition ?? null,
       season: t.season,
       coach: t.coach ?? undefined,
       assistant: t.assistant ?? undefined,
