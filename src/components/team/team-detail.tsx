@@ -2,6 +2,7 @@
 
 
 import Link from "next/link";
+import { Pencil } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   addPlayer,
@@ -287,8 +288,9 @@ export function TeamDetail({ teamId }: { teamId: string }) {
             <button
               type="button"
               onClick={() => setEditingTeam(true)}
-              className="mt-1 text-[11px] font-semibold text-plum underline-offset-2 hover:underline"
+              className="btn btn-soft mt-2 h-8 min-h-0 gap-1.5 px-3 text-[12px]"
             >
+              <Pencil aria-hidden className="h-3.5 w-3.5" />
               Editar equipo
             </button>
             {editingTeam && <TeamEditor team={team} onClose={() => setEditingTeam(false)} />}
