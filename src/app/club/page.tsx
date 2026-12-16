@@ -33,7 +33,7 @@ export default function ClubPage() {
 
   function goToTeam(teamId: string) {
     setActiveTeam(teamId);
-    router.push("/equipo");
+    router.push(`/equipo/${teamId}`);
   }
 
   return (

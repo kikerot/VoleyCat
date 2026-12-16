@@ -614,16 +614,36 @@ export function updateTeamStaff(id: string, staff: { coach?: string; assistant?:
   }));
 }
 
-export function deleteTeam(id: string) {
+/** ¿El partido se ha empezado a jugar? (en juego, terminado o con acciones anotadas). */
+export function isPlayedMatch(match: MatchRecord): boolean {
+  return !match.deletedAt && (match.status === "live" || match.status === "finished" || match.events.length > 0);
+}
+
+/** Partidos jugados por un equipo. Un equipo con partidos jugados no se puede eliminar. */
+export function teamPlayedMatches(db: Db, teamId: string): number {
+  return db.matches.filter((m) => m.teamId === teamId && isPlayedMatch(m)).length;
+}
+
+/**
+ * Elimina un equipo sin partidos jugados, con su plantilla y sus partidos
+ * sin empezar. Devuelve false si tiene partidos jugados.
+ */
+export function deleteTeam(id: string): boolean {
+  if (teamPlayedMatches(readDb(), id) > 0) return false;
+  const now = new Date().toISOString();
   mutate((db) => {
     const teams = db.teams.filter((t) => t.id !== id);
     return {
       ...db,
       teams,
       players: db.players.filter((p) => p.teamId !== id),
+      matches: db.matches.map((m) =>
+        m.teamId === id && !m.deletedAt ? { ...m, deletedAt: now, updatedAt: now, syncedAt: null } : m,
+      ),
       activeTeamId: db.activeTeamId === id ? (teams[0]?.id ?? null) : db.activeTeamId,
     };
   });
+  return true;
 }
 
 /** Guarda (o crea) el club de la cuenta. */

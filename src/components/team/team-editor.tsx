@@ -16,7 +16,16 @@ import {
  * (categoría, sexo, nivel, competición, provincia y grupo).
  * Sin `team` da de alta uno nuevo y lo deja como equipo activo.
  */
-export function TeamEditor({ team, onClose }: { team?: Team | null; onClose: () => void }) {
+export function TeamEditor({
+  team,
+  onClose,
+  onCreated,
+}: {
+  team?: Team | null;
+  onClose: () => void;
+  /** Se llama tras dar de alta un equipo nuevo. */
+  onCreated?: (team: Team) => void;
+}) {
   const db = useDb();
   const [name, setName] = useState(team?.name ?? "");
   const [category, setCategory] = useState<TeamCategoryInput>(
@@ -50,6 +59,9 @@ export function TeamEditor({ team, onClose }: { team?: Team | null; onClose: () 
     } else {
       const created = createTeam(clean, category);
       setActiveTeam(created.id);
+      onClose();
+      onCreated?.(created);
+      return;
     }
     onClose();
   }
