@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { createMatch, getActiveTeam, teamPlayers, useDb } from "@/lib/local/store";
+import { createMatch, getActiveTeam, teamOpponents, teamPlayers, useDb } from "@/lib/local/store";
 import { DEFAULT_RULES_ID, RULES_PROFILES } from "@/lib/domain/rules";import type { Venue } from "@/lib/domain/types";
 import { replay } from "@/lib/domain/engine";
 import { getRules } from "@/lib/domain/rules";
@@ -40,7 +40,11 @@ export default function NewMatchPage() {
   }, [db.matches, team]);
 
   const [opponentId, setOpponentId] = useState<string | null>(null);
-  const rivalId = opponentId ?? db.opponents[0]?.id ?? "";
+  const rivals = useMemo(() => (team ? teamOpponents(db, team) : []), [db, team]);
+  const rivalId =
+    (opponentId && rivals.some((o) => o.id === opponentId) ? opponentId : null) ??
+    rivals[0]?.id ??
+    "";
   const [date, setDate] = useState(todayInput);
   const [time, setTime] = useState(nowInput);
   const [venue, setVenue] = useState<Venue>("home");
@@ -127,8 +131,10 @@ export default function NewMatchPage() {
               onChange={(e) => setOpponentId(e.target.value)}
               className="field"
             >
-              {db.opponents.length === 0 && <option value="">Sin rivales dados de alta</option>}
-              {db.opponents.map((o) => (
+              {rivals.length === 0 && (
+                <option value="">Sin rivales de {team?.category ?? "esta categoría"}</option>
+              )}
+              {rivals.map((o) => (
                 <option key={o.id} value={o.id}>
                   {o.name}
                 </option>

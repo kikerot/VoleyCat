@@ -121,13 +121,19 @@ export const players = pgTable(
   ],
 );
 
-/** Rivales: solo nombre, sin plantilla (decisión de producto). */
+/**
+ * Rivales: solo nombre, sin plantilla (decisión de producto).
+ * Pertenecen a una categoría: los ven los equipos de esa categoría del usuario
+ * (p. ej. Cadete A y Cadete B comparten rivales; Infantil no los ve).
+ */
 export const opponents = pgTable(
   "opponents",
   {
     id: uuid("id").primaryKey().defaultRandom(),
     userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
+    /** Categoría del equipo (mismo texto que teams.category). Nula solo en datos antiguos. */
+    category: text("category"),
     /** Logo en data URL (recortado en cliente a 256 px). */
     logo: text("logo"),
     notes: text("notes"),

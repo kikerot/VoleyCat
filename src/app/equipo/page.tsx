@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import {
   addPlayer,
   addTeamLink,
@@ -13,12 +12,17 @@ import {
   removeTeamLink,
   renameOpponent,
   renameTeam,
+  setActiveTeam,
+  setOpponentCategory,
   setOpponentLogo,
+  teamOpponents,
   teamPlayers,
+  uncategorizedOpponents,
   updatePlayer,
   updateTeamStaff,
   useDb,
   TEAM_CATEGORIES,
+  categoryKey,
   type Player,
   type PlayerPosition,
   type Team,
@@ -73,6 +77,7 @@ export default function TeamPage() {
   const [rivalName, setRivalName] = useState("");
   const [editingRival, setEditingRival] = useState<string | null>(null);
   const [rivalDraft, setRivalDraft] = useState("");
+  const [rivalCategoryDraft, setRivalCategoryDraft] = useState("");
   const [rivalError, setRivalError] = useState<string | null>(null);
   const [logoRivalId, setLogoRivalId] = useState<string | null>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
@@ -123,7 +128,27 @@ export default function TeamPage() {
     return acc;
   }, [db.matches]);
 
-  const sortedRivals = [...db.opponents].sort((a, b) => a.name.localeCompare(b.name));
+  const sortedRivals = team ? teamOpponents(db, team) : [];
+  const unassignedRivals = uncategorizedOpponents(db);
+  /** Otros equipos de la misma categoría, que comparten estos rivales. */
+  const sameCategoryTeams = team
+    ? db.teams.filter((t) => t.id !== team.id && categoryKey(t.category) === categoryKey(team.category))
+    : [];
+  /** Categorías a las que se puede mover un rival: las del club primero. */
+  const categoryOptions: string[] = [];
+  for (const c of [...db.teams.map((t) => t.category), ...TEAM_CATEGORIES]) {
+    if (!categoryOptions.some((x) => categoryKey(x) === categoryKey(c))) categoryOptions.push(c);
+  }
+
+  function switchTeam(id: string) {
+    if (id === team?.id) return;
+    setActiveTeam(id);
+    setEditingTeam(false);
+    setEditingId(null);
+    setEditingRival(null);
+    setError(null);
+    setRivalError(null);
+  }
 
   if (!team) {
     return <p className="py-10 text-center text-muted">No hay equipo configurado.</p>;
@@ -163,9 +188,7 @@ export default function TeamPage() {
     const created = createTeam(newTeamName, newTeamCategory);
     setNewTeamName("");
     setNewTeamError(null);
-    if (!db.activeTeamId) {
-      setTeamName(created.name);
-    }
+    switchTeam(created.id);
   }
 
   function submitPlayer(e: React.FormEvent) {
@@ -198,7 +221,7 @@ export default function TeamPage() {
   function submitRival(e: React.FormEvent) {
     e.preventDefault();
     if (!rivalName.trim()) return;
-    createOpponent(rivalName);
+    createOpponent(rivalName, team!.category);
     setRivalName("");
   }
 
@@ -257,6 +280,34 @@ export default function TeamPage() {
 
   return (
     <div className="grid grid-cols-12 items-start gap-4">
+      {/* Selector de equipo */}
+      <nav aria-label="Equipos del club" className="col-span-12 flex flex-col gap-2">
+        <p className="eyebrow">Equipos del club · {db.teams.length}</p>
+        <div className="flex flex-wrap gap-2" role="tablist">
+          {db.teams.map((t) => {
+            const active = t.id === team.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => switchTeam(t.id)}
+                className={cn(
+                  "flex min-h-11 flex-col items-start rounded-md border px-3 py-1.5 text-left transition-colors",
+                  active
+                    ? "border-green bg-surface text-ink shadow-sm"
+                    : "border-line bg-surface-2 text-muted hover:border-plum hover:text-ink",
+                )}
+              >
+                <span className="text-[13px] font-semibold leading-tight">{t.name}</span>
+                <span className="text-[11px] leading-tight">{t.category}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
       {/* Mi equipo */}
       <section aria-label="Plantilla" className="card col-span-12 flex flex-col gap-4 p-4 lg:col-span-7 lg:p-5">
         <header className="flex items-start justify-between gap-3">
@@ -297,12 +348,6 @@ export default function TeamPage() {
               >
                 Editar nombre
               </button>
-              <Link
-                href="/club"
-                className="ml-2 mt-1 inline-block text-[11px] font-semibold text-muted underline-offset-2 hover:text-ink hover:underline"
-              >
-                Cambiar de equipo
-              </Link>
             </div>
           )}
           <span className="badge badge-green shrink-0">{players.length} jugadoras</span>
@@ -575,9 +620,13 @@ export default function TeamPage() {
       <LinksCard team={team} />
       <section aria-label="Equipos rivales" className="card flex flex-col gap-4 p-4 lg:p-5">
         <header>
-          <h2 className="font-display text-[19px] font-semibold text-ink">Equipos rivales</h2>
+          <h2 className="font-display text-[19px] font-semibold text-ink">
+            Equipos rivales · {team.category}
+          </h2>
           <p className="mt-0.5 text-[12px] text-muted">
-            Registro simplificado: solo nombre de equipo, sin plantilla de jugadoras.
+            {sameCategoryTeams.length > 0
+              ? `Compartidos con ${sameCategoryTeams.map((t) => t.name).join(", ")} (misma categoría).`
+              : "Solo para los equipos de esta categoría."}
           </p>
         </header>
 
@@ -627,6 +676,9 @@ export default function TeamPage() {
                     onSubmit={(e) => {
                       e.preventDefault();
                       if (rivalDraft.trim()) renameOpponent(o.id, rivalDraft.trim());
+                      if (rivalCategoryDraft && categoryKey(rivalCategoryDraft) !== categoryKey(o.category)) {
+                        setOpponentCategory(o.id, rivalCategoryDraft);
+                      }
                       setEditingRival(null);
                     }}
                   >
@@ -636,6 +688,18 @@ export default function TeamPage() {
                       className="field h-9 min-h-9"
                       autoFocus
                     />
+                    <select
+                      value={rivalCategoryDraft}
+                      onChange={(e) => setRivalCategoryDraft(e.target.value)}
+                      aria-label={`Categoría de ${o.name}`}
+                      className="field h-9 min-h-9 w-auto shrink-0 px-2 text-[12px]"
+                    >
+                      {categoryOptions.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
                     <button type="submit" className="btn btn-primary h-9 px-2 text-[11px]">
                       OK
                     </button>
@@ -702,6 +766,11 @@ export default function TeamPage() {
                         onClick={() => {
                           setEditingRival(o.id);
                           setRivalDraft(o.name);
+                          setRivalCategoryDraft(
+                            categoryOptions.find(
+                              (c) => categoryKey(c) === categoryKey(o.category ?? team.category),
+                            ) ?? team.category,
+                          );
                         }}
                         className="text-[11px] text-muted hover:text-ink"
                       >
@@ -724,17 +793,40 @@ export default function TeamPage() {
           })}
           {sortedRivals.length === 0 && (
             <li className="rounded-md border border-dashed border-line px-3 py-6 text-center text-[12px] text-muted">
-              Añade el primer rival para poder crear partidos.
+              Añade el primer rival de {team.category} para poder crear partidos.
             </li>
           )}
         </ul>
+
+        {unassignedRivals.length > 0 && (
+          <div className="flex flex-col gap-2 rounded-md border border-dashed border-line p-3">
+            <p className="text-[11px] text-muted">
+              Rivales sin categoría (de antes de separar rivales por categoría). Asígnalos a la
+              categoría que corresponda:
+            </p>
+            <ul className="flex flex-col gap-1.5">
+              {unassignedRivals.map((o) => (
+                <li key={o.id} className="flex items-center justify-between gap-2">
+                  <span className="truncate text-[13px] text-ink">{o.name}</span>
+                  <button
+                    type="button"
+                    onClick={() => setOpponentCategory(o.id, team.category)}
+                    className="btn btn-soft h-8 min-h-0 shrink-0 px-2.5 text-[11px]"
+                  >
+                    Añadir a {team.category}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </section>
 
       <section aria-label="Añadir equipo" className="card flex flex-col gap-3 p-4 lg:p-5">
         <header>
           <h2 className="font-display text-[19px] font-semibold text-ink">Añadir equipo</h2>
           <p className="mt-0.5 text-[12px] text-muted">
-            Cambia entre equipos desde Club.
+            Aparecerá arriba, junto al resto de equipos del club.
           </p>
         </header>
         <form onSubmit={submitTeam} className="grid grid-cols-12 items-end gap-2">

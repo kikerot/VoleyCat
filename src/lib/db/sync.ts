@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNotNull, isNull, or } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 import type { MatchEvent } from "@/lib/domain/types";
 import { computeStats } from "@/lib/domain/stats";
 import { getRules } from "@/lib/domain/rules";
@@ -44,6 +44,8 @@ export interface SyncPlayer {
 export interface SyncOpponent {
   id: string;
   name: string;
+  /** Categoría del equipo al que pertenece. Clientes antiguos no la envían. */
+  category?: string | null;
   logo?: string;
   createdAt: string;
 }
@@ -268,6 +270,7 @@ export async function syncAll(db: Database, payload: SyncPayload, userId: string
           id: opponent.id,
           userId,
           name: opponent.name,
+          category: opponent.category ?? null,
           logo: opponent.logo ?? null,
           createdAt: new Date(opponent.createdAt),
           updatedAt: new Date(),
@@ -277,6 +280,8 @@ export async function syncAll(db: Database, payload: SyncPayload, userId: string
           set: {
             userId,
             name: opponent.name,
+            // Una versión antigua de la app no envía categoría: se conserva la guardada.
+            category: opponent.category ?? sql`${opponents.category}`,
             logo: opponent.logo ?? null,
             deletedAt: null,
             updatedAt: new Date(),
@@ -622,6 +627,7 @@ export async function loadUserData(db: Database, userId: string): Promise<UserSn
     opponents: opponentRows.map((o) => ({
       id: o.id,
       name: o.name,
+      category: o.category,
       logo: o.logo ?? undefined,
       createdAt: o.createdAt.toISOString(),
     })),
