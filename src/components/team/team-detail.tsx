@@ -18,7 +18,6 @@ import {
   teamPlayers,
   uncategorizedOpponents,
   updatePlayer,
-  updateTeam,
   updateTeamStaff,
   useDb,
   TEAM_CATEGORIES,
@@ -26,10 +25,9 @@ import {
   type Player,
   type PlayerPosition,
   type Team,
-  type TeamCategoryInput,
 } from "@/lib/local/store";
 import { describeTeamCategory } from "@/lib/domain/competitions";
-import { CategoryPicker } from "@/components/team/category-picker";
+import { TeamEditor } from "@/components/team/team-editor";
 import { computeStats } from "@/lib/domain/stats";
 import { getRules } from "@/lib/domain/rules";
 import {
@@ -66,6 +64,7 @@ export function TeamDetail({ teamId }: { teamId: string }) {
   const [categoryYear, setCategoryYear] = useState<"" | "1" | "2">("");
   const [birthYear, setBirthYear] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [editingTeam, setEditingTeam] = useState(false);
 
 
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -272,7 +271,6 @@ export function TeamDetail({ teamId }: { teamId: string }) {
         <Link href="/equipo" className="text-[12px] font-semibold text-plum underline-offset-2 hover:underline">
           ← Equipos del club
         </Link>
-        <TeamDataCard key={team.id} team={team} />
       </div>
 
       {/* Mi equipo */}
@@ -286,6 +284,14 @@ export function TeamDetail({ teamId }: { teamId: string }) {
             <p className="mt-0.5 text-[12px] text-muted">
               Alta de jugadoras con nombre y número de dorsal.
             </p>
+            <button
+              type="button"
+              onClick={() => setEditingTeam(true)}
+              className="mt-1 text-[11px] font-semibold text-plum underline-offset-2 hover:underline"
+            >
+              Editar equipo
+            </button>
+            {editingTeam && <TeamEditor team={team} onClose={() => setEditingTeam(false)} />}
           </div>
           <span className="badge badge-green shrink-0">{players.length} jugadoras</span>
         </header>
@@ -951,65 +957,3 @@ function CloseIcon() {
   );
 }
 
-/** Datos del equipo editables: nombre y categoría (categoría, sexo, nivel, competición y grupo). */
-function TeamDataCard({ team }: { team: Team }) {
-  const db = useDb();
-  const [name, setName] = useState(team.name);
-  const [category, setCategory] = useState<TeamCategoryInput>({
-    category: team.category,
-    gender: team.gender ?? null,
-    competition: team.competition ?? null,
-  });
-  const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
-
-  function submit(e: React.FormEvent) {
-    e.preventDefault();
-    const clean = name.trim();
-    if (!clean) return setError("Escribe un nombre para el equipo.");
-    const key = clean.toLocaleLowerCase("es");
-    if (db.teams.some((t) => t.id !== team.id && t.name.trim().toLocaleLowerCase("es") === key)) {
-      return setError("Ya existe un equipo con ese nombre.");
-    }
-    if (category.competition && !category.competition.name.trim()) {
-      return setError("Escribe el nombre de la competición o elige una de la lista.");
-    }
-    updateTeam(team.id, { name: clean, ...category });
-    setSaved(true);
-  }
-
-  return (
-    <form onSubmit={submit} aria-label="Datos del equipo" className="card flex flex-col gap-3 p-4 lg:p-5">
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-display text-[19px] font-semibold text-ink">Datos del equipo</h2>
-        {saved && <span className="badge badge-green">Guardado</span>}
-      </header>
-      <label className="flex flex-col">
-        <span className="label">Nombre del equipo</span>
-        <input
-          value={name}
-          onChange={(e) => {
-            setName(e.target.value);
-            setError(null);
-            setSaved(false);
-          }}
-          className="field"
-        />
-      </label>
-      <CategoryPicker
-        value={category}
-        onChange={(next) => {
-          setCategory(next);
-          setError(null);
-          setSaved(false);
-        }}
-      />
-      {error && <p className="text-[11px] text-brick">{error}</p>}
-      <div>
-        <button type="submit" className="btn btn-primary h-10 min-h-0 px-4 text-[12px]">
-          Guardar cambios
-        </button>
-      </div>
-    </form>
-  );
-}
