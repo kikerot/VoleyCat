@@ -484,7 +484,7 @@ body.dragging-lineup [data-lineup-zone] {
   box-shadow: 0 0 0 5px rgb(90 8 82 / 0.18);
 }
 
-/* Entrada del hero tras el vídeo de presentación */
+/* Entrada del hero al cargar la página (el vídeo se ve con todo encima) */
 .hero-stage-content .hero-from-top,
 .hero-stage-content .hero-from-left,
 .hero-stage-content .hero-from-right {

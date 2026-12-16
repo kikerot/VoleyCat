@@ -9,14 +9,13 @@ import { cn } from "@/lib/utils";
  * Portada con vídeo de presentación.
  *
  * - El balón gira mientras el vídeo carga.
- * - El contenido del hero permanece oculto hasta que el vídeo termina.
+ * - El contenido del hero entra al cargar la página: cada bloque llega desde
+ *   una dirección distinta y queda visible mientras se reproduce el vídeo.
  * - El vídeo se reproduce una sola vez; después queda en su último fotograma.
- * - Al aparecer, cada bloque entra desde una dirección distinta.
  */
 export function HeroStage({ children }: { children: React.ReactNode }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [ready, setReady] = useState(false);
-  const [revealed, setRevealed] = useState(false);
   const [blocked, setBlocked] = useState(false);
 
   useEffect(() => {
@@ -37,14 +36,9 @@ export function HeroStage({ children }: { children: React.ReactNode }) {
     setBlocked(false);
   }
 
-  function onEnded() {
-    setReady(true);
-    setRevealed(true);
-  }
-
   function onError() {
     setReady(true);
-    setRevealed(true);
+    setBlocked(false);
   }
 
   function playFromPoster() {
@@ -76,7 +70,6 @@ export function HeroStage({ children }: { children: React.ReactNode }) {
           playsInline
           autoPlay
           onPlaying={onPlaying}
-          onEnded={onEnded}
           onError={onError}
           aria-label="Presentación de VoleyCat"
         />
@@ -113,12 +106,8 @@ export function HeroStage({ children }: { children: React.ReactNode }) {
           </button>
         )}
 
-        <div
-          className={cn(
-            "hero-stage-content relative z-10 flex flex-1 flex-col justify-between gap-3",
-            revealed ? "hero-revealed" : "pointer-events-none",
-          )}
-        >
+        {/* Los huecos dejan pasar el clic al botón de reproducir; enlaces y botones siguen activos. */}
+        <div className="hero-stage-content hero-revealed pointer-events-none relative z-10 flex flex-1 flex-col justify-between gap-3 [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
           {children}
         </div>
       </div>
