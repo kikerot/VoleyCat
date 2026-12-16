@@ -129,6 +129,47 @@ describe("almacén de cuenta respaldado por Supabase", () => {
     expect(names({ category: "cadete" })).toEqual(["CV Paterna"]);
   });
 
+  it("un equipo nuevo de la misma categoría comparte los rivales ya dados de alta", () => {
+    const user = login();
+    store.hydrateFromServer(user, snapshot());
+    const first = store.createTeam("Cadete A", {
+      category: "Cadete",
+      gender: "F",
+      competition: {
+        level: "zonal",
+        competitionId: "2026-27/rendimiento-cadete-femenino-zonal/f",
+        name: "Rendimiento Cadete Femenino Zonal",
+        province: "V",
+        group: "Grupo 2",
+      },
+    });
+    store.createOpponent("CV Catarroja Lira", first.category);
+    const second = store.createTeam("Cadete B", { category: "Cadete", gender: "F" });
+    expect(store.teamOpponents(store.readDb(), second).map((o) => o.name)).toEqual(["CV Catarroja Lira"]);
+  });
+
+  it("editar el equipo cambia nombre y categoría y se sube al servidor", () => {
+    const user = login();
+    store.hydrateFromServer(user, snapshot());
+    const team = store.createTeam("Infantil", "Infantil");
+    store.updateTeam(team.id, {
+      name: "Infantil A",
+      category: "Infantil",
+      gender: "F",
+      competition: {
+        level: "autonomico",
+        competitionId: "2026-27/1a-division-infantil-femenina/f",
+        name: "1ª División Infantil Femenina",
+        group: "Permanencia Norte",
+      },
+    });
+    const saved = store.readDb().teams.find((t) => t.id === team.id)!;
+    expect(saved.name).toBe("Infantil A");
+    expect(saved.gender).toBe("F");
+    expect(saved.competition?.group).toBe("Permanencia Norte");
+    expect(store.takeOutbox().teams[team.id].competition?.name).toBe("1ª División Infantil Femenina");
+  });
+
   it("los cambios sin subir sobreviven a una recarga y se aplican sobre los datos del servidor", () => {
     const user = login();
     store.hydrateFromServer(user, snapshot());

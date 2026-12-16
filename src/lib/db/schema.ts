@@ -10,6 +10,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import type { TeamCompetition } from "@/lib/domain/competitions";
 
 /**
  * Esquema Postgres.
@@ -81,6 +82,10 @@ export const teams = pgTable("teams", {
   name: text("name").notNull(),
   category: text("category").notNull().default("alevin_femenino"),
   season: text("season").notNull().default("2026-27"),
+  /** F | M. Nulo en equipos creados antes del selector de categoría. */
+  gender: text("gender"),
+  /** Nivel, competición, provincia y grupo: { level, competitionId, name, province, group }. */
+  competition: jsonb("competition").$type<TeamCompetition>(),
   /** Cuerpo técnico (solo texto). */
   coach: text("coach"),
   assistant: text("assistant"),
