@@ -5,13 +5,11 @@ import {
   addPlayer,
   addTeamLink,
   createOpponent,
-  createTeam,
   getActiveTeam,
   removeOpponent,
   removePlayer,
   removeTeamLink,
   renameOpponent,
-  renameTeam,
   setActiveTeam,
   setOpponentCategory,
   setOpponentLogo,
@@ -26,8 +24,9 @@ import {
   type Player,
   type PlayerPosition,
   type Team,
-  type TeamCategory,
 } from "@/lib/local/store";
+import { describeTeamCategory } from "@/lib/domain/competitions";
+import { TeamEditor } from "@/components/team/team-editor";
 import { computeStats } from "@/lib/domain/stats";
 import { getRules } from "@/lib/domain/rules";
 import {
@@ -58,12 +57,9 @@ export default function TeamPage() {
   const [categoryYear, setCategoryYear] = useState<"" | "1" | "2">("");
   const [birthYear, setBirthYear] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [editingTeam, setEditingTeam] = useState(false);
-  const [teamName, setTeamName] = useState(team?.name ?? "");
+  /** Ventana de alta ("new") o edición (id del equipo). */
+  const [teamEditor, setTeamEditor] = useState<"new" | string | null>(null);
 
-  const [newTeamName, setNewTeamName] = useState("");
-  const [newTeamCategory, setNewTeamCategory] = useState<TeamCategory>("Alevín");
-  const [newTeamError, setNewTeamError] = useState<string | null>(null);
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState<{
@@ -128,6 +124,12 @@ export default function TeamPage() {
     return acc;
   }, [db.matches]);
 
+  const playerCounts = useMemo(() => {
+    const acc = new Map<string, number>();
+    for (const p of db.players) if (p.active) acc.set(p.teamId, (acc.get(p.teamId) ?? 0) + 1);
+    return acc;
+  }, [db.players]);
+
   const sortedRivals = team ? teamOpponents(db, team) : [];
   const unassignedRivals = uncategorizedOpponents(db);
   /** Otros equipos de la misma categoría, que comparten estos rivales. */
@@ -143,15 +145,30 @@ export default function TeamPage() {
   function switchTeam(id: string) {
     if (id === team?.id) return;
     setActiveTeam(id);
-    setEditingTeam(false);
     setEditingId(null);
     setEditingRival(null);
     setError(null);
     setRivalError(null);
   }
 
+  const editorTeam = teamEditor && teamEditor !== "new" ? db.teams.find((t) => t.id === teamEditor) : null;
+  const editor = teamEditor ? (
+    <TeamEditor key={teamEditor} team={editorTeam} onClose={() => setTeamEditor(null)} />
+  ) : null;
+
   if (!team) {
-    return <p className="py-10 text-center text-muted">No hay equipo configurado.</p>;
+    return (
+      <div className="card mx-auto flex max-w-md flex-col items-center gap-3 p-6 text-center">
+        <h1 className="font-display text-[22px] font-bold text-ink">Crea tu primer equipo</h1>
+        <p className="text-[12px] text-muted">
+          Ponle nombre y elige su categoría, nivel y grupo. Después podrás añadir jugadoras y rivales.
+        </p>
+        <button type="button" onClick={() => setTeamEditor("new")} className="btn btn-primary h-11 px-4 text-[13px]">
+          + Nuevo equipo
+        </button>
+        {editor}
+      </div>
+    );
   }
 
   const senior = isSeniorCategory(team.category);
@@ -176,19 +193,6 @@ export default function TeamPage() {
       categoryYear: catYear === "1" ? 1 : catYear === "2" ? 2 : null,
       birthYear: null,
     };
-  }
-
-  function submitTeam(e: React.FormEvent) {
-    e.preventDefault();
-    setNewTeamError(null);
-    if (!newTeamName.trim()) return setNewTeamError("Escribe un nombre para el equipo.");
-    if (db.teams.some((t) => t.name.toLowerCase() === newTeamName.trim().toLowerCase())) {
-      return setNewTeamError("Ya existe un equipo con ese nombre.");
-    }
-    const created = createTeam(newTeamName, newTeamCategory);
-    setNewTeamName("");
-    setNewTeamError(null);
-    switchTeam(created.id);
   }
 
   function submitPlayer(e: React.FormEvent) {
@@ -280,76 +284,76 @@ export default function TeamPage() {
 
   return (
     <div className="grid grid-cols-12 items-start gap-4">
-      {/* Selector de equipo */}
+      {/* Equipos del club: lista, alta y edición */}
       <nav aria-label="Equipos del club" className="col-span-12 flex flex-col gap-2">
-        <p className="eyebrow">Equipos del club · {db.teams.length}</p>
-        <div className="flex flex-wrap gap-2" role="tablist">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="eyebrow">Equipos del club · {db.teams.length}</p>
+          <button
+            type="button"
+            onClick={() => setTeamEditor("new")}
+            className="btn btn-primary h-9 min-h-0 px-3 text-[12px]"
+          >
+            + Nuevo equipo
+          </button>
+        </div>
+        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3" role="tablist">
           {db.teams.map((t) => {
             const active = t.id === team.id;
+            const count = playerCounts.get(t.id) ?? 0;
             return (
-              <button
+              <li
                 key={t.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => switchTeam(t.id)}
                 className={cn(
-                  "flex min-h-11 flex-col items-start rounded-md border px-3 py-1.5 text-left transition-colors",
-                  active
-                    ? "border-green bg-surface text-ink shadow-sm"
-                    : "border-line bg-surface-2 text-muted hover:border-plum hover:text-ink",
+                  "flex items-stretch rounded-md border transition-colors",
+                  active ? "border-green bg-surface shadow-sm" : "border-line bg-surface-2 hover:border-plum",
                 )}
               >
-                <span className="text-[13px] font-semibold leading-tight">{t.name}</span>
-                <span className="text-[11px] leading-tight">{t.category}</span>
-              </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => switchTeam(t.id)}
+                  className="flex min-h-14 min-w-0 flex-1 flex-col items-start justify-center px-3 py-2 text-left"
+                >
+                  <span className="truncate text-[13px] font-semibold leading-tight text-ink">{t.name}</span>
+                  <span className="line-clamp-2 text-[11px] leading-tight text-muted">
+                    {describeTeamCategory(t)} · {count} {count === 1 ? "jugadora" : "jugadoras"}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTeamEditor(t.id)}
+                  aria-label={`Editar ${t.name}`}
+                  className="shrink-0 border-l border-line px-3 text-[11px] font-semibold text-plum hover:bg-surface-3"
+                >
+                  Editar
+                </button>
+              </li>
             );
           })}
-        </div>
+        </ul>
       </nav>
+      {editor}
 
       {/* Mi equipo */}
       <section aria-label="Plantilla" className="card col-span-12 flex flex-col gap-4 p-4 lg:col-span-7 lg:p-5">
         <header className="flex items-start justify-between gap-3">
-          {editingTeam ? (
-            <form
-              className="flex min-w-0 flex-1 items-center gap-2"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (teamName.trim()) renameTeam(team.id, teamName.trim());
-                setEditingTeam(false);
-              }}
+          <div>
+            <h1 className="font-display text-[24px] font-bold leading-tight text-ink">
+              Mi equipo · {team.name}
+            </h1>
+            <p className="mt-0.5 text-[13px] font-semibold text-plum">{describeTeamCategory(team)}</p>
+            <p className="mt-0.5 text-[12px] text-muted">
+              Alta de jugadoras con nombre y número de dorsal.
+            </p>
+            <button
+              type="button"
+              onClick={() => setTeamEditor(team.id)}
+              className="mt-1 text-[11px] font-semibold text-plum underline-offset-2 hover:underline"
             >
-              <input
-                value={teamName}
-                onChange={(e) => setTeamName(e.target.value)}
-                className="field font-display text-[18px] font-semibold"
-                autoFocus
-              />
-              <button type="submit" className="btn btn-primary h-11 px-3 text-[12px]">
-                Guardar
-              </button>
-            </form>
-          ) : (
-            <div>
-              <h1 className="font-display text-[24px] font-bold leading-tight text-ink">
-                Mi equipo · {team.name}
-              </h1>
-              <p className="mt-0.5 text-[12px] text-muted">
-                Alta de jugadoras con nombre y número de dorsal.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setTeamName(team.name);
-                  setEditingTeam(true);
-                }}
-                className="mt-1 text-[11px] font-semibold text-plum underline-offset-2 hover:underline"
-              >
-                Editar nombre
-              </button>
-            </div>
-          )}
+              Editar equipo
+            </button>
+          </div>
           <span className="badge badge-green shrink-0">{players.length} jugadoras</span>
         </header>
 
@@ -822,48 +826,6 @@ export default function TeamPage() {
         )}
       </section>
 
-      <section aria-label="Añadir equipo" className="card flex flex-col gap-3 p-4 lg:p-5">
-        <header>
-          <h2 className="font-display text-[19px] font-semibold text-ink">Añadir equipo</h2>
-          <p className="mt-0.5 text-[12px] text-muted">
-            Aparecerá arriba, junto al resto de equipos del club.
-          </p>
-        </header>
-        <form onSubmit={submitTeam} className="grid grid-cols-12 items-end gap-2">
-          <label className="col-span-12 flex flex-col sm:col-span-7">
-            <span className="mb-1 text-[11px] font-semibold text-ink">Nombre</span>
-            <input
-              value={newTeamName}
-              onChange={(e) => {
-                setNewTeamName(e.target.value);
-                setNewTeamError(null);
-              }}
-              placeholder="Ej. VAO Alevín A"
-              className="field h-10 min-h-0 text-[13px]"
-            />
-          </label>
-          <label className="col-span-12 flex flex-col sm:col-span-5">
-            <span className="mb-1 text-[11px] font-semibold text-ink">Categoría</span>
-            <select
-              value={newTeamCategory}
-              onChange={(e) => setNewTeamCategory(e.target.value as TeamCategory)}
-              className="field h-10 min-h-0 px-2 text-[13px]"
-            >
-              {TEAM_CATEGORIES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-          </label>
-          {newTeamError && (
-            <p className="col-span-12 text-[11px] text-brick">{newTeamError}</p>
-          )}
-          <button type="submit" className="btn btn-primary col-span-12 h-10 min-h-0 text-[12px]">
-            Añadir equipo
-          </button>
-        </form>
-      </section>
       </div>
     </div>
   );

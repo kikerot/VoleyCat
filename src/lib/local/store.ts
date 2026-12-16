@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { ZONES } from "@/lib/domain/types";
 import type { MatchEvent, MatchStatus, Venue } from "@/lib/domain/types";
 import type { PlayerPosition } from "@/lib/domain/roster";
+import type { TeamCompetition, TeamGender } from "@/lib/domain/competitions";
 
 export type { PlayerPosition };
 
@@ -20,7 +21,12 @@ export interface TeamLink {
 export interface Team {
   id: string;
   name: string;
+  /** Categoría por edad (Alevín, Cadete…). Los equipos de la misma categoría comparten rivales. */
   category: string;
+  /** Femenino o masculino. Vacío en equipos creados antes del selector. */
+  gender?: TeamGender | null;
+  /** Nivel, competición, provincia y grupo en los que juega. */
+  competition?: TeamCompetition | null;
   season: string;
   /** Entrenadora (solo texto). */
   coach?: string;
@@ -77,6 +83,7 @@ export const TEAM_CATEGORIES = [
   "Infantil",
   "Cadete",
   "Juvenil",
+  "Júnior",
   "Sénior",
 ] as const;
 
@@ -500,11 +507,24 @@ export function useDbStatus(): DbStatus {
 /*  Operaciones                                                               */
 /* -------------------------------------------------------------------------- */
 
-export function createTeam(name: string, category = "Alevín", season = "2026-27"): Team {
+export interface TeamCategoryInput {
+  category: string;
+  gender?: TeamGender | null;
+  competition?: TeamCompetition | null;
+}
+
+export function createTeam(
+  name: string,
+  category: string | TeamCategoryInput = "Alevín",
+  season = "2026-27",
+): Team {
+  const info: TeamCategoryInput = typeof category === "string" ? { category } : category;
   const team: Team = {
     id: crypto.randomUUID(),
     name: name.trim(),
-    category,
+    category: info.category,
+    ...(info.gender ? { gender: info.gender } : {}),
+    ...(info.competition ? { competition: info.competition } : {}),
     season,
     createdAt: new Date().toISOString(),
   };
@@ -520,6 +540,24 @@ export function renameTeam(id: string, name: string) {
   mutate((db) => ({
     ...db,
     teams: db.teams.map((t) => (t.id === id ? { ...t, name } : t)),
+  }));
+}
+
+/** Edita nombre y categoría (categoría, sexo, competición, provincia y grupo) de un equipo. */
+export function updateTeam(id: string, input: { name: string } & TeamCategoryInput) {
+  mutate((db) => ({
+    ...db,
+    teams: db.teams.map((t) =>
+      t.id === id
+        ? {
+            ...t,
+            name: input.name.trim() || t.name,
+            category: input.category,
+            gender: input.gender ?? null,
+            competition: input.competition ?? null,
+          }
+        : t,
+    ),
   }));
 }
 
