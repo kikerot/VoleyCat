@@ -618,17 +618,6 @@ function LineupSlider({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-[11px] font-semibold text-ink">Pista de salida</span>
         <div className="flex flex-wrap items-center gap-1" role="tablist" aria-label="Elegir set">
-          {entries.length > 1 && (
-            <button
-              type="button"
-              onClick={() => setActive(Math.max(0, safe - 1))}
-              disabled={safe === 0}
-              aria-label="Set anterior"
-              className="grid h-8 w-8 place-items-center rounded-full border border-line bg-surface text-[15px] font-bold text-ink transition-colors hover:bg-surface-3 disabled:opacity-35"
-            >
-              ‹
-            </button>
-          )}
           {entries.map((entry, index) => {
             const selected = index === safe;
             return (
@@ -649,17 +638,6 @@ function LineupSlider({
               </button>
             );
           })}
-          {entries.length > 1 && (
-            <button
-              type="button"
-              onClick={() => setActive(Math.min(entries.length - 1, safe + 1))}
-              disabled={safe === entries.length - 1}
-              aria-label="Set siguiente"
-              className="grid h-8 w-8 place-items-center rounded-full border border-line bg-surface text-[15px] font-bold text-ink transition-colors hover:bg-surface-3 disabled:opacity-35"
-            >
-              ›
-            </button>
-          )}
         </div>
       </div>
 
