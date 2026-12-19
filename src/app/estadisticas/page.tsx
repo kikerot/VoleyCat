@@ -446,10 +446,6 @@ function MatchPanel({
                 {formatDate(selected.match.scheduledAt)} · {formatTime(selected.match.scheduledAt)} ·{" "}
                 {selected.match.venue === "home" ? "Local" : "Visitante"} · {selected.rules.name}
               </p>
-              <p className="text-[11px] text-muted">
-                Parciales:{" "}
-                {ins.setScores.map((s) => `${s.ourScore}-${s.theirScore}`).join(" · ") || "-"}
-              </p>
             </div>
           </div>
           <div
