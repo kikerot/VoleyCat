@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useRef, useState } from "react";
 import { getActiveTeam, useDb, type MatchRecord } from "@/lib/local/store";
 import { getRules, type RulesProfile } from "@/lib/domain/rules";
 import {
@@ -38,7 +38,6 @@ export default function StatsPage() {
   const team = getActiveTeam(db);
   const [tab, setTab] = useState<Tab>("partido");
   const [matchId, setMatchId] = useState<string | null>(null);
-  const [playerId, setPlayerId] = useState<string | null>(null);
   const [playerMatchId, setPlayerMatchId] = useState<"all" | string>("all");
   const [setNumber, setSetNumber] = useState<number>(1);
 
@@ -120,8 +119,7 @@ export default function StatsPage() {
         (order.get(b.playerId) ?? Number.MAX_SAFE_INTEGER),
     );
   }, [playerScopeRows, roster]);
-  const selectedPlayer =
-    scopedPlayers.find((p) => p.playerId === playerId) ?? null;
+
 
   const setNumbers = selected?.insights.setScores.map((s) => s.number) ?? [];
   const activeSetNumber = setNumbers.includes(setNumber)
@@ -308,8 +306,6 @@ export default function StatsPage() {
           {tab === "jugadora" && (
             <PlayerPanel
               players={scopedPlayers}
-              selectedPlayer={selectedPlayer}
-              onSelectPlayer={setPlayerId}
               rows={rows}
               matchScope={playerScopeId}
               onSelectMatch={(id) => {
@@ -720,44 +716,335 @@ function LineupMiniCourt({
 /*  Por jugadora                                                              */
 /* -------------------------------------------------------------------------- */
 
+type PlayerTotals = ReturnType<typeof aggregatePlayers>[number];
+
+interface StatRowDef {
+  key: string;
+  label: string;
+  value: (p: PlayerTotals) => React.ReactNode;
+  num?: (p: PlayerTotals) => number;
+  diffFormat?: (n: number) => string;
+}
+
+function signedNumber(n: number): string {
+  const rounded = Math.round(n * 10) / 10;
+  if (rounded === 0) return "0";
+  return `${rounded > 0 ? "+" : ""}${String(rounded).replace(".", ",")}`;
+}
+
+function signedInteger(n: number): string {
+  const rounded = Math.round(n);
+  if (rounded === 0) return "0";
+  return `${rounded > 0 ? "+" : ""}${rounded}`;
+}
+
+function signedPercentPoints(n: number): string {
+  const rounded = Math.round(n * 10) / 10;
+  if (rounded === 0) return "0 pp";
+  return `${rounded > 0 ? "+" : ""}${rounded.toFixed(1).replace(".", ",")} pp`;
+}
+
+function signedClock(ms: number): string {
+  if (Math.round(ms) === 0) return "0:00";
+  return `${ms > 0 ? "+" : "-"}${formatClock(Math.abs(ms))}`;
+}
+
+function buildStatGroups(
+  shortName: (id: string | null | undefined) => string,
+): { title: string; rows: StatRowDef[] }[] {
+  return [
+    {
+      title: "Participación",
+      rows: [
+        {
+          key: "setsPlayed",
+          label: "Sets jugados",
+          value: (p) => p.setsPlayed,
+          num: (p) => p.setsPlayed,
+          diffFormat: signedInteger,
+        },
+        {
+          key: "titular",
+          label: "Titularidades",
+          value: (p) =>
+            `${p.setsStarted} (${String(pct(p.setsStarted, p.setsPlayed)).replace(".", ",")}%)`,
+          num: (p) => p.setsStarted,
+          diffFormat: signedInteger,
+        },
+        {
+          key: "time",
+          label: "Tiempo en pista",
+          value: (p) => formatClock(p.timeOnCourtMs),
+          num: (p) => p.timeOnCourtMs,
+          diffFormat: signedClock,
+        },
+        {
+          key: "subs",
+          label: "Entradas / salidas",
+          value: (p) => `${p.subsIn} / ${p.subsOut}`,
+        },
+        {
+          key: "zonesPair",
+          label: "Zonas y pareja",
+          value: (p) => {
+            const topPair = p.pairs[0];
+            if (topPair) return `${topPair.count} con ${shortName(topPair.partnerId)}`;
+            return p.zones.length > 0 ? p.zones.map((z) => `Z${z}`).join(" · ") : "—";
+          },
+        },
+      ],
+    },
+    {
+      title: "Saque",
+      rows: [
+        {
+          key: "serveTotals",
+          label: "Totales / buenos",
+          value: (p) => `${p.servesGood + p.servesBad} / ${p.servesGood}`,
+        },
+        {
+          key: "aces",
+          label: "Directos (aces)",
+          value: (p) => p.aces,
+          num: (p) => p.aces,
+          diffFormat: signedInteger,
+        },
+        {
+          key: "serveErrors",
+          label: "Errores (% error)",
+          value: (p) =>
+            `${p.servesBad} (${String(pct(p.servesBad, p.servesGood + p.servesBad)).replace(".", ",")}%)`,
+          num: (p) => p.servesBad,
+          diffFormat: signedInteger,
+        },
+        {
+          key: "efficiency",
+          label: "Efectividad",
+          value: (p) =>
+            `${String(pct(p.servesGood, p.servesGood + p.servesBad)).replace(".", ",")}%`,
+          num: (p) => pct(p.servesGood, p.servesGood + p.servesBad),
+          diffFormat: signedPercentPoints,
+        },
+        {
+          key: "bestStreak",
+          label: "Mejor racha saque",
+          value: (p) => `${p.bestServeStreak} seguidos`,
+          num: (p) => p.bestServeStreak,
+          diffFormat: signedInteger,
+        },
+      ],
+    },
+    {
+      title: "Puntos",
+      rows: [
+        {
+          key: "points",
+          label: "Totales / por set",
+          value: (p) =>
+            `${p.points} / ${
+              p.setsPlayed > 0
+                ? (Math.round((p.points / p.setsPlayed) * 10) / 10).toFixed(1)
+                : "0,0"
+            }`,
+          num: (p) => p.points,
+          diffFormat: signedInteger,
+        },
+        {
+          key: "teamPointsPct",
+          label: "% del equipo",
+          value: (p) => `${String(pct(p.points, p.teamPoints)).replace(".", ",")}%`,
+          num: (p) => pct(p.points, p.teamPoints),
+          diffFormat: signedPercentPoints,
+        },
+        {
+          key: "pointsByCause",
+          label: "Por causa",
+          value: (p) =>
+            `${p.pointsAttack} atq · ${p.pointsAce} ace · ${p.pointsBlock} blq`,
+        },
+        {
+          key: "points20",
+          label: "En zona final",
+          value: (p) => `${p.points20} pts`,
+          num: (p) => p.points20,
+          diffFormat: signedInteger,
+        },
+        {
+          key: "pointsSetPoint",
+          label: "En set point",
+          value: (p) => `${p.pointsSetPoint} pts`,
+          num: (p) => p.pointsSetPoint,
+          diffFormat: signedInteger,
+        },
+      ],
+    },
+    {
+      title: "Impacto",
+      rows: [
+        {
+          key: "balance",
+          label: "Balance +/−",
+          value: (p) => {
+            const impact = p.points - p.servesBad;
+            return `${impact >= 0 ? "+" : ""}${impact}`;
+          },
+          num: (p) => p.points - p.servesBad,
+          diffFormat: signedInteger,
+        },
+        {
+          key: "impactPerSet",
+          label: "Rendimiento por set",
+          value: (p) => {
+            const impact = p.points - p.servesBad;
+            return `${
+              p.setsPlayed > 0 ? (Math.round((impact / p.setsPlayed) * 10) / 10).toFixed(1) : "0,0"
+            } / set`;
+          },
+          num: (p) =>
+            p.setsPlayed > 0
+              ? Math.round(((p.points - p.servesBad) / p.setsPlayed) * 10) / 10
+              : 0,
+          diffFormat: signedNumber,
+        },
+        {
+          key: "asStarter",
+          label: "Como titular",
+          value: (p) => `${p.setsStarted} sets`,
+          num: (p) => p.setsStarted,
+          diffFormat: signedInteger,
+        },
+        {
+          key: "asSub",
+          label: "Como suplente",
+          value: (p) => `${Math.max(0, p.setsPlayed - p.setsStarted)} sets`,
+          num: (p) => Math.max(0, p.setsPlayed - p.setsStarted),
+          diffFormat: signedInteger,
+        },
+        {
+          key: "subPair",
+          label: "Pareja de cambio",
+          value: (p) => {
+            const topPair = p.pairs[0];
+            return topPair ? `${shortName(topPair.partnerId)} (${topPair.count})` : "—";
+          },
+        },
+      ],
+    },
+  ];
+}
+
 function PlayerPanel({
   players,
-  selectedPlayer,
-  onSelectPlayer,
   rows,
   matchScope,
   onSelectMatch,
   name,
   shortName,
 }: {
-  players: ReturnType<typeof aggregatePlayers>;
-  selectedPlayer: ReturnType<typeof aggregatePlayers>[number] | null;
-  onSelectPlayer: (id: string) => void;
+  players: PlayerTotals[];
   rows: Row[];
   matchScope: "all" | string;
   onSelectMatch: (id: "all" | string) => void;
   name: (id: string | null | undefined) => string;
   shortName: (id: string | null | undefined) => string;
 }) {
+  const [columnOrder, setColumnOrder] = useState<string[]>([]);
+  const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [dragOverId, setDragOverId] = useState<string | null>(null);
+  const dragRef = useRef<{ id: string } | null>(null);
+  const dragOverRef = useRef<string | null>(null);
+
+  const orderedPlayers = useMemo(() => {
+    const map = new Map(players.map((p) => [p.playerId, p]));
+    const ordered = columnOrder
+      .map((id) => map.get(id))
+      .filter((p): p is PlayerTotals => Boolean(p));
+    const seen = new Set(ordered.map((p) => p.playerId));
+    return [...ordered, ...players.filter((p) => !seen.has(p.playerId))];
+  }, [players, columnOrder]);
+
+  const activeCompare = compareIds
+    .filter((id) => orderedPlayers.some((p) => p.playerId === id))
+    .slice(0, 2);
+  const compareA =
+    activeCompare[0] ? orderedPlayers.find((p) => p.playerId === activeCompare[0]) ?? null : null;
+  const compareB =
+    activeCompare[1] ? orderedPlayers.find((p) => p.playerId === activeCompare[1]) ?? null : null;
+
   const scopeRow =
     matchScope !== "all" ? rows.find((r) => r.match.id === matchScope) ?? null : null;
   const scopeLabel = scopeRow
     ? `${formatDate(scopeRow.match.scheduledAt)} · vs ${scopeRow.rival}`
     : "Todos los partidos";
+  const groups = buildStatGroups(shortName);
 
-  const p = selectedPlayer;
-  const serveTotal = p ? p.servesGood + p.servesBad : 0;
-  const efficiency = pct(p?.servesGood ?? 0, serveTotal);
-  const errorRate = pct(p?.servesBad ?? 0, serveTotal);
-  const titular = p ? pct(p.setsStarted, p.setsPlayed) : 0;
-  const impact = p ? p.points - p.servesBad : 0;
-  const topPair = p?.pairs[0];
-  const playerName = p ? name(p.playerId) : "";
+  function toggleCompare(id: string) {
+    setCompareIds((prev) => {
+      const active = prev.filter((x) => orderedPlayers.some((p) => p.playerId === x));
+      if (active.includes(id)) return active.filter((x) => x !== id);
+      if (active.length >= 2) return [active[1], id];
+      return [...active, id];
+    });
+  }
+
+  function startDrag(event: React.PointerEvent<HTMLButtonElement>, id: string) {
+    event.preventDefault();
+    event.stopPropagation();
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    dragRef.current = { id };
+    dragOverRef.current = id;
+    setDragId(id);
+    setDragOverId(id);
+  }
+
+  function moveDrag(event: React.PointerEvent<HTMLButtonElement>) {
+    if (!dragRef.current) return;
+    const el = document.elementFromPoint(event.clientX, event.clientY) as HTMLElement | null;
+    const col = el?.closest<HTMLElement>("[data-player-col]");
+    const over = col?.dataset.playerCol ?? null;
+    if (over && over !== dragOverRef.current) {
+      dragOverRef.current = over;
+      setDragOverId(over);
+    }
+  }
+
+  function endDrag() {
+    const drag = dragRef.current;
+    const over = dragOverRef.current;
+    dragRef.current = null;
+    dragOverRef.current = null;
+    setDragId(null);
+    setDragOverId(null);
+    if (!drag || !over || over === drag.id) return;
+    const ids = orderedPlayers.map((p) => p.playerId);
+    const from = ids.indexOf(drag.id);
+    const to = ids.indexOf(over);
+    if (from < 0 || to < 0) return;
+    const next = [...ids];
+    const [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved);
+    setColumnOrder(next);
+  }
+
+  function cancelDrag() {
+    dragRef.current = null;
+    dragOverRef.current = null;
+    setDragId(null);
+    setDragOverId(null);
+  }
+
+  function showAll() {
+    setColumnOrder([]);
+    setCompareIds([]);
+  }
+
+  const compareCount = activeCompare.length;
 
   return (
     <div className="flex flex-col gap-4">
       <section
-        aria-label="Selección de partido y jugadora"
+        aria-label="Selección de partido y jugadoras"
         className="card flex flex-col gap-3 p-4"
       >
         <div className="flex flex-wrap items-start justify-between gap-2">
@@ -766,171 +1053,243 @@ function PlayerPanel({
               Estadísticas por jugadora
             </h2>
             <p className="text-[11px] text-muted">
-              Elige todos los partidos o un partido concreto y una jugadora para cargar sus
-              estadísticas.
+              Elige todos los partidos o un partido concreto. Arrastra las columnas con ⠿ para
+              cambiar su orden y pulsa una jugadora y luego otra para compararlas.
             </p>
           </div>
-          <span className="badge badge-plum">{scopeLabel}</span>
+          <span className="badge badge-plum">
+            {scopeLabel} · {players.length} jugadoras
+          </span>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="flex flex-col gap-1">
-            <span className="label">Partido</span>
-            <select
-              value={matchScope}
-              onChange={(e) => onSelectMatch(e.target.value)}
-              className="field h-10 min-h-0 text-[12px]"
-              aria-label="Elegir todos los partidos o un partido"
-            >
-              <option value="all">Todos los partidos ({rows.length})</option>
-              {rows.map((r) => (
-                <option key={r.match.id} value={r.match.id}>
-                  {formatDate(r.match.scheduledAt)} · vs {r.rival} ·{" "}
-                  {r.insights.state.setsWon.us}-{r.insights.state.setsWon.them}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1">
-            <span className="label">Jugadora</span>
-            <select
-              value={p?.playerId ?? ""}
-              onChange={(e) => {
-                if (e.target.value) onSelectPlayer(e.target.value);
-              }}
-              disabled={players.length === 0}
-              className="field h-10 min-h-0 text-[12px]"
-              aria-label="Elegir jugadora"
-            >
-              <option value="" disabled>
-                Selecciona una jugadora…
+        <label className="flex max-w-xl flex-col gap-1">
+          <span className="label">Partido</span>
+          <select
+            value={matchScope}
+            onChange={(e) => onSelectMatch(e.target.value)}
+            className="field h-10 min-h-0 text-[12px]"
+            aria-label="Elegir todos los partidos o un partido"
+          >
+            <option value="all">Todos los partidos ({rows.length})</option>
+            {rows.map((r) => (
+              <option key={r.match.id} value={r.match.id}>
+                {formatDate(r.match.scheduledAt)} · vs {r.rival} ·{" "}
+                {r.insights.state.setsWon.us}-{r.insights.state.setsWon.them}
               </option>
-              {players.map((row) => (
-                <option key={row.playerId} value={row.playerId}>
-                  {name(row.playerId)}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
+            ))}
+          </select>
+        </label>
       </section>
 
-      {!p ? (
+      {orderedPlayers.length === 0 ? (
         <section className="card p-8 text-center text-[12px] text-muted">
-          {players.length === 0
-            ? "Este partido no tiene estadísticas individuales."
-            : "Elige una jugadora para cargar sus estadísticas."}
+          Este partido no tiene estadísticas individuales.
         </section>
       ) : (
         <>
-      <div className="card flex flex-wrap items-center justify-between gap-3 p-4">
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-plum font-mono text-[13px] font-bold text-white">
-            #{String(byNumber(playerName)).padStart(2, "0")}
-          </span>
-          <div className="min-w-0">
-            <p className="truncate font-display text-[18px] font-semibold text-ink">
-              {playerName.replace(/^#\d+\s/, "")}
-            </p>
-            <p className="text-[11px] text-muted">
-              Zonas: {p.zones.length > 0 ? p.zones.map((z) => `Z${z}`).join(", ") : "—"} ·{" "}
-              {p.setsPlayed} sets jugados · {scopeLabel}
-            </p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              {compareCount === 0 && (
+                <p className="text-[11px] text-muted">
+                  Pulsa una jugadora y luego otra para comparar · arrastra ⠿ para mover columnas
+                </p>
+              )}
+              {compareCount === 1 && (
+                <p className="text-[11px] font-semibold text-plum">
+                  Seleccionada {name(activeCompare[0])}. Pulsa otra jugadora para comparar.
+                </p>
+              )}
+              {compareCount === 2 && (
+                <div className="flex flex-wrap items-center gap-2 rounded-md border border-plum/30 bg-plum-soft/60 px-2.5 py-1.5 text-[11px] text-plum-ink">
+                  <span className="font-semibold">Comparando:</span>
+                  <span>{name(activeCompare[0])}</span>
+                  <span>vs</span>
+                  <span>{name(activeCompare[1])}</span>
+                  <button
+                    type="button"
+                    onClick={() => setCompareIds([])}
+                    className="ml-1 underline underline-offset-2 hover:text-ink"
+                  >
+                    Quitar
+                  </button>
+                </div>
+              )}
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              {compareCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setCompareIds([])}
+                  className="btn btn-outline min-h-8 px-2.5 text-[11px]"
+                >
+                  Quitar selección
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={showAll}
+                className="btn btn-soft min-h-8 px-2.5 text-[11px]"
+                title="Restablecer el orden de columnas y mostrar todas las jugadoras"
+              >
+                Mostrar todas
+              </button>
+            </div>
           </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className={cn("badge", impact >= 0 ? "badge-green" : "badge-brick")}>
-            Balance {impact >= 0 ? "+" : ""}
-            {impact}
-          </span>
-          <span className="badge badge-plum">
-            {p.setsStarted}/{p.setsPlayed} titular ({String(titular).replace(".", ",")}%)
-          </span>
-        </div>
-      </div>
 
-      <div className="grid items-stretch gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <MetricGroup title="Participación">
-          <MetricRow label="Sets jugados" value={p.setsPlayed} />
-          <MetricRow
-            label="Titularidades"
-            value={`${p.setsStarted} (${String(titular).replace(".", ",")}%)`}
-          />
-          <MetricRow label="Tiempo en pista" value={formatClock(p.timeOnCourtMs)} />
-          <MetricRow label="Entradas / salidas" value={`${p.subsIn} / ${p.subsOut}`} />
-          <MetricRow
-            label="Zonas y pareja"
-            value={
-              topPair
-                ? `${topPair.count} con ${shortName(topPair.partnerId)}`
-                : p.zones.length > 0
-                  ? p.zones.map((z) => `Z${z}`).join(" · ")
-                  : "—"
-            }
-          />
-        </MetricGroup>
+          <section className="card overflow-hidden p-0">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-max border-collapse text-[12px]">
+                <thead>
+                  <tr className="border-b border-line bg-surface-2">
+                    <th
+                      scope="col"
+                      className="sticky left-0 z-20 min-w-[190px] border-r border-line bg-surface-2 px-3 py-2 text-left text-[11px] font-semibold text-muted"
+                    >
+                      Estadística
+                    </th>
+                    {orderedPlayers.map((p) => {
+                      const selected = activeCompare.includes(p.playerId);
+                      const selectedIndex = activeCompare.indexOf(p.playerId);
+                      const isDragging = dragId === p.playerId;
+                      const isOver = Boolean(dragId && dragOverId === p.playerId && dragId !== p.playerId);
+                      const playerLabel = name(p.playerId);
+                      return (
+                        <th
+                          key={p.playerId}
+                          data-player-col={p.playerId}
+                          scope="col"
+                          className={cn(
+                            "min-w-[142px] border-r border-line px-2 py-2 text-left align-top transition-colors",
+                            selected && "bg-plum-soft/45",
+                            isDragging && "opacity-40",
+                            isOver && "bg-brick-soft",
+                          )}
+                        >
+                          <div className="flex items-start gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => toggleCompare(p.playerId)}
+                              className="flex min-w-0 flex-1 items-center gap-1.5 text-left"
+                              title="Pulsa para seleccionar y comparar"
+                            >
+                              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-plum font-mono text-[10px] font-bold text-white">
+                                {byNumber(playerLabel)}
+                              </span>
+                              <span className="min-w-0">
+                                <span className="block truncate text-[11px] font-semibold leading-tight text-ink">
+                                  {playerLabel.replace(/^#\d+\s/, "")}
+                                </span>
+                                <span className="block font-mono text-[9px] leading-tight text-muted">
+                                  {p.setsPlayed} sets · {formatClock(p.timeOnCourtMs)}
+                                </span>
+                              </span>
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={`Mover columna de ${playerLabel}`}
+                              title="Arrastra para mover la columna"
+                              onPointerDown={(e) => startDrag(e, p.playerId)}
+                              onPointerMove={moveDrag}
+                              onPointerUp={endDrag}
+                              onPointerCancel={cancelDrag}
+                              style={{ touchAction: "none" }}
+                              className="grid h-7 w-6 shrink-0 cursor-grab place-items-center rounded text-muted transition-colors hover:bg-surface-3 hover:text-ink active:cursor-grabbing"
+                            >
+                              ⠿
+                            </button>
+                          </div>
+                          {selected && (
+                            <span className="mt-1 inline-block rounded bg-plum px-1.5 py-0.5 font-mono text-[8px] font-bold uppercase tracking-wide text-white">
+                              Comparar {selectedIndex + 1}
+                            </span>
+                          )}
+                        </th>
+                      );
+                    })}
+                    {compareCount === 2 && (
+                      <th
+                        scope="col"
+                        className="sticky right-0 z-30 min-w-[120px] border-l border-line bg-plum-soft px-3 py-2 text-right text-[11px] font-semibold text-plum-ink"
+                      >
+                        Diferencia
+                      </th>
+                    )}
+                  </tr>
+                </thead>
+                <tbody>
+                  {groups.map((group) => (
+                    <Fragment key={group.title}>
+                      <tr>
+                        <td className="sticky left-0 z-10 border-y border-line bg-surface-3 px-3 py-1.5 font-mono text-[9px] font-bold uppercase tracking-wider text-muted">
+                          {group.title}
+                        </td>
+                        <td
+                          colSpan={orderedPlayers.length + (compareCount === 2 ? 1 : 0)}
+                          className="border-y border-line bg-surface-3"
+                        />
+                      </tr>
+                      {group.rows.map((row) => {
+                        const diff =
+                          compareCount === 2 && compareA && compareB && row.num
+                            ? row.num(compareA) - row.num(compareB)
+                            : null;
+                        return (
+                          <tr key={row.key} className="border-b border-line/60 last:border-0">
+                            <th
+                              scope="row"
+                              className="sticky left-0 z-10 min-w-[190px] border-r border-line bg-surface px-3 py-1.5 text-left text-[11px] font-medium text-ink"
+                            >
+                              {row.label}
+                            </th>
+                            {orderedPlayers.map((p) => {
+                              const selected = activeCompare.includes(p.playerId);
+                              return (
+                                <td
+                                  key={p.playerId}
+                                  className={cn(
+                                    "whitespace-nowrap px-3 py-1.5 text-right font-mono text-[11px] text-ink",
+                                    selected && "bg-plum-soft/45",
+                                  )}
+                                >
+                                  {row.value(p)}
+                                </td>
+                              );
+                            })}
+                            {compareCount === 2 && (
+                              <td
+                                className={cn(
+                                  "sticky right-0 z-10 whitespace-nowrap border-l border-line bg-surface px-3 py-1.5 text-right font-mono text-[11px] font-semibold",
+                                  diff === null || diff === 0
+                                    ? "text-muted"
+                                    : diff > 0
+                                      ? "text-green"
+                                      : "text-brick",
+                                )}
+                              >
+                                {diff === null
+                                  ? "—"
+                                  : diff === 0
+                                    ? "0"
+                                    : row.diffFormat
+                                      ? row.diffFormat(diff)
+                                      : signedNumber(diff)}
+                              </td>
+                            )}
+                          </tr>
+                        );
+                      })}
+                    </Fragment>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
 
-        <MetricGroup title="Saque">
-          <MetricRow label="Totales / buenos" value={`${serveTotal} / ${p.servesGood}`} />
-          <MetricRow label="Directos (aces)" value={p.aces} tone="plum" />
-          <MetricRow
-            label="Errores (% error)"
-            value={`${p.servesBad} (${String(errorRate).replace(".", ",")}%)`}
-            tone="brick"
-          />
-          <MetricRow
-            label="Efectividad"
-            value={`${String(efficiency).replace(".", ",")}%`}
-            tone="green"
-          />
-          <MetricRow label="Mejor racha saque" value={`${p.bestServeStreak} seguidos`} />
-        </MetricGroup>
-
-        <MetricGroup title="Puntos">
-          <MetricRow
-            label="Totales / por set"
-            value={`${p.points} / ${
-              p.setsPlayed > 0 ? (Math.round((p.points / p.setsPlayed) * 10) / 10).toFixed(1) : "0,0"
-            }`}
-          />
-          <MetricRow
-            label="% del equipo"
-            value={`${String(pct(p.points, p.teamPoints)).replace(".", ",")}%`}
-          />
-          <MetricRow
-            label="Por causa"
-            value={`${p.pointsAttack} atq · ${p.pointsAce} ace · ${p.pointsBlock} blq`}
-          />
-          <MetricRow label="En zona final" value={`${p.points20} pts`} tone="plum" />
-          <MetricRow label="En set point" value={`${p.pointsSetPoint} pts`} tone="green" />
-        </MetricGroup>
-
-        <MetricGroup title="Impacto">
-          <MetricRow
-            label="Balance +/−"
-            value={`${impact >= 0 ? "+" : ""}${impact}`}
-            tone={impact >= 0 ? "green" : "brick"}
-          />
-          <MetricRow
-            label="Rendimiento por set"
-            value={`${p.setsPlayed > 0 ? (Math.round((impact / p.setsPlayed) * 10) / 10).toFixed(1) : "0,0"} / set`}
-          />
-          <MetricRow label="Como titular" value={`${p.setsStarted} sets`} />
-          <MetricRow label="Como suplente" value={`${Math.max(0, p.setsPlayed - p.setsStarted)} sets`} />
-          <MetricRow
-            label="Pareja de cambio"
-            value={topPair ? `${shortName(topPair.partnerId)} (${topPair.count})` : "—"}
-            tone="plum"
-          />
-        </MetricGroup>
-      </div>
-
-      <p className="text-[10px] leading-snug text-muted">
-        Los puntos se atribuyen a la jugadora cuando la acción la registra (saque o anotación
-        directa). El resto de puntos suma al equipo pero no a una jugadora hasta activar el
-        registro por toque.
-      </p>
-
-      <AdvancedNote />
+          <p className="text-[10px] leading-snug text-muted">
+            Los puntos se atribuyen a la jugadora cuando la acción la registra (saque o anotación
+            directa). El resto de puntos suma al equipo pero no a una jugadora hasta activar el
+            registro por toque.
+          </p>
+          <AdvancedNote />
         </>
       )}
     </div>
@@ -1334,42 +1693,6 @@ function Kpi({
         <p className="mt-1 text-[10px] leading-snug text-muted">{detail}</p>
       </div>
     </article>
-  );
-}
-
-function MetricGroup({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <article className="card flex flex-col gap-2 p-4">
-      <h2 className="font-display text-[15px] font-semibold text-ink">{title}</h2>
-      <div className="flex flex-col gap-1.5">{children}</div>
-    </article>
-  );
-}
-
-function MetricRow({
-  label,
-  value,
-  tone,
-}: {
-  label: string;
-  value: string | number;
-  tone?: "green" | "brick" | "plum";
-}) {
-  return (
-    <div className="flex items-center justify-between gap-2">
-      <span className="text-[11px] text-muted">{label}</span>
-      <span
-        className={cn(
-          "tnum text-right font-mono text-[11px] font-semibold",
-          tone === "green" && "text-green",
-          tone === "brick" && "text-brick",
-          tone === "plum" && "text-plum",
-          !tone && "text-ink",
-        )}
-      >
-        {value}
-      </span>
-    </div>
   );
 }
 
