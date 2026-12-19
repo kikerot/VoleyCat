@@ -166,7 +166,7 @@ export function MatchScreen({
   }, [append, appendMany, nextSet, serving, state.lineups.us, state.status]);
 
   const substitute = useCallback(
-    (outId: string, inId: string) => {
+    (outId: string, inId: string, force = false) => {
       const check = validateSubstitution(
         state,
         rules,
@@ -174,11 +174,22 @@ export function MatchScreen({
         outId,
         inId,
       );
-      if (!check.ok) {
+      if (!check.ok && !force) {
         setToast(check.reason);
         return;
       }
-      append({ type: "substitution", outId, inId, position: check.position });
+      const position = ([1, 2, 3, 4, 5, 6] as Zone[]).find(
+        (z) => state.lineups.us[z] === outId,
+      );
+      if (!position) {
+        setToast("La jugadora que sale no está en la pista.");
+        return;
+      }
+      if (!roster.some((p) => p.id === inId) || Object.values(state.lineups.us).includes(inId)) {
+        setToast("La jugadora que entra no está disponible.");
+        return;
+      }
+      append({ type: "substitution", outId, inId, position });
     },
     [append, roster, rules, state],
   );

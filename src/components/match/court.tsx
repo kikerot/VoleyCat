@@ -492,7 +492,7 @@ function HalfLabels({ zaga }: { zaga: "left" | "right" }) {
           zagaClass,
         )}
       >
-        Zaga (Z5 · Z6 · Z1)
+        {zaga === "left" ? "Zaga (Z5 · Z6 · Z1)" : "Zaga (Z1 · Z6 · Z5)"}
       </span>
       <span
         className={cn(
@@ -500,7 +500,7 @@ function HalfLabels({ zaga }: { zaga: "left" | "right" }) {
           delanterasClass,
         )}
       >
-        Delanteras (Z4 · Z3 · Z2)
+        {zaga === "left" ? "Delanteras (Z4 · Z3 · Z2)" : "Delanteras (Z2 · Z3 · Z4)"}
       </span>
     </>
   );

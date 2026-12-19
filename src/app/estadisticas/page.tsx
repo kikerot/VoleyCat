@@ -38,6 +38,7 @@ export default function StatsPage() {
   const [tab, setTab] = useState<Tab>("partido");
   const [matchId, setMatchId] = useState<string | null>(null);
   const [playerId, setPlayerId] = useState<string | null>(null);
+  const [playerMatchId, setPlayerMatchId] = useState<"all" | string>("all");
   const [setNumber, setSetNumber] = useState<number>(1);
 
   const roster = useMemo(
@@ -94,8 +95,32 @@ export default function StatsPage() {
       ),
     [matches],
   );
+
+  // Por jugadora: ámbito "Todos los partidos" o un partido concreto.
+  const playerScopeId =
+    playerMatchId !== "all" && rows.some((r) => r.match.id === playerMatchId)
+      ? playerMatchId
+      : "all";
+  const playerScopeRows = useMemo(
+    () =>
+      playerScopeId === "all"
+        ? rows
+        : rows.filter((r) => r.match.id === playerScopeId),
+    [rows, playerScopeId],
+  );
+  const scopedPlayers = useMemo(() => {
+    const list = aggregatePlayers(
+      playerScopeRows.map((r) => ({ events: r.match.events, rules: r.rules })),
+    );
+    const order = new Map(roster.map((p, i) => [p.id, i]));
+    return [...list].sort(
+      (a, b) =>
+        (order.get(a.playerId) ?? Number.MAX_SAFE_INTEGER) -
+        (order.get(b.playerId) ?? Number.MAX_SAFE_INTEGER),
+    );
+  }, [playerScopeRows, roster]);
   const selectedPlayer =
-    players.find((p) => p.playerId === playerId) ?? players[0] ?? null;
+    scopedPlayers.find((p) => p.playerId === playerId) ?? null;
 
   const setNumbers = selected?.insights.setScores.map((s) => s.number) ?? [];
   const activeSetNumber = setNumbers.includes(setNumber)
@@ -281,9 +306,14 @@ export default function StatsPage() {
 
           {tab === "jugadora" && (
             <PlayerPanel
-              players={players}
+              players={scopedPlayers}
               selectedPlayer={selectedPlayer}
               onSelectPlayer={setPlayerId}
+              rows={rows}
+              matchScope={playerScopeId}
+              onSelectMatch={(id) => {
+                setPlayerMatchId(id);
+              }}
               name={name}
               shortName={shortName}
             />
@@ -551,34 +581,104 @@ function PlayerPanel({
   players,
   selectedPlayer,
   onSelectPlayer,
+  rows,
+  matchScope,
+  onSelectMatch,
   name,
   shortName,
 }: {
   players: ReturnType<typeof aggregatePlayers>;
   selectedPlayer: ReturnType<typeof aggregatePlayers>[number] | null;
   onSelectPlayer: (id: string) => void;
+  rows: Row[];
+  matchScope: "all" | string;
+  onSelectMatch: (id: "all" | string) => void;
   name: (id: string | null | undefined) => string;
   shortName: (id: string | null | undefined) => string;
 }) {
-  if (!selectedPlayer) {
-    return (
-      <section className="card p-8 text-center text-[12px] text-muted">
-        Aún no hay estadísticas individuales. Finaliza un partido para verlas.
-      </section>
-    );
-  }
+  const scopeRow =
+    matchScope !== "all" ? rows.find((r) => r.match.id === matchScope) ?? null : null;
+  const scopeLabel = scopeRow
+    ? `${formatDate(scopeRow.match.scheduledAt)} · vs ${scopeRow.rival}`
+    : "Todos los partidos";
 
   const p = selectedPlayer;
-  const serveTotal = p.servesGood + p.servesBad;
-  const efficiency = pct(p.servesGood, serveTotal);
-  const errorRate = pct(p.servesBad, serveTotal);
-  const titular = pct(p.setsStarted, p.setsPlayed);
-  const impact = p.points - p.servesBad;
-  const topPair = p.pairs[0];
-  const playerName = name(p.playerId);
+  const serveTotal = p ? p.servesGood + p.servesBad : 0;
+  const efficiency = pct(p?.servesGood ?? 0, serveTotal);
+  const errorRate = pct(p?.servesBad ?? 0, serveTotal);
+  const titular = p ? pct(p.setsStarted, p.setsPlayed) : 0;
+  const impact = p ? p.points - p.servesBad : 0;
+  const topPair = p?.pairs[0];
+  const playerName = p ? name(p.playerId) : "";
 
   return (
     <div className="flex flex-col gap-4">
+      <section
+        aria-label="Selección de partido y jugadora"
+        className="card flex flex-col gap-3 p-4"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 className="font-display text-[16px] font-semibold text-ink">
+              Estadísticas por jugadora
+            </h2>
+            <p className="text-[11px] text-muted">
+              Elige todos los partidos o un partido concreto y una jugadora para cargar sus
+              estadísticas.
+            </p>
+          </div>
+          <span className="badge badge-plum">{scopeLabel}</span>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="flex flex-col gap-1">
+            <span className="label">Partido</span>
+            <select
+              value={matchScope}
+              onChange={(e) => onSelectMatch(e.target.value)}
+              className="field h-10 min-h-0 text-[12px]"
+              aria-label="Elegir todos los partidos o un partido"
+            >
+              <option value="all">Todos los partidos ({rows.length})</option>
+              {rows.map((r) => (
+                <option key={r.match.id} value={r.match.id}>
+                  {formatDate(r.match.scheduledAt)} · vs {r.rival} ·{" "}
+                  {r.insights.state.setsWon.us}-{r.insights.state.setsWon.them}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="label">Jugadora</span>
+            <select
+              value={p?.playerId ?? ""}
+              onChange={(e) => {
+                if (e.target.value) onSelectPlayer(e.target.value);
+              }}
+              disabled={players.length === 0}
+              className="field h-10 min-h-0 text-[12px]"
+              aria-label="Elegir jugadora"
+            >
+              <option value="" disabled>
+                Selecciona una jugadora…
+              </option>
+              {players.map((row) => (
+                <option key={row.playerId} value={row.playerId}>
+                  {name(row.playerId)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      </section>
+
+      {!p ? (
+        <section className="card p-8 text-center text-[12px] text-muted">
+          {players.length === 0
+            ? "Este partido no tiene estadísticas individuales."
+            : "Elige una jugadora para cargar sus estadísticas."}
+        </section>
+      ) : (
+        <>
       <div className="card flex flex-wrap items-center justify-between gap-3 p-4">
         <div className="flex min-w-0 items-center gap-3">
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-plum font-mono text-[13px] font-bold text-white">
@@ -590,7 +690,7 @@ function PlayerPanel({
             </p>
             <p className="text-[11px] text-muted">
               Zonas: {p.zones.length > 0 ? p.zones.map((z) => `Z${z}`).join(", ") : "—"} ·{" "}
-              {p.setsPlayed} sets jugados
+              {p.setsPlayed} sets jugados · {scopeLabel}
             </p>
           </div>
         </div>
@@ -602,18 +702,6 @@ function PlayerPanel({
           <span className="badge badge-plum">
             {p.setsStarted}/{p.setsPlayed} titular ({String(titular).replace(".", ",")}%)
           </span>
-          <select
-            value={p.playerId}
-            onChange={(e) => onSelectPlayer(e.target.value)}
-            className="field h-9 min-h-0 max-w-full text-[12px]"
-            aria-label="Elegir jugadora"
-          >
-            {players.map((row) => (
-              <option key={row.playerId} value={row.playerId}>
-                {name(row.playerId)}
-              </option>
-            ))}
-          </select>
         </div>
       </div>
 
@@ -700,6 +788,8 @@ function PlayerPanel({
       </p>
 
       <AdvancedNote />
+        </>
+      )}
     </div>
   );
 }

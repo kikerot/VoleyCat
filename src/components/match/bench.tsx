@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { validateSubstitution } from "@/lib/domain/engine";
-import type { MatchEvent, MatchState } from "@/lib/domain/types";
+import type { MatchEvent, MatchState, Zone } from "@/lib/domain/types";
 import type { RulesProfile } from "@/lib/domain/rules";
 import type { RosterPlayer } from "@/lib/domain/roster";
 import type { PlayerStats } from "@/lib/domain/stats";
@@ -17,7 +17,7 @@ interface BenchProps {
   events: MatchEvent[];
   playerStats: Record<string, PlayerStats>;
   serveStats: { good: number; bad: number; aces: number };
-  onSubstitute: (outId: string, inId: string) => void;
+  onSubstitute: (outId: string, inId: string, force?: boolean) => void;
   /** Selección compartida con la pista. */
   selectedId: string | null;
   onSelect: (id: string | null) => void;
@@ -41,7 +41,6 @@ export function Bench({
   onSelect,
 }: BenchProps) {
   const [inFirst, setInFirst] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
   const onCourt = useMemo(
     () => new Set(Object.values(state.lineups.us).filter(Boolean) as string[]),
@@ -53,28 +52,25 @@ export function Bench({
 
   const selectedOnCourt = selectedId ? onCourt.has(selectedId) : false;
 
-  /** Pareja de un cambio previo en el set: solo esa jugadora puede entrar/salir. */
-  const forcedPartner = (id: string | null): string | null => {
-    if (!id) return null;
-    const pair = tracker?.pairs.find((p) => p.outId === id || p.inId === id);
-    if (!pair) return null;
-    const other = pair.outId === id ? pair.inId : pair.outId;
-    const onCourtNow = onCourt.has(id);
-    if (onCourtNow && !onCourt.has(other)) return other;
-    if (!onCourtNow && onCourt.has(other)) return other;
-    return null;
-  };
-
-  // Si se toca una jugadora con cambio previo, la pareja queda fijada por reglamento.
-  const forcedIn = selectedOnCourt ? forcedPartner(selectedId) : null;
-  const forcedOut = !selectedOnCourt && inFirst ? forcedPartner(inFirst) : null;
-
-  const pendingOut = forcedOut ?? (selectedOnCourt ? selectedId : null);
+  const pendingOut = selectedOnCourt ? selectedId : null;
   const pendingIn =
-    forcedIn ?? inFirst ?? (selectedId && !selectedOnCourt ? selectedId : null);
+    inFirst ?? (selectedId && !selectedOnCourt ? selectedId : null);
 
   const bench = roster.filter((p) => !onCourt.has(p.id));
   const player = (id: string | null) => roster.find((p) => p.id === id);
+  const outZone = pendingOut
+    ? (([1, 2, 3, 4, 5, 6] as Zone[]).find((z) => state.lineups.us[z] === pendingOut) ?? null)
+    : null;
+  const subCheck =
+    pendingOut && pendingIn
+      ? validateSubstitution(
+          state,
+          rules,
+          roster.map((p) => p.id),
+          pendingOut,
+          pendingIn,
+        )
+      : null;
 
   const nameOf = (id?: string | null) => {
     const p = id ? roster.find((x) => x.id === id) : undefined;
@@ -119,20 +115,8 @@ export function Bench({
   }
 
   function pickBench(id: string) {
-    setError(null);
     if (pendingOut) {
-      const check = validateSubstitution(
-        state,
-        rules,
-        roster.map((p) => p.id),
-        pendingOut,
-        id,
-      );
-      if (check.ok) {
-        setInFirst(id);
-        return;
-      }
-      setError(check.reason);
+      setInFirst(id);
       return;
     }
     setInFirst((prev) => (prev === id ? null : id));
@@ -146,9 +130,21 @@ export function Bench({
 
   function confirm() {
     if (!pendingOut || !pendingIn) return;
-    onSubstitute(pendingOut, pendingIn);
+    onSubstitute(pendingOut, pendingIn, Boolean(subCheck && !subCheck.ok));
     reset();
   }
+
+  useEffect(() => {
+    if (!pendingOut || !pendingIn) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setInFirst(null);
+        onSelect(null);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [pendingOut, pendingIn, onSelect]);
 
   return (
     <div className="flex h-full flex-col gap-3">
@@ -166,12 +162,6 @@ export function Bench({
         </span>
       </div>
 
-      {error && (
-        <div className="animate-rise rounded-md border border-brick bg-brick-soft px-3 py-2 text-[12px] text-brick-ink">
-          {error}
-        </div>
-      )}
-
       {(pendingOut || pendingIn) && !(pendingOut && pendingIn) && (
         <div className="animate-rise rounded-md border border-plum bg-plum-soft px-3 py-2 text-[12px] text-plum-ink">
           {pendingOut ? (
@@ -183,27 +173,6 @@ export function Bench({
               Entra <strong>{player(pendingIn)?.name}</strong>. Toca a quién sustituye.
             </>
           )}
-        </div>
-      )}
-
-      {pendingOut && pendingIn && (
-        <div className="animate-rise space-y-2 rounded-md border border-green bg-green-soft/60 p-3">
-          <p className="text-[12px] text-green-ink">
-            <strong>{player(pendingIn)?.name}</strong> entra por{" "}
-            <strong>{player(pendingOut)?.name}</strong>
-          </p>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              className="btn btn-secondary h-10 flex-1 text-[13px]"
-              onClick={confirm}
-            >
-              Confirmar cambio
-            </button>
-            <button type="button" className="btn btn-outline h-10 px-3 text-[13px]" onClick={reset}>
-              Cancelar
-            </button>
-          </div>
         </div>
       )}
 
@@ -308,6 +277,81 @@ export function Bench({
           </ul>
         </div>
       </div>
+
+      {pendingOut && pendingIn && (
+        <div
+          className="fixed inset-0 z-50 grid place-items-center bg-ink/45 p-4 backdrop-blur-sm"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) reset();
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-label="Confirmar cambio de jugadora"
+            className="card w-full max-w-md p-5"
+          >
+            <p className="eyebrow">Cambio de jugadora</p>
+            <h3 className="mt-0.5 font-display text-[20px] font-bold text-ink">
+              ¿Confirmar cambio?
+            </h3>
+            <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+              <div className="rounded-md border border-brick/30 bg-brick-soft/40 p-3 text-center">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-brick-ink">
+                  Sale
+                </p>
+                <p className="mt-1 font-display text-[15px] font-bold leading-tight text-ink">
+                  {player(pendingOut)?.name}
+                </p>
+                <p className="mt-0.5 font-mono text-[11px] text-muted">
+                  {player(pendingOut)?.number !== undefined
+                    ? `#${player(pendingOut)?.number} · Z${outZone ?? "?"}`
+                    : `Z${outZone ?? "?"}`}
+                </p>
+              </div>
+              <span className="font-display text-[18px] font-bold text-muted" aria-hidden>
+                →
+              </span>
+              <div className="rounded-md border border-green/40 bg-green-soft/60 p-3 text-center">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-green-ink">
+                  Entra
+                </p>
+                <p className="mt-1 font-display text-[15px] font-bold leading-tight text-ink">
+                  {player(pendingIn)?.name}
+                </p>
+                <p className="mt-0.5 font-mono text-[11px] text-muted">
+                  #{player(pendingIn)?.number} · Banquillo
+                </p>
+              </div>
+            </div>
+
+            {subCheck && !subCheck.ok && (
+              <p className="mt-3 rounded-md border border-brick bg-brick-soft px-3 py-2 text-[11px] leading-snug text-brick-ink">
+                <strong>Aviso:</strong> {subCheck.reason} Puedes registrarlo igualmente si
+                necesitas corregir la pista.
+              </p>
+            )}
+
+            <p className="mt-3 text-[11px] leading-snug text-muted">
+              La jugadora que entra ocupará la posición de la que sale y el cambio quedará
+              registrado en el acta y las estadísticas.
+            </p>
+
+            <div className="mt-4 flex gap-2 border-t border-line pt-3">
+              <button type="button" onClick={reset} className="btn btn-outline flex-1">
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={confirm}
+                className="btn btn-primary flex-[1.4]"
+              >
+                {subCheck && !subCheck.ok ? "Cambiar igualmente" : "Confirmar cambio"}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 }
