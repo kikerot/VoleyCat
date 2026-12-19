@@ -38,6 +38,7 @@ export default function StatsPage() {
   const team = getActiveTeam(db);
   const [tab, setTab] = useState<Tab>("partido");
   const [matchId, setMatchId] = useState<string | null>(null);
+  const [playerId, setPlayerId] = useState<string | null>(null);
   const [playerMatchId, setPlayerMatchId] = useState<"all" | string>("all");
   const [setNumber, setSetNumber] = useState<number>(1);
 
@@ -119,6 +120,8 @@ export default function StatsPage() {
         (order.get(b.playerId) ?? Number.MAX_SAFE_INTEGER),
     );
   }, [playerScopeRows, roster]);
+  const selectedPlayer =
+    scopedPlayers.find((p) => p.playerId === playerId) ?? null;
 
 
   const setNumbers = selected?.insights.setScores.map((s) => s.number) ?? [];
@@ -306,6 +309,8 @@ export default function StatsPage() {
           {tab === "jugadora" && (
             <PlayerPanel
               players={scopedPlayers}
+              selectedPlayer={selectedPlayer}
+              onSelectPlayer={setPlayerId}
               rows={rows}
               matchScope={playerScopeId}
               onSelectMatch={(id) => {
@@ -943,6 +948,8 @@ function buildStatGroups(
 
 function PlayerPanel({
   players,
+  selectedPlayer,
+  onSelectPlayer,
   rows,
   matchScope,
   onSelectMatch,
@@ -950,6 +957,8 @@ function PlayerPanel({
   shortName,
 }: {
   players: PlayerTotals[];
+  selectedPlayer: PlayerTotals | null;
+  onSelectPlayer: (id: string | null) => void;
   rows: Row[];
   matchScope: "all" | string;
   onSelectMatch: (id: "all" | string) => void;
@@ -1074,26 +1083,51 @@ function PlayerPanel({
             {scopeLabel} · {players.length} jugadoras
           </span>
         </div>
-        <label className="flex max-w-xl flex-col gap-1">
-          <span className="label">Partido</span>
-          <select
-            value={matchScope}
-            onChange={(e) => onSelectMatch(e.target.value)}
-            className="field h-10 min-h-0 text-[12px]"
-            aria-label="Elegir todos los partidos o un partido"
-          >
-            <option value="all">Todos los partidos ({rows.length})</option>
-            {rows.map((r) => (
-              <option key={r.match.id} value={r.match.id}>
-                {formatDate(r.match.scheduledAt)} · vs {r.rival} ·{" "}
-                {r.insights.state.setsWon.us}-{r.insights.state.setsWon.them}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="flex flex-col gap-1">
+            <span className="label">Partido</span>
+            <select
+              value={matchScope}
+              onChange={(e) => onSelectMatch(e.target.value)}
+              className="field h-10 min-h-0 text-[12px]"
+              aria-label="Elegir todos los partidos o un partido"
+            >
+              <option value="all">Todos los partidos ({rows.length})</option>
+              {rows.map((r) => (
+                <option key={r.match.id} value={r.match.id}>
+                  {formatDate(r.match.scheduledAt)} · vs {r.rival} ·{" "}
+                  {r.insights.state.setsWon.us}-{r.insights.state.setsWon.them}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="label">Jugadora</span>
+            <select
+              value={selectedPlayer?.playerId ?? "all"}
+              onChange={(e) => onSelectPlayer(e.target.value === "all" ? null : e.target.value)}
+              className="field h-10 min-h-0 text-[12px]"
+              aria-label="Elegir una jugadora o todas"
+            >
+              <option value="all">Todas las jugadoras (tabla comparativa)</option>
+              {players.map((row) => (
+                <option key={row.playerId} value={row.playerId}>
+                  {name(row.playerId)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
       </section>
 
-      {orderedPlayers.length === 0 ? (
+      {selectedPlayer ? (
+        <SinglePlayerDetail
+          player={selectedPlayer}
+          scopeLabel={scopeLabel}
+          name={name}
+          shortName={shortName}
+        />
+      ) : orderedPlayers.length === 0 ? (
         <section className="card p-8 text-center text-[12px] text-muted">
           Este partido no tiene estadísticas individuales.
         </section>
@@ -1340,6 +1374,186 @@ function PlayerPanel({
           <AdvancedNote />
         </>
       )}
+    </div>
+  );
+}
+
+/** Ficha detallada de una sola jugadora (vista anterior). */
+function SinglePlayerDetail({
+  player: p,
+  scopeLabel,
+  name,
+  shortName,
+}: {
+  player: PlayerTotals;
+  scopeLabel: string;
+  name: (id: string | null | undefined) => string;
+  shortName: (id: string | null | undefined) => string;
+}) {
+  const serveTotal = p.servesGood + p.servesBad;
+  const efficiency = pct(p.servesGood, serveTotal);
+  const errorRate = pct(p.servesBad, serveTotal);
+  const titular = pct(p.setsStarted, p.setsPlayed);
+  const impact = p.points - p.servesBad;
+  const topPair = p.pairs[0];
+  const playerName = name(p.playerId);
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="card flex flex-wrap items-center justify-between gap-3 p-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-plum font-mono text-[13px] font-bold text-white">
+            #{String(byNumber(playerName)).padStart(2, "0")}
+          </span>
+          <div className="min-w-0">
+            <p className="truncate font-display text-[18px] font-semibold text-ink">
+              {playerName.replace(/^#\d+\s/, "")}
+            </p>
+            <p className="text-[11px] text-muted">
+              Zonas: {p.zones.length > 0 ? p.zones.map((z) => `Z${z}`).join(", ") : "—"} ·{" "}
+              {p.setsPlayed} sets jugados · {scopeLabel}
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={cn("badge", impact >= 0 ? "badge-green" : "badge-brick")}>
+            Balance {impact >= 0 ? "+" : ""}
+            {impact}
+          </span>
+          <span className="badge badge-plum">
+            {p.setsStarted}/{p.setsPlayed} titular ({String(titular).replace(".", ",")}%)
+          </span>
+        </div>
+      </div>
+
+      <div className="grid items-stretch gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <MetricGroup title="Participación">
+          <MetricRow label="Sets jugados" value={p.setsPlayed} />
+          <MetricRow
+            label="Titularidades"
+            value={`${p.setsStarted} (${String(titular).replace(".", ",")}%)`}
+          />
+          <MetricRow label="Tiempo en pista" value={formatClock(p.timeOnCourtMs)} />
+          <MetricRow label="Entradas / salidas" value={`${p.subsIn} / ${p.subsOut}`} />
+          <MetricRow
+            label="Zonas y pareja"
+            value={
+              topPair
+                ? `${topPair.count} con ${shortName(topPair.partnerId)}`
+                : p.zones.length > 0
+                  ? p.zones.map((z) => `Z${z}`).join(" · ")
+                  : "—"
+            }
+          />
+        </MetricGroup>
+
+        <MetricGroup title="Saque">
+          <MetricRow label="Totales / buenos" value={`${serveTotal} / ${p.servesGood}`} />
+          <MetricRow label="Directos (aces)" value={p.aces} tone="plum" />
+          <MetricRow
+            label="Errores (% error)"
+            value={`${p.servesBad} (${String(errorRate).replace(".", ",")}%)`}
+            tone="brick"
+          />
+          <MetricRow
+            label="Efectividad"
+            value={`${String(efficiency).replace(".", ",")}%`}
+            tone="green"
+          />
+          <MetricRow label="Mejor racha saque" value={`${p.bestServeStreak} seguidos`} />
+        </MetricGroup>
+
+        <MetricGroup title="Puntos">
+          <MetricRow
+            label="Totales / por set"
+            value={`${p.points} / ${
+              p.setsPlayed > 0
+                ? (Math.round((p.points / p.setsPlayed) * 10) / 10).toFixed(1)
+                : "0,0"
+            }`}
+          />
+          <MetricRow
+            label="% del equipo"
+            value={`${String(pct(p.points, p.teamPoints)).replace(".", ",")}%`}
+          />
+          <MetricRow
+            label="Por causa"
+            value={`${p.pointsAttack} atq · ${p.pointsAce} ace · ${p.pointsBlock} blq`}
+          />
+          <MetricRow label="En zona final" value={`${p.points20} pts`} tone="plum" />
+          <MetricRow label="En set point" value={`${p.pointsSetPoint} pts`} tone="green" />
+        </MetricGroup>
+
+        <MetricGroup title="Impacto">
+          <MetricRow
+            label="Balance +/−"
+            value={`${impact >= 0 ? "+" : ""}${impact}`}
+            tone={impact >= 0 ? "green" : "brick"}
+          />
+          <MetricRow
+            label="Rendimiento por set"
+            value={`${
+              p.setsPlayed > 0
+                ? (Math.round((impact / p.setsPlayed) * 10) / 10).toFixed(1)
+                : "0,0"
+            } / set`}
+          />
+          <MetricRow label="Como titular" value={`${p.setsStarted} sets`} />
+          <MetricRow
+            label="Como suplente"
+            value={`${Math.max(0, p.setsPlayed - p.setsStarted)} sets`}
+          />
+          <MetricRow
+            label="Pareja de cambio"
+            value={topPair ? `${shortName(topPair.partnerId)} (${topPair.count})` : "—"}
+            tone="plum"
+          />
+        </MetricGroup>
+      </div>
+
+      <p className="text-[10px] leading-snug text-muted">
+        Los puntos se atribuyen a la jugadora cuando la acción la registra (saque o anotación
+        directa). El resto de puntos suma al equipo pero no a una jugadora hasta activar el
+        registro por toque.
+      </p>
+
+      <AdvancedNote />
+    </div>
+  );
+}
+
+function MetricGroup({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <article className="card flex flex-col gap-2 p-4">
+      <h2 className="font-display text-[15px] font-semibold text-ink">{title}</h2>
+      <div className="flex flex-col gap-1.5">{children}</div>
+    </article>
+  );
+}
+
+function MetricRow({
+  label,
+  value,
+  tone,
+}: {
+  label: string;
+  value: string | number;
+  tone?: "green" | "brick" | "plum";
+}) {
+  return (
+    <div className="flex items-center justify-between gap-2">
+      <span className="text-[11px] text-muted">{label}</span>
+      <span
+        className={cn(
+          "tnum text-right font-mono text-[11px] font-semibold",
+          tone === "green" && "text-green",
+          tone === "brick" && "text-brick",
+          tone === "plum" && "text-plum",
+          !tone && "text-ink",
+        )}
+      >
+        {value}
+      </span>
     </div>
   );
 }
