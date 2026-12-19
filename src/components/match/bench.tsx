@@ -153,7 +153,7 @@ export function Bench({
           <h2 className="font-display text-[17px] font-semibold text-ink">Banquillo y cambios</h2>
           <p className="text-[11px] text-muted">
             {state.status === "live"
-              ? "Toca jugadora en pista y suplente (en cualquier orden)"
+              ? "Toca una jugadora de pista y una del banquillo para cambiarla, o dos de pista para intercambiar posiciones"
               : "Inicia el set para poder cambiar"}
           </p>
         </div>
@@ -166,7 +166,8 @@ export function Bench({
         <div className="animate-rise rounded-md border border-plum bg-plum-soft px-3 py-2 text-[12px] text-plum-ink">
           {pendingOut ? (
             <>
-              Sale <strong>{player(pendingOut)?.name}</strong>. Toca quién entra.
+              Sale <strong>{player(pendingOut)?.name}</strong>. Toca quién entra o otra jugadora
+              de la pista para intercambiar posición.
             </>
           ) : (
             <>

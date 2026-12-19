@@ -429,19 +429,39 @@ function MatchPanel({
             </p>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="flex flex-wrap items-center gap-3">
           <MatchSelector rows={rows} selected={selected} onSelect={onSelectMatch} />
-          <div className="text-right">
-            <p className="text-[10px] uppercase tracking-wider text-muted">Duración total</p>
-            <p className="tnum font-mono text-[18px] font-bold text-plum">
-              {formatClock(ins.durationMs)}
-            </p>
-          </div>
-          <div className="hidden text-right sm:block">
-            <p className="text-[10px] uppercase tracking-wider text-muted">Por set</p>
-            <p className="tnum font-mono text-[11px] text-ink">
-              {ins.setScores.map((s) => formatClock(s.durationMs)).join(" · ") || "—"}
-            </p>
+          <div
+            aria-label="Duración por set y total"
+            className="flex items-stretch gap-1.5 overflow-x-auto pb-0.5"
+          >
+            {ins.setScores.map((s) => (
+              <div
+                key={s.number}
+                className="min-w-[62px] rounded-md border border-line bg-surface-2 px-2 py-1.5 text-center"
+              >
+                <p className="font-mono text-[9px] font-semibold uppercase tracking-wider text-muted">
+                  Set {s.number}
+                </p>
+                <p className="tnum font-mono text-[15px] font-bold leading-tight text-ink">
+                  {s.ourScore}-{s.theirScore}
+                </p>
+                <p className="tnum font-mono text-[10px] leading-tight text-muted">
+                  {formatClock(s.durationMs)}
+                </p>
+              </div>
+            ))}
+            <div className="min-w-[68px] rounded-md border border-plum/30 bg-plum-soft px-2 py-1.5 text-center">
+              <p className="font-mono text-[9px] font-semibold uppercase tracking-wider text-plum-ink">
+                Total
+              </p>
+              <p className="tnum font-mono text-[15px] font-bold leading-tight text-plum-ink">
+                {state.setsWon.us}-{state.setsWon.them}
+              </p>
+              <p className="tnum font-mono text-[10px] leading-tight text-plum-ink/80">
+                {formatClock(ins.durationMs)}
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -545,15 +565,17 @@ function MatchPanel({
           </h2>
           <ul className="flex flex-col gap-2">
             {ins.lineups.map((l) => (
-              <li key={l.sets.join("-")} className="flex flex-wrap items-center justify-between gap-1">
-                <span className="text-[12px] text-ink">
-                  {([1, 2, 3, 4, 5, 6] as const)
-                    .map((z) => (l.zones[z] ? shortName(l.zones[z]) : "–"))
-                    .join(" · ")}
-                </span>
-                <span className="font-mono text-[11px] text-plum">
-                  {l.sets.length === 1 ? `Set ${l.sets[0]}` : `Sets ${l.sets.join(", ")}`}
-                </span>
+              <li
+                key={l.sets.join("-")}
+                className="flex flex-col gap-2 rounded-md border border-line bg-surface-2 p-2.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold text-ink">Pista de salida</span>
+                  <span className="badge badge-plum px-1.5 py-0 text-[9px]">
+                    {l.sets.length === 1 ? `Set ${l.sets[0]}` : `Sets ${l.sets.join(", ")}`}
+                  </span>
+                </div>
+                <LineupMiniCourt lineup={l.zones} shortName={shortName} />
               </li>
             ))}
             {ins.lineups.length === 0 && (
@@ -569,6 +591,65 @@ function MatchPanel({
       </div>
 
       <AdvancedNote />
+    </div>
+  );
+}
+
+/** Previa de pista del sexteto: zaga arriba y delanteras abajo, con la red abajo. */
+function LineupMiniCourt({
+  lineup,
+  shortName,
+}: {
+  lineup: Record<number, string | null>;
+  shortName: (id: string | null | undefined) => string;
+}) {
+  const rows: { zone: 1 | 2 | 3 | 4 | 5 | 6; label: string }[][] = [
+    [
+      { zone: 5, label: "Z5" },
+      { zone: 6, label: "Z6" },
+      { zone: 1, label: "Z1" },
+    ],
+    [
+      { zone: 4, label: "Z4" },
+      { zone: 3, label: "Z3" },
+      { zone: 2, label: "Z2" },
+    ],
+  ];
+  return (
+    <div className="rounded-md border border-line bg-plum-soft/60 p-2">
+      {rows.map((row, rowIndex) => (
+        <div key={rowIndex}>
+          <div className="mb-1 flex items-center justify-between px-0.5 font-mono text-[8px] uppercase tracking-wider text-muted">
+            <span>{rowIndex === 0 ? "Zaga" : "Delanteras"}</span>
+            <span>{row.map((c) => c.label).join(" · ")}</span>
+          </div>
+          <div className="grid grid-cols-3 gap-1.5">
+            {row.map(({ zone, label }) => {
+              const id = lineup[zone];
+              return (
+                <div
+                  key={zone}
+                  className="flex min-h-[42px] min-w-0 flex-col items-center justify-center rounded-md border border-plum/25 bg-surface px-1 py-1 text-center"
+                >
+                  <span className="font-mono text-[8px] uppercase tracking-wider text-muted">
+                    {label}
+                  </span>
+                  <span className="w-full truncate text-[10px] font-semibold leading-tight text-ink">
+                    {id ? shortName(id) : "—"}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+      <div className="mt-1.5 flex items-center gap-1.5">
+        <span className="h-1.5 flex-1 rounded-full bg-ink/70" />
+        <span className="font-mono text-[8px] font-semibold uppercase tracking-wider text-ink/70">
+          Red
+        </span>
+        <span className="h-1.5 flex-1 rounded-full bg-ink/70" />
+      </div>
     </div>
   );
 }

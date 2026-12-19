@@ -84,6 +84,7 @@ export function MatchScreen({
   const [toast, setToast] = useState<string | null>(null);
   const [confirmEnd, setConfirmEnd] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [swapConfirm, setSwapConfirm] = useState<{ a: string; b: string } | null>(null);
   const [technicalOpen, setTechnicalOpen] = useState(false);
   const [draftScore, setDraftScore] = useState<{ us: number; them: number } | null>(null);
   const [alertOpen, setAlertOpen] = useState(false);
@@ -164,6 +165,58 @@ export function MatchScreen({
     }
     setServing(serving === "us" ? "them" : "us");
   }, [append, appendMany, nextSet, serving, state.lineups.us, state.status]);
+
+  const playerZone = useCallback(
+    (id: string): Zone | null =>
+      ([1, 2, 3, 4, 5, 6] as Zone[]).find((z) => state.lineups.us[z] === id) ?? null,
+    [state.lineups.us],
+  );
+
+  function handlePlayerTap(id: string) {
+    if (inSetup) {
+      setSelectedId((prev) => (prev === id ? null : id));
+      return;
+    }
+    const onCourt = Object.values(state.lineups.us).filter(Boolean) as string[];
+    if (
+      selectedId &&
+      selectedId !== id &&
+      onCourt.includes(selectedId) &&
+      onCourt.includes(id)
+    ) {
+      setSwapConfirm({ a: selectedId, b: id });
+      return;
+    }
+    setSelectedId((prev) => (prev === id ? null : id));
+  }
+
+  function confirmSwap() {
+    if (!swapConfirm) return;
+    const from = playerZone(swapConfirm.a);
+    const to = playerZone(swapConfirm.b);
+    if (from && to && from !== to) {
+      append({ type: "lineup.move", from, to });
+    }
+    setSwapConfirm(null);
+    setSelectedId(null);
+  }
+
+  function cancelSwap() {
+    setSwapConfirm(null);
+    setSelectedId(null);
+  }
+
+  useEffect(() => {
+    if (!swapConfirm) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setSwapConfirm(null);
+        setSelectedId(null);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [swapConfirm]);
 
   const substitute = useCallback(
     (outId: string, inId: string, force = false) => {
@@ -454,7 +507,7 @@ export function MatchScreen({
             onBallTap={handleBallTap}
             onFault={recordFault}
             onMove={(from: Zone, to: Zone) => append({ type: "lineup.move", from, to })}
-            onPlayerTap={(id) => setSelectedId((prev) => (prev === id ? null : id))}
+            onPlayerTap={handlePlayerTap}
             onEmptyTap={(zone: Zone) => {
               if (!selectedId || !inSetup) return;
               append({ type: "lineup.set", zone, playerId: selectedId });
@@ -575,6 +628,72 @@ export function MatchScreen({
           }}
         />
       )}
+
+      {swapConfirm && (() => {
+        const a = roster.find((p) => p.id === swapConfirm.a);
+        const b = roster.find((p) => p.id === swapConfirm.b);
+        const za = playerZone(swapConfirm.a);
+        const zb = playerZone(swapConfirm.b);
+        return (
+          <div
+            className="fixed inset-0 z-50 grid place-items-center bg-ink/45 p-4 backdrop-blur-sm"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) cancelSwap();
+            }}
+          >
+            <section
+              role="dialog"
+              aria-modal="true"
+              aria-label="Confirmar cambio de posición"
+              className="card animate-pop w-full max-w-md p-5"
+            >
+              <p className="eyebrow">Ajustar sexteto</p>
+              <h3 className="mt-0.5 font-display text-[20px] font-bold text-ink">
+                ¿Intercambiar posiciones?
+              </h3>
+              <p className="mt-1 text-[11px] leading-snug text-muted">
+                Corrige la colocación del sexteto sin cambiar quién está en pista ni el
+                marcador. El intercambio queda en el historial y se puede deshacer.
+              </p>
+              <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                <div className="rounded-md border border-line bg-surface-2 p-3 text-center">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">
+                    Z{za ?? "?"}
+                  </p>
+                  <p className="mt-1 font-display text-[15px] font-bold leading-tight text-ink">
+                    {a?.name ?? "—"}
+                  </p>
+                  <p className="mt-0.5 font-mono text-[11px] text-muted">
+                    {a ? `#${a.number}` : ""}
+                  </p>
+                </div>
+                <span className="font-display text-[18px] font-bold text-muted" aria-hidden>
+                  ↔
+                </span>
+                <div className="rounded-md border border-line bg-surface-2 p-3 text-center">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">
+                    Z{zb ?? "?"}
+                  </p>
+                  <p className="mt-1 font-display text-[15px] font-bold leading-tight text-ink">
+                    {b?.name ?? "—"}
+                  </p>
+                  <p className="mt-0.5 font-mono text-[11px] text-muted">
+                    {b ? `#${b.number}` : ""}
+                  </p>
+                </div>
+              </div>
+              <div className="mt-4 flex gap-2 border-t border-line pt-3">
+                <button type="button" onClick={cancelSwap} className="btn btn-outline flex-1">
+                  Cancelar
+                </button>
+                <button type="button" onClick={confirmSwap} className="btn btn-primary flex-[1.4]">
+                  Intercambiar posiciones
+                </button>
+              </div>
+            </section>
+          </div>
+        );
+      })()}
 
       {confirmReset && (
         <ConfirmReset
