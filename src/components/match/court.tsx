@@ -158,9 +158,7 @@ export function Court({
       <div
         className="grid flex-1 gap-1.5"
         style={{
-          gridTemplateColumns: ourHalfLeft
-            ? "26px 26px minmax(0,1fr) 26px"
-            : "26px minmax(0,1fr) 26px 26px",
+          gridTemplateColumns: "26px 26px minmax(0,1fr) 26px 26px",
           minHeight: "clamp(360px, 46vh, 560px)",
         }}
       >
@@ -170,9 +168,11 @@ export function Court({
           onTap={onBallTap}
           enabled={ballActive}
         />
-        {ourHalfLeft && (
-          <FootFaultLine onFault={onFault} enabled={ballActive && serving === "us"} />
-        )}
+        <FootFaultLine
+          side={leftSide}
+          onFault={onFault}
+          enabled={ballActive && serving === leftSide}
+        />
 
         {/* Superficie de la pista */}
         <div
@@ -350,9 +350,11 @@ export function Court({
           })}
         </div>
 
-        {!ourHalfLeft && (
-          <FootFaultLine onFault={onFault} enabled={ballActive && serving === "us"} />
-        )}
+        <FootFaultLine
+          side={rightSide}
+          onFault={onFault}
+          enabled={ballActive && serving === rightSide}
+        />
         <OutsideBand
           side={rightSide}
           align="right"
@@ -412,23 +414,27 @@ function OutsideBand({
 }
 
 function FootFaultLine({
+  side,
   onFault,
   enabled,
 }: {
+  side: Side;
   onFault: (fault: CourtFaultEvent) => void;
   enabled: boolean;
 }) {
+  const own = side === "us";
   return (
     <button
       type="button"
-      onClick={() => onFault({ kind: "foot", side: "us" })}
+      onClick={() => onFault({ kind: "foot", side })}
       disabled={!enabled}
+      data-side={side}
       className="court-band court-band-fault flex items-center justify-center overflow-hidden disabled:opacity-50"
-      aria-label="Falta al pisar la línea de saque"
-      title="Falta - Pisar línea"
+      aria-label={`Falta al pisar la línea de saque ${own ? "propia" : "del rival"}`}
+      title={`Falta al pisar la línea de saque (${own ? "nosotras" : "rival"})`}
     >
       <span className="[writing-mode:vertical-rl] rotate-180 text-[9px] font-bold uppercase tracking-wider">
-        FALTA · PISAR LÍNEA
+        {own ? "FALTA · PISAR LÍNEA" : "FALTA · LÍNEA RIVAL"}
       </span>
     </button>
   );
