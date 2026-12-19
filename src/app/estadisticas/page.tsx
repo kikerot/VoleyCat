@@ -724,6 +724,7 @@ interface StatRowDef {
   value: (p: PlayerTotals) => React.ReactNode;
   num?: (p: PlayerTotals) => number;
   diffFormat?: (n: number) => string;
+  tone?: (p: PlayerTotals) => "green" | "brick" | "plum" | undefined;
 }
 
 function signedNumber(n: number): string {
@@ -808,6 +809,7 @@ function buildStatGroups(
           value: (p) => p.aces,
           num: (p) => p.aces,
           diffFormat: signedInteger,
+          tone: () => "plum",
         },
         {
           key: "serveErrors",
@@ -816,6 +818,7 @@ function buildStatGroups(
             `${p.servesBad} (${String(pct(p.servesBad, p.servesGood + p.servesBad)).replace(".", ",")}%)`,
           num: (p) => p.servesBad,
           diffFormat: signedInteger,
+          tone: () => "brick",
         },
         {
           key: "efficiency",
@@ -824,6 +827,7 @@ function buildStatGroups(
             `${String(pct(p.servesGood, p.servesGood + p.servesBad)).replace(".", ",")}%`,
           num: (p) => pct(p.servesGood, p.servesGood + p.servesBad),
           diffFormat: signedPercentPoints,
+          tone: () => "green",
         },
         {
           key: "bestStreak",
@@ -868,6 +872,7 @@ function buildStatGroups(
           value: (p) => `${p.points20} pts`,
           num: (p) => p.points20,
           diffFormat: signedInteger,
+          tone: () => "plum",
         },
         {
           key: "pointsSetPoint",
@@ -875,6 +880,7 @@ function buildStatGroups(
           value: (p) => `${p.pointsSetPoint} pts`,
           num: (p) => p.pointsSetPoint,
           diffFormat: signedInteger,
+          tone: () => "green",
         },
       ],
     },
@@ -890,6 +896,7 @@ function buildStatGroups(
           },
           num: (p) => p.points - p.servesBad,
           diffFormat: signedInteger,
+          tone: (p) => (p.points - p.servesBad >= 0 ? "green" : "brick"),
         },
         {
           key: "impactPerSet",
@@ -927,6 +934,7 @@ function buildStatGroups(
             const topPair = p.pairs[0];
             return topPair ? `${shortName(topPair.partnerId)} (${topPair.count})` : "—";
           },
+          tone: () => "plum",
         },
       ],
     },
@@ -952,6 +960,7 @@ function PlayerPanel({
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [dragId, setDragId] = useState<string | null>(null);
   const [dragOverId, setDragOverId] = useState<string | null>(null);
+  const [dragPos, setDragPos] = useState<{ x: number; y: number } | null>(null);
   const dragRef = useRef<{ id: string } | null>(null);
   const dragOverRef = useRef<string | null>(null);
 
@@ -996,10 +1005,12 @@ function PlayerPanel({
     dragOverRef.current = id;
     setDragId(id);
     setDragOverId(id);
+    setDragPos({ x: event.clientX, y: event.clientY });
   }
 
   function moveDrag(event: React.PointerEvent<HTMLButtonElement>) {
     if (!dragRef.current) return;
+    setDragPos({ x: event.clientX, y: event.clientY });
     const el = document.elementFromPoint(event.clientX, event.clientY) as HTMLElement | null;
     const col = el?.closest<HTMLElement>("[data-player-col]");
     const over = col?.dataset.playerCol ?? null;
@@ -1016,6 +1027,7 @@ function PlayerPanel({
     dragOverRef.current = null;
     setDragId(null);
     setDragOverId(null);
+    setDragPos(null);
     if (!drag || !over || over === drag.id) return;
     const ids = orderedPlayers.map((p) => p.playerId);
     const from = ids.indexOf(drag.id);
@@ -1032,6 +1044,7 @@ function PlayerPanel({
     dragOverRef.current = null;
     setDragId(null);
     setDragOverId(null);
+    setDragPos(null);
   }
 
   function showAll() {
@@ -1242,12 +1255,17 @@ function PlayerPanel({
                             </th>
                             {orderedPlayers.map((p) => {
                               const selected = activeCompare.includes(p.playerId);
+                              const tone = row.tone?.(p);
                               return (
                                 <td
                                   key={p.playerId}
                                   className={cn(
-                                    "whitespace-nowrap px-3 py-1.5 text-right font-mono text-[11px] text-ink",
+                                    "whitespace-nowrap px-3 py-1.5 text-right font-mono text-[11px]",
                                     selected && "bg-plum-soft/45",
+                                    tone === "green" && "font-semibold text-green",
+                                    tone === "brick" && "font-semibold text-brick",
+                                    tone === "plum" && "font-semibold text-plum",
+                                    !tone && "text-ink",
                                   )}
                                 >
                                   {row.value(p)}
@@ -1283,6 +1301,36 @@ function PlayerPanel({
               </table>
             </div>
           </section>
+
+          {dragId && dragPos && (() => {
+            const p = orderedPlayers.find((x) => x.playerId === dragId);
+            if (!p) return null;
+            const label = name(p.playerId);
+            return (
+              <div
+                className="pointer-events-none fixed z-[90] w-[160px] -translate-x-1/2 -translate-y-1/2 -rotate-2 rounded-lg border-2 border-plum bg-surface p-2.5 shadow-2xl ring-4 ring-plum/20"
+                style={{ left: dragPos.x, top: dragPos.y }}
+                aria-hidden
+              >
+                <div className="flex items-center gap-2">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-plum font-mono text-[11px] font-bold text-white">
+                    {byNumber(label)}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-[12px] font-semibold leading-tight text-ink">
+                      {label.replace(/^#\d+\s/, "")}
+                    </p>
+                    <p className="font-mono text-[9px] leading-tight text-muted">
+                      {p.setsPlayed} sets · {formatClock(p.timeOnCourtMs)}
+                    </p>
+                  </div>
+                </div>
+                <p className="mt-1.5 border-t border-line pt-1 text-center font-mono text-[8px] font-bold uppercase tracking-wider text-plum">
+                  Mover columna
+                </p>
+              </div>
+            );
+          })()}
 
           <p className="text-[10px] leading-snug text-muted">
             Los puntos se atribuyen a la jugadora cuando la acción la registra (saque o anotación
