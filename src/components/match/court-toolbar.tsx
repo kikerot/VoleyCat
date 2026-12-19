@@ -10,6 +10,7 @@ interface CourtToolbarProps {
   onSetServing: (side: Side) => void;
   onAce: () => void;
   onTechnicalFault: () => void;
+  onTimeout: () => void;
 }
 
 export function CourtToolbar({
@@ -19,6 +20,7 @@ export function CourtToolbar({
   onSetServing,
   onAce,
   onTechnicalFault,
+  onTimeout,
 }: CourtToolbarProps) {
   const live = state.status === "live";
 
@@ -103,6 +105,16 @@ export function CourtToolbar({
             +1<span className="hidden sm:inline"> {serving === "us" ? "nosotras" : "rival"}</span>
           </span>
         </button>
+        <button
+          type="button"
+          onClick={onTimeout}
+          disabled={!live}
+          data-tour="timeout"
+          title="Registrar tiempo muerto"
+          className="btn btn-soft min-h-10 gap-1.5 px-2.5 text-[12px] sm:px-3"
+        >
+          <TimeoutIcon /> Tiempo muerto
+        </button>
       </div>
     </div>
   );
@@ -121,6 +133,14 @@ function WarningIcon() {
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d="M12 3 2.5 20h19L12 3z" />
       <path d="M12 9v5M12 17h.01" />
+    </svg>
+  );
+}
+function TimeoutIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
     </svg>
   );
 }

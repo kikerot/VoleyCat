@@ -24,6 +24,7 @@ import { MatchResult } from "./match-result";
 import { SetWonAlert } from "./set-won-alert";
 import { TechnicalFaultModal } from "./technical-fault-modal";
 import type { TechnicalFault } from "@/lib/domain/faults";
+import { cn } from "@/lib/utils";
 
 interface MatchScreenProps {
   teamName: string;
@@ -86,6 +87,7 @@ export function MatchScreen({
   const [confirmReset, setConfirmReset] = useState(false);
   const [swapConfirm, setSwapConfirm] = useState<{ a: string; b: string } | null>(null);
   const [technicalOpen, setTechnicalOpen] = useState(false);
+  const [timeoutOpen, setTimeoutOpen] = useState(false);
   const [draftScore, setDraftScore] = useState<{ us: number; them: number } | null>(null);
   const [alertOpen, setAlertOpen] = useState(false);
   const [dismissedSetScore, setDismissedSetScore] = useState<string | null>(null);
@@ -493,6 +495,7 @@ export function MatchScreen({
             onSetServing={(side) => append({ type: "serve.set", side })}
             onAce={recordAce}
             onTechnicalFault={() => setTechnicalOpen(true)}
+            onTimeout={() => setTimeoutOpen(true)}
           />
 
           <Court
@@ -710,6 +713,18 @@ export function MatchScreen({
         />
       )}
 
+      {timeoutOpen && (
+        <TimeoutModal
+          timeouts={state.timeouts}
+          onClose={() => setTimeoutOpen(false)}
+          onConfirm={(side) => {
+            append({ type: "timeout", side });
+            setToast(`Tiempo muerto ${side === "us" ? "nuestro" : "del rival"} registrado`);
+            setTimeoutOpen(false);
+          }}
+        />
+      )}
+
       {toast && (
         <div className="pointer-events-none fixed left-1/2 top-20 z-40 -translate-x-1/2 animate-rise">
           <div className="rounded-full border border-line bg-surface px-4 py-2 text-[13px] text-ink shadow-lg">
@@ -717,6 +732,103 @@ export function MatchScreen({
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function TimeoutModal({
+  timeouts,
+  onClose,
+  onConfirm,
+}: {
+  timeouts: { us: number; them: number };
+  onClose: () => void;
+  onConfirm: (side: Side) => void;
+}) {
+  const [side, setSide] = useState<Side>("us");
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <div
+      className="fixed inset-0 z-50 grid place-items-center bg-ink/45 p-4 backdrop-blur-sm"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-label="Registrar tiempo muerto"
+        className="card animate-pop w-full max-w-sm p-5"
+      >
+        <header className="flex items-start justify-between gap-3">
+          <div>
+            <p className="eyebrow">Acta</p>
+            <h2 className="mt-0.5 font-display text-[20px] font-bold text-ink">
+              Tiempo muerto
+            </h2>
+            <p className="text-[11px] leading-snug text-muted">
+              Indica qué equipo lo solicita. Quedará registrado en el historial del partido.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="grid h-8 w-8 place-items-center rounded-full text-muted hover:bg-surface-3 hover:text-ink"
+            aria-label="Cerrar"
+          >
+            ✕
+          </button>
+        </header>
+
+        <div className="mt-4">
+          <p className="mb-1.5 text-[11px] font-semibold text-ink">Equipo que lo pide</p>
+          <div className="grid grid-cols-2 gap-1.5 rounded-md border border-line bg-surface-3 p-1">
+            <button
+              type="button"
+              onClick={() => setSide("us")}
+              className={cn(
+                "min-h-10 rounded-[6px] text-[12px] font-semibold transition-colors",
+                side === "us" ? "bg-plum text-white" : "text-muted hover:bg-surface-4",
+              )}
+            >
+              Nosotras
+              <span className="ml-1 font-mono text-[10px] opacity-80">({timeouts.us})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSide("them")}
+              className={cn(
+                "min-h-10 rounded-[6px] text-[12px] font-semibold transition-colors",
+                side === "them" ? "bg-brick text-white" : "text-muted hover:bg-surface-4",
+              )}
+            >
+              Rival
+              <span className="ml-1 font-mono text-[10px] opacity-80">({timeouts.them})</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="mt-4 flex gap-2 border-t border-line pt-3">
+          <button type="button" onClick={onClose} className="btn btn-outline flex-1">
+            Cancelar
+          </button>
+          <button
+            type="button"
+            onClick={() => onConfirm(side)}
+            className="btn btn-primary flex-[1.4]"
+          >
+            Registrar tiempo muerto
+          </button>
+        </div>
+      </section>
     </div>
   );
 }
