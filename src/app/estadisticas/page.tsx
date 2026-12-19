@@ -11,6 +11,7 @@ import {
   type MatchInsights,
 } from "@/lib/domain/insights";
 import { describeEvent } from "@/lib/domain/describe";
+import type { Lineup } from "@/lib/domain/types";
 import { cn, formatClock, formatDate, formatTime } from "@/lib/utils";
 
 type Tab = "partido" | "jugadora" | "temporada" | "set";
@@ -408,57 +409,77 @@ function MatchPanel({
     { label: "Bloqueo directo", value: ins.causes.block, tone: "ink" as const },
   ];
 
+  const emptyZones: Lineup = { 1: null, 2: null, 3: null, 4: null, 5: null, 6: null };
+  const setLineups =
+    ins.setScores.length > 0
+      ? ins.setScores.map((s) => {
+          const found = ins.lineups.find((l) => l.sets.includes(s.number));
+          return {
+            key: `set-${s.number}`,
+            label: `Set ${s.number}`,
+            zones: found?.zones ?? emptyZones,
+          };
+        })
+      : ins.lineups.map((l) => ({
+          key: l.sets.join("-"),
+          label: l.sets.length === 1 ? `Set ${l.sets[0]}` : `Sets ${l.sets.join(", ")}`,
+          zones: l.zones,
+        }));
+
   return (
     <div className="flex flex-col gap-4">
-      <div className="card flex flex-wrap items-center justify-between gap-3 p-4">
-        <div className="flex min-w-0 flex-wrap items-center gap-3">
-          <span className={cn("badge", won ? "badge-green" : "badge-brick")}>
-            {won ? "Victoria" : "Derrota"}
-          </span>
-          <div className="min-w-0">
-            <p className="truncate font-display text-[18px] font-semibold text-ink">
-              {teamName} {state.setsWon.us} – {state.setsWon.them} {selected.rival}
-            </p>
-            <p className="text-[11px] text-muted">
-              {formatDate(selected.match.scheduledAt)} · {formatTime(selected.match.scheduledAt)} ·{" "}
-              {selected.match.venue === "home" ? "Local" : "Visitante"} · {selected.rules.name}
-            </p>
-            <p className="text-[11px] text-muted">
-              Parciales:{" "}
-              {ins.setScores.map((s) => `${s.ourScore}–${s.theirScore}`).join(" · ") || "—"}
-            </p>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
+      <div className="card flex flex-col gap-3 p-4">
+        <label className="flex max-w-xl flex-col gap-1">
+          <span className="label">Partido</span>
           <MatchSelector rows={rows} selected={selected} onSelect={onSelectMatch} />
+        </label>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
+          <div className="flex min-w-0 flex-wrap items-center gap-3">
+            <span className={cn("badge", won ? "badge-green" : "badge-brick")}>
+              {won ? "Victoria" : "Derrota"}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate font-display text-[18px] font-semibold text-ink">
+                {teamName} {state.setsWon.us} - {state.setsWon.them} {selected.rival}
+              </p>
+              <p className="text-[11px] text-muted">
+                {formatDate(selected.match.scheduledAt)} · {formatTime(selected.match.scheduledAt)} ·{" "}
+                {selected.match.venue === "home" ? "Local" : "Visitante"} · {selected.rules.name}
+              </p>
+              <p className="text-[11px] text-muted">
+                Parciales:{" "}
+                {ins.setScores.map((s) => `${s.ourScore}-${s.theirScore}`).join(" · ") || "-"}
+              </p>
+            </div>
+          </div>
           <div
             aria-label="Duración por set y total"
-            className="flex items-stretch gap-1.5 overflow-x-auto pb-0.5"
+            className="flex items-stretch gap-2 overflow-x-auto pb-0.5"
           >
             {ins.setScores.map((s) => (
               <div
                 key={s.number}
-                className="min-w-[62px] rounded-md border border-line bg-surface-2 px-2 py-1.5 text-center"
+                className="min-w-[86px] rounded-md border border-line bg-surface-2 px-3 py-2 text-center"
               >
-                <p className="font-mono text-[9px] font-semibold uppercase tracking-wider text-muted">
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted">
                   Set {s.number}
                 </p>
-                <p className="tnum font-mono text-[15px] font-bold leading-tight text-ink">
+                <p className="tnum font-mono text-[19px] font-bold leading-tight text-ink">
                   {s.ourScore}-{s.theirScore}
                 </p>
-                <p className="tnum font-mono text-[10px] leading-tight text-muted">
+                <p className="tnum font-mono text-[12px] leading-tight text-muted">
                   {formatClock(s.durationMs)}
                 </p>
               </div>
             ))}
-            <div className="min-w-[68px] rounded-md border border-plum/30 bg-plum-soft px-2 py-1.5 text-center">
-              <p className="font-mono text-[9px] font-semibold uppercase tracking-wider text-plum-ink">
+            <div className="min-w-[92px] rounded-md border border-plum/30 bg-plum-soft px-3 py-2 text-center">
+              <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-plum-ink">
                 Total
               </p>
-              <p className="tnum font-mono text-[15px] font-bold leading-tight text-plum-ink">
+              <p className="tnum font-mono text-[19px] font-bold leading-tight text-plum-ink">
                 {state.setsWon.us}-{state.setsWon.them}
               </p>
-              <p className="tnum font-mono text-[10px] leading-tight text-plum-ink/80">
+              <p className="tnum font-mono text-[12px] leading-tight text-plum-ink/80">
                 {formatClock(ins.durationMs)}
               </p>
             </div>
@@ -563,25 +584,11 @@ function MatchPanel({
           <h2 className="font-display text-[15px] font-semibold text-ink">
             Sextetos usados y control
           </h2>
-          <ul className="flex flex-col gap-2">
-            {ins.lineups.map((l) => (
-              <li
-                key={l.sets.join("-")}
-                className="flex flex-col gap-2 rounded-md border border-line bg-surface-2 p-2.5"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold text-ink">Pista de salida</span>
-                  <span className="badge badge-plum px-1.5 py-0 text-[9px]">
-                    {l.sets.length === 1 ? `Set ${l.sets[0]}` : `Sets ${l.sets.join(", ")}`}
-                  </span>
-                </div>
-                <LineupMiniCourt lineup={l.zones} shortName={shortName} />
-              </li>
-            ))}
-            {ins.lineups.length === 0 && (
-              <li className="text-[12px] text-muted">Sin sextetos registrados.</li>
-            )}
-          </ul>
+          {setLineups.length > 0 ? (
+            <LineupSlider entries={setLineups} shortName={shortName} />
+          ) : (
+            <p className="text-[12px] text-muted">Sin sextetos registrados.</p>
+          )}
           <ul className="mt-auto flex flex-col gap-1 border-t border-line pt-2">
             <StatRow label="Rotaciones totales" value={ins.rotations} />
             <StatRow label="Cambios" value={ins.subs} />
@@ -595,24 +602,105 @@ function MatchPanel({
   );
 }
 
+/** Slider de sextetos por set: pestañas arriba y pista deslizante debajo. */
+function LineupSlider({
+  entries,
+  shortName,
+}: {
+  entries: { key: string; label: string; zones: Lineup }[];
+  shortName: (id: string | null | undefined) => string;
+}) {
+  const [active, setActive] = useState(0);
+  const safe = Math.min(active, Math.max(0, entries.length - 1));
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-[11px] font-semibold text-ink">Pista de salida</span>
+        <div className="flex flex-wrap items-center gap-1" role="tablist" aria-label="Elegir set">
+          {entries.length > 1 && (
+            <button
+              type="button"
+              onClick={() => setActive(Math.max(0, safe - 1))}
+              disabled={safe === 0}
+              aria-label="Set anterior"
+              className="grid h-8 w-8 place-items-center rounded-full border border-line bg-surface text-[15px] font-bold text-ink transition-colors hover:bg-surface-3 disabled:opacity-35"
+            >
+              ‹
+            </button>
+          )}
+          {entries.map((entry, index) => {
+            const selected = index === safe;
+            return (
+              <button
+                key={entry.key}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => setActive(index)}
+                className={cn(
+                  "min-h-8 rounded-full border px-2.5 text-[11px] font-semibold transition-colors",
+                  selected
+                    ? "border-plum bg-plum text-white"
+                    : "border-line bg-surface text-muted hover:bg-surface-3 hover:text-ink",
+                )}
+              >
+                {entry.label}
+              </button>
+            );
+          })}
+          {entries.length > 1 && (
+            <button
+              type="button"
+              onClick={() => setActive(Math.min(entries.length - 1, safe + 1))}
+              disabled={safe === entries.length - 1}
+              aria-label="Set siguiente"
+              className="grid h-8 w-8 place-items-center rounded-full border border-line bg-surface text-[15px] font-bold text-ink transition-colors hover:bg-surface-3 disabled:opacity-35"
+            >
+              ›
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="overflow-hidden rounded-md border-2 border-brick/50 bg-brick-soft/20">
+        <div
+          className="flex transition-transform duration-300 ease-out"
+          style={{ transform: `translateX(-${safe * 100}%)` }}
+        >
+          {entries.map((entry) => (
+            <div key={entry.key} className="w-full shrink-0 p-2">
+              <LineupMiniCourt lineup={entry.zones} shortName={shortName} />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <p className="text-center font-mono text-[10px] uppercase tracking-wider text-muted">
+        {safe + 1} / {entries.length} · {entries[safe]?.label}
+      </p>
+    </div>
+  );
+}
+
 /** Previa de pista del sexteto: zaga arriba y delanteras abajo, con la red abajo. */
 function LineupMiniCourt({
   lineup,
   shortName,
 }: {
-  lineup: Record<number, string | null>;
+  lineup: Lineup;
   shortName: (id: string | null | undefined) => string;
 }) {
   const rows: { zone: 1 | 2 | 3 | 4 | 5 | 6; label: string }[][] = [
     [
-      { zone: 5, label: "Z5" },
-      { zone: 6, label: "Z6" },
       { zone: 1, label: "Z1" },
+      { zone: 6, label: "Z6" },
+      { zone: 5, label: "Z5" },
     ],
     [
-      { zone: 4, label: "Z4" },
-      { zone: 3, label: "Z3" },
       { zone: 2, label: "Z2" },
+      { zone: 3, label: "Z3" },
+      { zone: 4, label: "Z4" },
     ],
   ];
   return (
