@@ -167,6 +167,22 @@ button {
   transform: none;
 }
 
+/* Botones compactos de la barra de pista: caben todos en una fila. */
+.btn.toolbar-btn {
+  min-height: 40px;
+  gap: 0.3rem;
+  padding: 0 0.55rem;
+  font-size: 11.5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+@media (min-width: 640px) {
+  .btn.toolbar-btn {
+    padding: 0 0.65rem;
+    font-size: 12px;
+  }
+}
+
 .btn-primary {
   background: var(--color-plum);
   color: #fff;

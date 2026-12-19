@@ -25,37 +25,37 @@ export function CourtToolbar({
   const live = state.status === "live";
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2" data-tour="toolbar">
-      <div className="flex flex-wrap items-center gap-1 sm:gap-2">
+    <div className="flex items-center justify-between gap-2" data-tour="toolbar">
+      <div className="flex w-full flex-nowrap items-center gap-0.5 overflow-x-auto pb-0.5 sm:gap-1">
         <button
           type="button"
           onClick={() => onRotate("us")}
           disabled={!live}
-          className="btn btn-soft min-h-10 px-1.5 text-[12px] sm:px-3 sm:text-[13px]"
+          className="btn btn-soft toolbar-btn"
         >
-          <RotateIcon /> Rotar<span className="hidden sm:inline"> equipo</span>
+          <RotateIcon /> Rotar<span className="hidden xl:inline"> equipo</span>
         </button>
         <button
           type="button"
           onClick={onTechnicalFault}
           disabled={!live}
           data-tour="fault"
-          className="btn btn-reset min-h-10 px-1.5 text-[12px] sm:px-3"
+          className="btn btn-reset toolbar-btn"
           title="Registrar falta técnica"
         >
-          <WarningIcon /> Falta<span className="hidden sm:inline"> técnica</span>
+          <WarningIcon /> Falta<span className="hidden xl:inline"> técnica</span>
         </button>
 
         <div
           data-tour="serve"
-          className="inline-flex items-center gap-0.5 rounded-md border border-line bg-surface-3 p-0.5 sm:gap-1 sm:p-1"
+          className="inline-flex shrink-0 items-center gap-0.5 rounded-md border border-line bg-surface-3 p-0.5"
         >
           <button
             type="button"
             onClick={() => onSetServing("us")}
             disabled={!live}
             className={cn(
-              "min-h-8 whitespace-nowrap rounded-[6px] px-1 text-[10px] font-semibold transition-colors sm:px-3 sm:text-[12px]",
+              "min-h-8 whitespace-nowrap rounded-[6px] px-1 text-[10px] font-semibold transition-colors sm:px-1.5 sm:text-[11px]",
               serving === "us"
                 ? "bg-plum text-white"
                 : "text-muted hover:bg-surface-4 hover:text-ink",
@@ -68,7 +68,7 @@ export function CourtToolbar({
             onClick={() => onSetServing("them")}
             disabled={!live}
             className={cn(
-              "min-h-8 whitespace-nowrap rounded-[6px] px-1 text-[10px] font-semibold transition-colors sm:px-3 sm:text-[12px]",
+              "min-h-8 whitespace-nowrap rounded-[6px] px-1 text-[10px] font-semibold transition-colors sm:px-1.5 sm:text-[11px]",
               serving === "them"
                 ? "bg-brick text-white"
                 : "text-muted hover:bg-surface-4 hover:text-ink",
@@ -89,7 +89,7 @@ export function CourtToolbar({
               : "El rival saca directo: punto para el rival"
           }
           className={cn(
-            "btn min-h-10 gap-1.5 px-3 text-[12px]",
+            "btn toolbar-btn",
             serving === "us"
               ? "border-green bg-green-soft text-green-ink"
               : "border-brick bg-brick-soft text-brick-ink",
@@ -102,7 +102,7 @@ export function CourtToolbar({
               serving === "us" ? "bg-green text-white" : "bg-brick text-white",
             )}
           >
-            +1<span className="hidden sm:inline"> {serving === "us" ? "nosotras" : "rival"}</span>
+            +1
           </span>
         </button>
         <button
@@ -111,7 +111,7 @@ export function CourtToolbar({
           disabled={!live}
           data-tour="timeout"
           title="Registrar tiempo muerto"
-          className="btn btn-soft min-h-10 gap-1.5 px-2.5 text-[12px] sm:px-3"
+          className="btn btn-soft toolbar-btn"
         >
           <TimeoutIcon /> Tiempo muerto
         </button>
